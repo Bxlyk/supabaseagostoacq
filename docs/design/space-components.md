@@ -22,6 +22,7 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | --- | --- | --- |
 | `user-profile-01` | Seeker Settings: section header, field and footer pieces (`shared.tsx`) | Installed 2026-12-21, in `components/space/user-profile-01/` |
 | `user-profile-02` | Seeker Settings: page layout, identity sidebar, chip input | Installed 2026-12-21, in `components/space/user-profile-02/` |
+| `login-11` (Pro) | Sign in and sign up frame: ribbon background, showcase panel with mascot, form panel | Installed and promoted 2026-12-22, in `components/space/login-11/` |
 | `dashboard-shell-13` (Pro) | Staff and admin back office: sidebar, header, home bento on `/staff` and `/admin` | Installed and promoted 2026-12-21, in `components/space/dashboard-shell-13/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
@@ -48,3 +49,9 @@ The block is promoted in place: markup, classes, animations and the `--hr-accent
 | HR schedule | This week's interviews and start dates; + schedules a real interview, download exports `.ics` |
 
 All back-office dates use Central time (`lib/backoffice/time.ts`).
+
+## Auth frame (`login-11`)
+
+`app/(auth)/layout.tsx` renders `AuthFrame` (ribbon background, transparent showcase panel with the glassy mascot, white form panel). The ribbon uses brand colours through the block's `colors` prop. Forms make the mascot react through `useMascot()` (typing, wrong password).
+
+Changed from the donor: the demo OTP step is not used (Agosto signs in with email and password); the Google button slot holds the dev-only "Skip to admin dashboard" button; "Remember me" and "Forgot password" are left out until a reset flow exists. The donor `login.tsx` is kept unmodified as the fidelity reference.

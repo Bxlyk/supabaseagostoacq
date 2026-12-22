@@ -1,6 +1,5 @@
 "use client";
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Sidebar,
@@ -18,6 +17,7 @@ import { SiteHeader } from "@/components/space/dashboard-shell-13/site-header";
 import type { ShellNotification, ShellUser } from "@/components/space/dashboard-shell-13/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/brand-mark";
 
 type AppSidebarProps = {
   user: ShellUser;
@@ -39,7 +39,7 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
             <SidebarMenu>
               <SidebarMenuItem>
                 <Link href={homeHref} className="flex h-10 w-full items-center gap-2.5">
-                  <Image src="/brand/acq-mark.png" alt="" width={40} height={40} className="size-10 rounded-full" />
+                  <BrandMark />
                   <span className="font-heading text-lg font-semibold text-foreground">Agosto ACQ</span>
                 </Link>
               </SidebarMenuItem>

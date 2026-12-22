@@ -1,0 +1,21 @@
+---
+description: Check the user's favorite Shadcn Space blocks folder before picking UI
+alwaysApply: true
+---
+
+# Favorite blocks and components
+
+The user keeps a live, frequently updated library of Shadcn Space blocks and components they like:
+
+`/Users/iwc/Desktop/Blocks and Compnets/`
+
+- Read `INDEX.md` there first. It lists each favorite as `<Component + number> - <Title>` (the exact Shadcn Space name), its category folder, and its status.
+- Category folders (Badges, Buttons, Calender, Cards, Checklists & Accordions, Dialogs & Agreements, Drawer, Fields & Pickers, Filters, Navigation, Tables) hold screenshots or notes of each pick. `_Inbox (unsorted)` holds new, unfiled picks; look there too.
+- Status in `INDEX.md`: `Standard` = use it whenever that kind of UI is needed. `(later)` = liked but not ready; mention it when relevant, don't build it unasked.
+
+When building or changing UI:
+
+1. Before searching the Space registry, check this folder for a favorite that fits (badges, filters, pickers, tables, drawers, checklists, calendars, navigation, cards, dialogs).
+2. If a favorite fits, use that exact Space block (install via the Space Pro workflow, then promote into `components/space/`). Prefer it over other donors.
+3. If nothing fits, follow the normal Space Pro loop.
+4. Re-read the folder each task; it changes often. Never copy its images into this repo.

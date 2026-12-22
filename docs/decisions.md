@@ -24,3 +24,6 @@
 | 2026-12-21 | Staff/admin use Space Pro `dashboard-shell-13`; seekers/employers keep the mobile-first `AppShell` | Back office is desktop, data-dense work; seeker/employer mockups are mobile-first |
 | 2026-12-21 | Back-office home reads base tables, not `reporting` views | Reporting views are admin-only; staff need the same home |
 | 2026-12-21 | Back-office "today" and "this week" use America/Chicago | Bria's business time; server (UTC) and browser render identical grids |
+| 2026-12-22 | Sign in / sign up use Space Pro `login-11` frame, ribbon in brand colours | Better first impression; demo OTP step dropped (password sign-in) |
+| 2026-12-22 | Dev-only "Skip to admin" signs in as `dev-admin@agostoacq.test` via admin magic link | Fast local testing; refused unless `NODE_ENV=development`, button not rendered in production builds |
+| 2026-12-22 | `service_role` gets usage on `private` + execute on role helpers (migration 11) | Guard triggers call them; server-side updates failed with "permission denied for schema private" |

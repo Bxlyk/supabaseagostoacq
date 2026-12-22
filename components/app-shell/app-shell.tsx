@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
@@ -7,6 +6,7 @@ import type { CurrentUser } from "@/lib/auth/session";
 import { navForRole, roleLabel } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { NavLinks } from "@/components/app-shell/nav-links";
+import { BrandMark } from "@/components/brand-mark";
 
 export function AppShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
   const items = navForRole(user.role);
@@ -15,7 +15,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
     <div className="flex min-h-svh flex-1 flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col gap-6 border-b border-sidebar-border bg-sidebar p-4 md:w-64 md:border-r md:border-b-0 md:p-6">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/brand/acq-mark.png" alt="" width={32} height={32} className="size-8 rounded-lg" />
+          <BrandMark className="size-8" />
           <span className="font-heading text-lg font-semibold">Agosto ACQ</span>
         </Link>
         <NavLinks items={items} />

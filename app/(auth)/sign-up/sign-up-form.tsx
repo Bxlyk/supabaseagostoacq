@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const inputClass = "h-12 border-0 bg-muted shadow-none dark:bg-muted";
+
 const ROLE_OPTIONS = [
   {
     value: "seeker",
@@ -32,8 +34,8 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
 
   if (state.message) {
     return (
-      <div className="flex flex-col gap-3 text-center">
-        <h1 className="text-2xl font-semibold">Check your email</h1>
+      <div className="flex w-full max-w-sm flex-1 flex-col justify-center gap-3 text-center">
+        <h1 className="text-3xl font-medium">Check your email</h1>
         <p className="text-sm text-muted-foreground">{state.message}</p>
         <Link href="/sign-in" className="text-sm font-medium underline-offset-4 hover:underline">
           Back to sign in
@@ -43,9 +45,9 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold">Create your account</h1>
+    <form action={formAction} className="flex w-full max-w-sm flex-1 flex-col justify-center gap-6">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <h1 className="text-3xl font-medium text-foreground">Create your account</h1>
         <p className="text-sm text-muted-foreground">Tell us how you&apos;ll use Agosto ACQ.</p>
       </div>
 
@@ -85,25 +87,25 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
       </fieldset>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="full_name">Full name</Label>
-        <Input id="full_name" name="full_name" autoComplete="name" required className="h-10" />
+        <Label htmlFor="full_name" className="text-sm font-normal">Full name</Label>
+        <Input id="full_name" name="full_name" autoComplete="name" required className={inputClass} />
       </div>
       {role === "client" && (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="company_name">Company name</Label>
-          <Input id="company_name" name="company_name" autoComplete="organization" required className="h-10" />
+          <Label htmlFor="company_name" className="text-sm font-normal">Company name</Label>
+          <Input id="company_name" name="company_name" autoComplete="organization" required className={inputClass} />
         </div>
       )}
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email} className="h-10" />
+        <Label htmlFor="email" className="text-sm font-normal">Email</Label>
+        <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email} className={inputClass} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={6} required className="h-10" />
+        <Label htmlFor="password" className="text-sm font-normal">Password</Label>
+        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={6} required className={inputClass} />
       </div>
 
-      <Button type="submit" disabled={pending} className="h-11 rounded-full">
+      <Button type="submit" disabled={pending} className="h-12 w-full cursor-pointer text-base hover:bg-primary/80">
         {pending ? "Creating account…" : "Create account"}
       </Button>
 
