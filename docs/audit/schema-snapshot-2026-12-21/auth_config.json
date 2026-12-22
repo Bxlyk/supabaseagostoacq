@@ -1,0 +1,15 @@
+{
+ "disable_signup": false,
+ "external_email_enabled": true,
+ "external_google_enabled": false,
+ "external_linkedin_oidc_client_id": null,
+ "external_linkedin_oidc_email_optional": false,
+ "external_linkedin_oidc_enabled": false,
+ "external_linkedin_oidc_secret": null,
+ "jwt_exp": 3600,
+ "mailer_autoconfirm": false,
+ "password_min_length": 6,
+ "site_url": "http://localhost:3000",
+ "smtp_host": null,
+ "uri_allow_list": ""
+}

@@ -1,0 +1,23 @@
+# Decision log
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-21 | Next.js App Router + Tailwind v4 + shadcn/ui (`base-nova`) + Shadcn Space Pro registry | Stack chosen for the project; same recipe as other IW Capital apps |
+| 2026-12-21 | `cacheComponents` and `partialPrefetching` turned **off** in `next.config.ts` | Almost every page is authenticated, per-user data; Cache Components forces Suspense around every session read for little benefit here. Revisit for the public marketing pages |
+| 2026-12-21 | `proxy.ts` (not `middleware.ts`) for session refresh and role gating | `middleware` is deprecated in this Next.js version |
+| 2026-12-21 | Role gating happens in `proxy.ts` **and** each area's layout; RLS is the real boundary | Defense in depth |
+| 2026-12-21 | Employer access to candidates only through `api.*` SECURITY DEFINER functions | Brief requires server-side anonymity; views alone are easy to get wrong |
+| 2026-12-21 | Status values stay as `text` + CHECK constraints (not Postgres enums) | Matches existing schema; easier to evolve in migrations |
+| 2026-12-21 | Phase 4 (payments) deferred until foundation + UI are done | Stated priority |
+| 2026-12-21 | Local DB verification via pgTAP files in `supabase/tests/`; run with `supabase test db` when Docker is available | Docker is not installed on this machine yet |
+| 2026-12-21 | Primary button color follows the written direction (ink), not the prototypes' mint | See style guide; one-line change if Bria prefers mint |
+| 2026-12-21 | Baseline migration reconstructed from the catalog snapshot instead of `db pull`, then recorded with `migration repair` | `db pull` needs Docker |
+| 2026-12-21 | Staffing schema (migration 4) runs before the RLS rewrite (migration 5) | Policies reference the new tables and columns, so they must exist first |
+| 2026-12-21 | Staff notes live in `application_staff_notes`, not a column on `applications` | RLS hides rows, not columns; seekers can read their own application rows |
+| 2026-12-21 | Owner-vs-staff column rules use guard triggers (`private.guard_*`) plus column grants | Staff and owners share the `authenticated` DB role, so grants alone can't tell them apart |
+| 2026-12-21 | `api` and `reporting` schemas exposed in PostgREST (`supabase/config.jsonc` → `api.schemas`) | Employer/admin RPCs and admin report views are called from the app |
+| 2026-12-21 | Advisor warning `authenticated_security_definer_function_executable` on `api.*` is accepted | These functions are the intended API; each checks the caller's role and ownership inside, proven by `supabase/tests/phase1_security.test.sql` |
+| 2026-12-21 | One permissive policy per table per command (migration 10 merged owner/staff pairs with OR) | Advisor `multiple_permissive_policies`; AGENTS.md convention |
+| 2026-12-21 | pgTAP suite runs against the linked project in a rolled-back transaction (`pnpm db:test:remote`) | No Docker; nothing is committed |
+| 2026-12-21 | Seeker Settings = Space `user-profile-02` layout + `user-profile-01` sections, wired to Supabase (Profile, Security tabs only) | Experience/Notifications tabs have no backing tables yet; demo content would mislead |
+| 2026-12-21 | `components/ui/toast.tsx` adds Sonner-style `toast.success/info/error` on the Base UI manager | Space blocks call that API; avoids adding a second toast library |
