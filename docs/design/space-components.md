@@ -22,7 +22,29 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | --- | --- | --- |
 | `user-profile-01` | Seeker Settings: section header, field and footer pieces (`shared.tsx`) | Installed 2026-12-21, in `components/space/user-profile-01/` |
 | `user-profile-02` | Seeker Settings: page layout, identity sidebar, chip input | Installed 2026-12-21, in `components/space/user-profile-02/` |
+| `dashboard-shell-13` (Pro) | Staff and admin back office: sidebar, header, home bento on `/staff` and `/admin` | Installed and promoted 2026-12-21, in `components/space/dashboard-shell-13/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 
 The license was sourced from the IW Capital secrets file for the install only; it is not stored in this repo or in `.env.local`.
+
+## Back office (`dashboard-shell-13`)
+
+Only staff and admin use this frame (`BackOfficeShell` in `app/staff/layout.tsx` and `app/admin/layout.tsx`). Seekers and employers keep the mobile-first `AppShell`.
+
+The block is promoted in place: markup, classes, animations and the `--hr-accent` teal theme are the donor's; demo data is replaced with props loaded by `lib/backoffice/home-data.ts` (base tables staff can read under RLS, so staff and admin see the same home).
+
+| Donor widget | Agosto ACQ use |
+| --- | --- |
+| Sidebar nav + "Grab Pro" card | Role nav (`nav-data.ts`); card is a role shortcut (admin: Mark as hired, staff: applicant queue) |
+| Header search, bell, user menu | Admin search → `/admin/hires?q=`; `notifications` (mark all read); real user, sign out |
+| HR header + metric pills | Seekers, hires this month, open roles; pipeline split (in review, interviewing, offer, hired) |
+| Leave requests | New applicants on Agosto job orders: approve = `api.staff_submit_candidate`, decline = status `declined` |
+| Quick stats + payroll run | Avg. days to fill, open roles, placement fees this month (vs last), this month's invoice run |
+| Interviews today | Today's `interviews` with live countdown and join link |
+| Working format | Open job orders by job type |
+| Office occupancy | Chat messages by weekday and hour, last 4 weeks |
+| Departments | Clients with open roles and their fill rate |
+| HR schedule | This week's interviews and start dates; + schedules a real interview, download exports `.ics` |
+
+All back-office dates use Central time (`lib/backoffice/time.ts`).

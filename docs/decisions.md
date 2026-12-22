@@ -21,3 +21,6 @@
 | 2026-12-21 | pgTAP suite runs against the linked project in a rolled-back transaction (`pnpm db:test:remote`) | No Docker; nothing is committed |
 | 2026-12-21 | Seeker Settings = Space `user-profile-02` layout + `user-profile-01` sections, wired to Supabase (Profile, Security tabs only) | Experience/Notifications tabs have no backing tables yet; demo content would mislead |
 | 2026-12-21 | `components/ui/toast.tsx` adds Sonner-style `toast.success/info/error` on the Base UI manager | Space blocks call that API; avoids adding a second toast library |
+| 2026-12-21 | Staff/admin use Space Pro `dashboard-shell-13`; seekers/employers keep the mobile-first `AppShell` | Back office is desktop, data-dense work; seeker/employer mockups are mobile-first |
+| 2026-12-21 | Back-office home reads base tables, not `reporting` views | Reporting views are admin-only; staff need the same home |
+| 2026-12-21 | Back-office "today" and "this week" use America/Chicago | Bria's business time; server (UTC) and browser render identical grids |

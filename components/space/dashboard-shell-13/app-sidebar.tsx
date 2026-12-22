@@ -1,0 +1,101 @@
+"use client";
+import React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarProvider,
+} from "@/components/ui/sidebar";
+import { Card, CardContent } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
+import { NavMain } from "@/components/space/dashboard-shell-13/nav-main";
+import { backOfficeNav, sidebarPromo } from "@/components/space/dashboard-shell-13/nav-data";
+import { SiteHeader } from "@/components/space/dashboard-shell-13/site-header";
+import type { ShellNotification, ShellUser } from "@/components/space/dashboard-shell-13/types";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+
+type AppSidebarProps = {
+  user: ShellUser;
+  notifications: ShellNotification[];
+  unreadCount: number;
+  children: React.ReactNode;
+};
+
+const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarProps) => {
+  const homeHref = user.role === "admin" ? "/admin" : "/staff";
+  const promo = sidebarPromo(user.role);
+
+  return (
+    <SidebarProvider>
+      <Sidebar className="py-4 px-0 bg-background">
+        <div className="flex flex-col gap-6 bg-background">
+          {/* ---------------- Header ---------------- */}
+          <SidebarHeader className="py-0 px-4">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <Link href={homeHref} className="flex h-10 w-full items-center gap-2.5">
+                  <Image src="/brand/acq-mark.png" alt="" width={40} height={40} className="size-10 rounded-full" />
+                  <span className="font-heading text-lg font-semibold text-foreground">Agosto ACQ</span>
+                </Link>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
+
+          {/* ---------------- Content ---------------- */}
+          <SidebarContent className="overflow-hidden gap-0 px-0">
+            <ScrollArea className="h-[calc(100vh-348px)] border-b border-border">
+              <div className="px-4">
+                <NavMain items={backOfficeNav(user.role)} />
+              </div>
+            </ScrollArea>
+            {/* card */}
+            <div className="pt-4 px-4">
+              <Card className="shadow-none ring-0 bg-blue-500/10 px-4 py-6">
+                <CardContent className="p-0 flex flex-col gap-3 items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Space CDN art */}
+                  <img
+                    src="https://images.shadcnspace.com/assets/backgrounds/download-img.png"
+                    alt=""
+                    width={74}
+                    height={74}
+                    className="h-20 w-20"
+                  />
+                  <div className="flex flex-col gap-4 items-center">
+                    <div>
+                      <p className="text-base font-semibold text-card-foreground text-center">{promo.title}</p>
+                      <p className="text-sm font-regular text-muted-foreground text-center">{promo.subtitle}</p>
+                    </div>
+                    <Link
+                      href={promo.href}
+                      className={cn(
+                        buttonVariants(),
+                        "w-fit px-4 py-2 shadow-none cursor-pointer rounded-xl bg-blue-500 font-medium hover:bg-blue-500/80 h-9",
+                      )}
+                    >
+                      {promo.cta}
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </SidebarContent>
+        </div>
+      </Sidebar>
+
+      {/* ---------------- Main ---------------- */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-50 flex items-center border-b px-6 py-3 bg-background">
+          <SiteHeader user={user} notifications={notifications} unreadCount={unreadCount} />
+        </header>
+        <main className="flex-1">{children}</main>
+      </div>
+    </SidebarProvider>
+  );
+};
+
+export default AppSidebar;

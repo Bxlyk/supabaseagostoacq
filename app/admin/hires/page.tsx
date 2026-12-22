@@ -15,8 +15,10 @@ const TIMESHEET_JOB_TYPES = new Set(["Contract", "Temp", "Temp-to-hire"]);
 const dateFmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-export default async function MarkAsHiredPage() {
+export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admin/hires">) {
   await requireRole(["admin"]);
+  const { q } = await searchParams;
+  const query = (typeof q === "string" ? q : "").trim().toLowerCase();
   const supabase = await createClient();
 
   const { data: apps } = await supabase
@@ -44,21 +46,36 @@ export default async function MarkAsHiredPage() {
   const jobById = new Map((jobs.data ?? []).map((j) => [j.id, j]));
   const companyById = new Map((clients ?? []).map((c) => [c.id, c.company_name]));
 
+  const matches = (...fields: (string | null | undefined)[]) =>
+    !query || fields.some((f) => f?.toLowerCase().includes(query));
+  const readyApps = (apps ?? []).filter((app) => {
+    const person = personById.get(app.seeker_id);
+    const job = app.job_order_id ? jobById.get(app.job_order_id) : undefined;
+    return matches(person?.full_name, person?.email, codeById.get(app.seeker_id), job?.title, job ? companyById.get(job.client_id) : null);
+  });
+  const recentPlacements = (placements.data ?? []).filter((p) =>
+    matches(p.candidate_name, p.candidate_code, p.job_title, p.client_company),
+  );
+
   return (
-    <>
+    <div className="mx-auto max-w-7xl p-6">
       <PageHeader
         title="Mark as hired"
-        description="One step updates the application, placement, job order openings, invoice and employer notice."
+        description={
+          query
+            ? `Showing matches for "${query}".`
+            : "One step updates the application, placement, job order openings, invoice and employer notice."
+        }
       />
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Ready to hire</h2>
-        {(apps ?? []).length === 0 && (
+        {readyApps.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
-            No candidates in review, interview or offer on an Agosto job order.
+            {query ? "No candidates match that search." : "No candidates in review, interview or offer on an Agosto job order."}
           </div>
         )}
-        {(apps ?? []).map((app) => {
+        {readyApps.map((app) => {
           const person = personById.get(app.seeker_id);
           const job = app.job_order_id ? jobById.get(app.job_order_id) : undefined;
           const full = job ? job.openings_filled >= job.openings : false;
@@ -109,14 +126,14 @@ export default async function MarkAsHiredPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(placements.data ?? []).length === 0 && (
+              {recentPlacements.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                     No placements yet.
                   </TableCell>
                 </TableRow>
               )}
-              {(placements.data ?? []).map((p) => (
+              {recentPlacements.map((p) => (
                 <TableRow key={p.placement_id}>
                   <TableCell>
                     <div className="flex flex-col">
@@ -145,6 +162,6 @@ export default async function MarkAsHiredPage() {
           </Table>
         </div>
       </section>
-    </>
+    </div>
   );
 }
