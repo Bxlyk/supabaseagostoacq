@@ -1,0 +1,1551 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  api: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      admin_mark_as_hired: {
+        Args: {
+          p_application_id: string
+          p_bill_rate?: number
+          p_fee_amount?: number
+          p_hire_date: string
+          p_note?: string
+          p_pay_period?: string
+          p_pay_rate?: number
+          p_start_date?: string
+        }
+        Returns: string
+      }
+      admin_set_placement_status: {
+        Args: {
+          p_note?: string
+          p_placement_id: string
+          p_status: string
+          p_status_date?: string
+        }
+        Returns: undefined
+      }
+      admin_set_user_role: {
+        Args: { p_role: string; p_user_id: string }
+        Returns: undefined
+      }
+      employer_placements: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          candidate_code: string
+          hire_date: string
+          job_order_id: string
+          job_title: string
+          job_type: string
+          placement_id: string
+          start_date: string
+          status: string
+          status_date: string
+        }[]
+      }
+      employer_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          candidate_code: string
+          decision: string
+          job_order_id: string
+          job_title: string
+          match_percentage: number
+          matching_skills: string[]
+          qualification_tag: string
+          recruiter_note: string
+          redacted_resume_text: string
+          review_id: string
+          reviewed_at: string
+          skill_gaps: string[]
+          submitted_at: string
+        }[]
+      }
+      employer_submit_review: {
+        Args: { p_decision: string; p_note?: string; p_review_id: string }
+        Returns: undefined
+      }
+      ensure_my_thread: { Args: Record<PropertyKey, never>; Returns: string }
+      mark_thread_read: { Args: { p_thread_id: string }; Returns: undefined }
+      staff_set_redacted_resume: {
+        Args: { p_seeker_id: string; p_text: string }
+        Returns: undefined
+      }
+      staff_submit_candidate: {
+        Args: { p_application_id: string; p_recruiter_note?: string }
+        Returns: string
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      application_staff_notes: {
+        Row: {
+          application_id: string
+          created_at: string
+          notes: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          notes?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          notes?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_staff_notes_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "application_staff_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      applications: {
+        Row: {
+          applied_at: string | null
+          company: string
+          id: string
+          job_match_id: string | null
+          job_order_id: string | null
+          job_title: string
+          notes: string | null
+          seeker_id: string
+          status: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          company: string
+          id?: string
+          job_match_id?: string | null
+          job_order_id?: string | null
+          job_title: string
+          notes?: string | null
+          seeker_id: string
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          applied_at?: string | null
+          company?: string
+          id?: string
+          job_match_id?: string | null
+          job_order_id?: string | null
+          job_title?: string
+          notes?: string | null
+          seeker_id?: string
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_job_match_id_fkey"
+            columns: ["job_match_id"]
+            isOneToOne: false
+            referencedRelation: "job_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assessments: {
+        Row: {
+          ai_feedback: string | null
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          responses: Json | null
+          score: number | null
+          seeker_id: string
+          type: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_feedback?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          responses?: Json | null
+          score?: number | null
+          seeker_id: string
+          type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          responses?: Json | null
+          score?: number | null
+          seeker_id?: string
+          type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      candidate_reviews: {
+        Row: {
+          application_id: string
+          client_id: string
+          client_note_to_bria: string | null
+          created_at: string | null
+          decision: string | null
+          id: string
+          job_order_id: string
+          recruiter_note: string | null
+          reviewed_at: string | null
+          seeker_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          client_id: string
+          client_note_to_bria?: string | null
+          created_at?: string | null
+          decision?: string | null
+          id?: string
+          job_order_id: string
+          recruiter_note?: string | null
+          reviewed_at?: string | null
+          seeker_id: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          client_id?: string
+          client_note_to_bria?: string | null
+          created_at?: string | null
+          decision?: string | null
+          id?: string
+          job_order_id?: string
+          recruiter_note?: string | null
+          reviewed_at?: string | null
+          seeker_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidate_reviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "candidate_reviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "candidate_reviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "candidate_reviews_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_profiles: {
+        Row: {
+          assigned_staff_id: string | null
+          billing_email: string | null
+          company_name: string | null
+          company_size: string | null
+          id: string
+          industry: string | null
+          onboarding_complete: boolean | null
+          updated_at: string | null
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_staff_id?: string | null
+          billing_email?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          id: string
+          industry?: string | null
+          onboarding_complete?: boolean | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          assigned_staff_id?: string | null
+          billing_email?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          id?: string
+          industry?: string | null
+          onboarding_complete?: boolean | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_profiles_assigned_staff_id_fkey"
+            columns: ["assigned_staff_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interviews: {
+        Row: {
+          application_id: string
+          client_id: string | null
+          created_at: string
+          created_by: string | null
+          duration_minutes: number
+          format: string
+          id: string
+          job_order_id: string | null
+          location_or_link: string | null
+          notes: string | null
+          scheduled_at: string
+          seeker_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          format?: string
+          id?: string
+          job_order_id?: string | null
+          location_or_link?: string | null
+          notes?: string | null
+          scheduled_at: string
+          seeker_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number
+          format?: string
+          id?: string
+          job_order_id?: string | null
+          location_or_link?: string | null
+          notes?: string | null
+          scheduled_at?: string
+          seeker_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          amount: number
+          client_id: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          invoice_number: string
+          invoice_type: string
+          job_order_id: string | null
+          line_items: Json | null
+          paid_at: string | null
+          placement_id: string | null
+          status: string | null
+          stripe_payment_intent: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number: string
+          invoice_type?: string
+          job_order_id?: string | null
+          line_items?: Json | null
+          paid_at?: string | null
+          placement_id?: string | null
+          status?: string | null
+          stripe_payment_intent?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number?: string
+          invoice_type?: string
+          job_order_id?: string | null
+          line_items?: Json | null
+          paid_at?: string | null
+          placement_id?: string | null
+          status?: string | null
+          stripe_payment_intent?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "placements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_matches: {
+        Row: {
+          applied_at: string | null
+          company: string
+          created_at: string | null
+          description_snippet: string | null
+          id: string
+          is_favorited: boolean | null
+          is_hidden: boolean | null
+          is_transferable: boolean | null
+          job_order_id: string | null
+          job_title: string
+          job_type: string | null
+          job_url: string | null
+          location: string | null
+          match_percentage: number | null
+          missing_keywords: string[] | null
+          must_have_hits: string[] | null
+          posted_date: string | null
+          qualification_tag: string | null
+          salary_max: number | null
+          salary_min: number | null
+          seeker_id: string
+          source: string | null
+          transferable_rationale: string | null
+          updated_at: string
+          why_not_qualified: string[] | null
+          why_qualified: string[] | null
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          company: string
+          created_at?: string | null
+          description_snippet?: string | null
+          id?: string
+          is_favorited?: boolean | null
+          is_hidden?: boolean | null
+          is_transferable?: boolean | null
+          job_order_id?: string | null
+          job_title: string
+          job_type?: string | null
+          job_url?: string | null
+          location?: string | null
+          match_percentage?: number | null
+          missing_keywords?: string[] | null
+          must_have_hits?: string[] | null
+          posted_date?: string | null
+          qualification_tag?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          seeker_id: string
+          source?: string | null
+          transferable_rationale?: string | null
+          updated_at?: string
+          why_not_qualified?: string[] | null
+          why_qualified?: string[] | null
+        }
+        Update: {
+          applied_at?: string | null
+          company?: string
+          created_at?: string | null
+          description_snippet?: string | null
+          id?: string
+          is_favorited?: boolean | null
+          is_hidden?: boolean | null
+          is_transferable?: boolean | null
+          job_order_id?: string | null
+          job_title?: string
+          job_type?: string | null
+          job_url?: string | null
+          location?: string | null
+          match_percentage?: number | null
+          missing_keywords?: string[] | null
+          must_have_hits?: string[] | null
+          posted_date?: string | null
+          qualification_tag?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          seeker_id?: string
+          source?: string | null
+          transferable_rationale?: string | null
+          updated_at?: string
+          why_not_qualified?: string[] | null
+          why_qualified?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_matches_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_matches_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_orders: {
+        Row: {
+          assigned_staff_id: string | null
+          client_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          job_type: string | null
+          location: string | null
+          openings: number
+          openings_filled: number
+          pay_max: number | null
+          pay_min: number | null
+          pay_period: string | null
+          requirements: string | null
+          start_date: string | null
+          status: string | null
+          title: string
+          updated_at: string | null
+          urgency: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_staff_id?: string | null
+          client_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          job_type?: string | null
+          location?: string | null
+          openings?: number
+          openings_filled?: number
+          pay_max?: number | null
+          pay_min?: number | null
+          pay_period?: string | null
+          requirements?: string | null
+          start_date?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+          urgency?: string | null
+        }
+        Update: {
+          assigned_staff_id?: string | null
+          client_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          job_type?: string | null
+          location?: string | null
+          openings?: number
+          openings_filled?: number
+          pay_max?: number | null
+          pay_min?: number | null
+          pay_period?: string | null
+          requirements?: string | null
+          start_date?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+          urgency?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_orders_assigned_staff_id_fkey"
+            columns: ["assigned_staff_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_threads: {
+        Row: {
+          assigned_staff_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          last_message_at: string | null
+          owner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_staff_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          last_message_at?: string | null
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_staff_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_threads_assigned_staff_id_fkey"
+            columns: ["assigned_staff_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_threads_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          recipient_id: string | null
+          sender_id: string
+          thread_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          recipient_id?: string | null
+          sender_id: string
+          thread_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          recipient_id?: string | null
+          sender_id?: string
+          thread_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "message_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          link: string | null
+          title: string
+          type: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          link?: string | null
+          title: string
+          type?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          link?: string | null
+          title?: string
+          type?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placement_status_history: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          note: string | null
+          placement_id: string
+          status: string
+          status_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          placement_id: string
+          status: string
+          status_date?: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          placement_id?: string
+          status?: string
+          status_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_status_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_status_history_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "placements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placements: {
+        Row: {
+          application_id: string
+          bill_rate: number | null
+          billing_type: string
+          client_id: string
+          created_at: string
+          fee_amount: number | null
+          hire_date: string
+          id: string
+          invoice_id: string | null
+          job_order_id: string
+          job_type: string
+          pay_period: string | null
+          pay_rate: number | null
+          recorded_by: string | null
+          seeker_id: string
+          start_date: string | null
+          status: string
+          status_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          bill_rate?: number | null
+          billing_type: string
+          client_id: string
+          created_at?: string
+          fee_amount?: number | null
+          hire_date: string
+          id?: string
+          invoice_id?: string | null
+          job_order_id: string
+          job_type: string
+          pay_period?: string | null
+          pay_rate?: number | null
+          recorded_by?: string | null
+          seeker_id: string
+          start_date?: string | null
+          status?: string
+          status_date?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          bill_rate?: number | null
+          billing_type?: string
+          client_id?: string
+          created_at?: string
+          fee_amount?: number | null
+          hire_date?: string
+          id?: string
+          invoice_id?: string | null
+          job_order_id?: string
+          job_type?: string
+          pay_period?: string | null
+          pay_rate?: number | null
+          recorded_by?: string | null
+          seeker_id?: string
+          start_date?: string | null
+          status?: string
+          status_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placements_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placements_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placements_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placements_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placements_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placements_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          email: string
+          full_name: string | null
+          id: string
+          location: string | null
+          phone: string | null
+          role: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email: string
+          full_name?: string | null
+          id: string
+          location?: string | null
+          phone?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string
+          full_name?: string | null
+          id?: string
+          location?: string | null
+          phone?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      seeker_profiles: {
+        Row: {
+          ai_resume_feedback: Json | null
+          ai_resume_grade: string | null
+          ai_resume_score: number | null
+          candidate_code: string
+          desired_salary_max: number | null
+          desired_salary_min: number | null
+          desired_title: string | null
+          education: string | null
+          experience_years: number | null
+          id: string
+          job_type_preference: string | null
+          linkedin_url: string | null
+          onboarding_complete: boolean | null
+          redacted_resume_text: string | null
+          resume_text: string | null
+          resume_url: string | null
+          skills: string[] | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ai_resume_feedback?: Json | null
+          ai_resume_grade?: string | null
+          ai_resume_score?: number | null
+          candidate_code?: string
+          desired_salary_max?: number | null
+          desired_salary_min?: number | null
+          desired_title?: string | null
+          education?: string | null
+          experience_years?: number | null
+          id: string
+          job_type_preference?: string | null
+          linkedin_url?: string | null
+          onboarding_complete?: boolean | null
+          redacted_resume_text?: string | null
+          resume_text?: string | null
+          resume_url?: string | null
+          skills?: string[] | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_resume_feedback?: Json | null
+          ai_resume_grade?: string | null
+          ai_resume_score?: number | null
+          candidate_code?: string
+          desired_salary_max?: number | null
+          desired_salary_min?: number | null
+          desired_title?: string | null
+          education?: string | null
+          experience_years?: number | null
+          id?: string
+          job_type_preference?: string | null
+          linkedin_url?: string | null
+          onboarding_complete?: boolean | null
+          redacted_resume_text?: string | null
+          resume_text?: string | null
+          resume_url?: string | null
+          skills?: string[] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seeker_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          priority: string | null
+          related_client_id: string | null
+          related_job_order_id: string | null
+          related_seeker_id: string | null
+          status: string | null
+          title: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          priority?: string | null
+          related_client_id?: string | null
+          related_job_order_id?: string | null
+          related_seeker_id?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          priority?: string | null
+          related_client_id?: string | null
+          related_job_order_id?: string | null
+          related_seeker_id?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_related_client_id_fkey"
+            columns: ["related_client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_related_job_order_id_fkey"
+            columns: ["related_job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_related_seeker_id_fkey"
+            columns: ["related_seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timesheets: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          hours: number
+          id: string
+          invoice_id: string | null
+          notes: string | null
+          placement_id: string
+          status: string
+          submitted_by: string | null
+          updated_at: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          hours?: number
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          placement_id: string
+          status?: string
+          submitted_by?: string | null
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          hours?: number
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          placement_id?: string
+          status?: string
+          submitted_by?: string | null
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheets_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheets_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheets_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "placements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheets_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      thread_unread_counts: {
+        Row: {
+          thread_id: string | null
+          unread_count: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "message_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  reporting: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      hires_by_month: {
+        Row: {
+          avg_days_to_fill: number | null
+          conversions: number | null
+          fall_offs: number | null
+          hire_month: string | null
+          hires: number | null
+          job_type: string | null
+          placement_fees: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      hiring_funnel: {
+        Row: {
+          client_company: string | null
+          employer_no: number | null
+          employer_yes: number | null
+          hired: number | null
+          interviews: number | null
+          job_order_id: string | null
+          submitted: number | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      job_orders_summary: {
+        Row: {
+          bucket: string | null
+          client_company: string | null
+          client_id: string | null
+          days_open: number | null
+          job_order_id: string | null
+          job_type: string | null
+          opened_on: string | null
+          openings: number | null
+          openings_filled: number | null
+          status: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      placements_detail: {
+        Row: {
+          bill_rate: number | null
+          billing_type: string | null
+          candidate_code: string | null
+          candidate_name: string | null
+          client_company: string | null
+          client_id: string | null
+          days_to_fill: number | null
+          fee_amount: number | null
+          hire_date: string | null
+          hire_month: string | null
+          job_order_id: string | null
+          job_title: string | null
+          job_type: string | null
+          pay_period: string | null
+          pay_rate: number | null
+          placement_id: string | null
+          start_date: string | null
+          status: string | null
+          status_date: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  api: {
+    Enums: {},
+  },
+  public: {
+    Enums: {},
+  },
+  reporting: {
+    Enums: {},
+  },
+} as const
