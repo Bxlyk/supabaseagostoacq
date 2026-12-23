@@ -1,5 +1,7 @@
 # Work plan
 
+> **Priority change (2026-12-23):** backend first. Front-end screens wait until [backend-plan.md](backend-plan.md) is done. Progress: [backend-progress.md](backend-progress.md).
+
 Continuous work after Phase 1 foundation. Order follows [roadmap.md](roadmap.md): foundation and UI first, payments (Phase 4) deferred.
 
 ## Loop for every slice

@@ -1,0 +1,186 @@
+[
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "application_staff_notes",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "applications",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "assessments",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "candidate_reviews",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "client_profiles",
+  "policies": 3,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "interviews",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "invoices",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "job_matches",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "job_orders",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "message_threads",
+  "policies": 3,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "messages",
+  "policies": 2,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "notifications",
+  "policies": 3,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "placement_status_history",
+  "policies": 1,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "placements",
+  "policies": 1,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "profiles",
+  "policies": 2,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "seeker_profiles",
+  "policies": 3,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "tasks",
+  "policies": 4,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "v",
+  "name": "thread_unread_counts",
+  "policies": 0,
+  "rls": false,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "r",
+  "name": "timesheets",
+  "policies": 3,
+  "rls": true,
+  "schema": "public"
+ },
+ {
+  "force_rls": false,
+  "kind": "v",
+  "name": "hires_by_month",
+  "policies": 0,
+  "rls": false,
+  "schema": "reporting"
+ },
+ {
+  "force_rls": false,
+  "kind": "v",
+  "name": "hiring_funnel",
+  "policies": 0,
+  "rls": false,
+  "schema": "reporting"
+ },
+ {
+  "force_rls": false,
+  "kind": "v",
+  "name": "job_orders_summary",
+  "policies": 0,
+  "rls": false,
+  "schema": "reporting"
+ },
+ {
+  "force_rls": false,
+  "kind": "v",
+  "name": "placements_detail",
+  "policies": 0,
+  "rls": false,
+  "schema": "reporting"
+ }
+]

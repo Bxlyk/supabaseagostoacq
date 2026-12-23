@@ -234,10 +234,10 @@ select is((select status from public.applications where id = 'c0000000-0000-0000
 select is((select openings_filled from public.job_orders where id = 'a0000000-0000-0000-0000-0000000000a1'), 1, 'job order openings_filled incremented');
 select is((select status from public.job_orders where id = 'a0000000-0000-0000-0000-0000000000a1'), 'filled', 'job order is Filled when all openings are taken');
 select is((select count(*)::int from public.placements where application_id = 'c0000000-0000-0000-0000-0000000000c1' and status = 'started' and recorded_by = '66666666-6666-6666-6666-666666666666'), 1, 'placement recorded with who recorded it');
-select is((select count(*)::int from public.placement_status_history), 1, 'first status history row written');
-select is((select amount from public.invoices where invoice_type = 'placement_fee'), 8000::numeric, 'placement-fee invoice created');
-select ok((select placement_id from public.invoices where invoice_type = 'placement_fee') is not null and (select job_order_id from public.invoices where invoice_type = 'placement_fee') is not null, 'invoice is tied to the placement and job order');
-select ok(not ((select line_items::text || description from public.invoices where invoice_type = 'placement_fee') ~* 'sam|samuel|seeker'), 'invoice names the candidate by code only');
+select is((select count(*)::int from public.placement_status_history h join public.placements pl on pl.id = h.placement_id where pl.application_id = 'c0000000-0000-0000-0000-0000000000c1'), 1, 'first status history row written');
+select is((select amount from public.invoices where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333'), 8000::numeric, 'placement-fee invoice created');
+select ok((select placement_id from public.invoices where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333') is not null and (select job_order_id from public.invoices where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333') is not null, 'invoice is tied to the placement and job order');
+select ok(not ((select line_items::text || description from public.invoices where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333') ~* 'sam|samuel|seeker'), 'invoice names the candidate by code only');
 select is((select count(*)::int from public.notifications where user_id = '33333333-3333-3333-3333-333333333333' and title like 'Hire confirmed: C-%'), 1, 'employer is told about the hire by code');
 
 set local role authenticated;
@@ -251,15 +251,15 @@ reset role;
 -- A fall-off reopens the opening and is kept in history.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}';
-select lives_ok($$ select api.admin_set_placement_status((select id from public.placements limit 1), 'did_not_start', current_date, 'Took another offer') $$, 'admin can record a fall-off');
-select ok((select count(*) from reporting.placements_detail) = 1, 'admin sees placements in the report');
-select ok((select count(*) from reporting.hires_by_month where fall_offs = 1) = 1, 'fall-off shows in hires_by_month');
-select is((select count(*)::int from reporting.hiring_funnel where hired = 1), 1, 'hiring funnel counts the placement');
+select lives_ok($$ select api.admin_set_placement_status((select id from public.placements where application_id = 'c0000000-0000-0000-0000-0000000000c1'), 'did_not_start', current_date, 'Took another offer') $$, 'admin can record a fall-off');
+select is((select count(*)::int from reporting.placements_detail where job_order_id = 'a0000000-0000-0000-0000-0000000000a1'), 1, 'admin sees placements in the report');
+select ok((select sum(fall_offs) from reporting.hires_by_month where hire_month = date_trunc('month', current_date)::date and job_type = 'Full-time') >= 1, 'fall-off shows in hires_by_month');
+select is((select hired from reporting.hiring_funnel where job_order_id = 'a0000000-0000-0000-0000-0000000000a1'), 1, 'hiring funnel counts the placement');
 reset role;
 
 select is((select openings_filled from public.job_orders where id = 'a0000000-0000-0000-0000-0000000000a1'), 0, 'fall-off reopens the opening');
 select is((select status from public.job_orders where id = 'a0000000-0000-0000-0000-0000000000a1'), 'sourcing', 'job order goes back to Sourcing');
-select is((select count(*)::int from public.placement_status_history), 2, 'status changes are appended, not overwritten');
+select is((select count(*)::int from public.placement_status_history h join public.placements pl on pl.id = h.placement_id where pl.application_id = 'c0000000-0000-0000-0000-0000000000c1'), 2, 'status changes are appended, not overwritten');
 
 -- Staff (non-admin) get no admin reports.
 set local role authenticated;

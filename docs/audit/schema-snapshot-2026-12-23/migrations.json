@@ -1,0 +1,50 @@
+[
+ {
+  "name": "baseline",
+  "version": "20261221000000"
+ },
+ {
+  "name": "auth_roles_hardening",
+  "version": "20261221000100"
+ },
+ {
+  "name": "updated_at_everywhere",
+  "version": "20261221000200"
+ },
+ {
+  "name": "messaging_threads",
+  "version": "20261221000300"
+ },
+ {
+  "name": "staffing_core",
+  "version": "20261221000400"
+ },
+ {
+  "name": "rls_rewrite",
+  "version": "20261221000500"
+ },
+ {
+  "name": "employer_anonymized_api",
+  "version": "20261221000600"
+ },
+ {
+  "name": "mark_as_hired",
+  "version": "20261221000700"
+ },
+ {
+  "name": "storage",
+  "version": "20261221000800"
+ },
+ {
+  "name": "reporting_seed",
+  "version": "20261221000900"
+ },
+ {
+  "name": "merge_permissive_policies",
+  "version": "20261221001000"
+ },
+ {
+  "name": "service_role_private_helpers",
+  "version": "20261221001100"
+ }
+]

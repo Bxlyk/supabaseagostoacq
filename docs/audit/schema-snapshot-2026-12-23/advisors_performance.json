@@ -1,0 +1,52 @@
+[
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`message_threads_last_message_at_idx\\` on table \\`public.message_threads\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`placements_hire_date_idx\\` on table \\`public.placements\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`timesheets_status_idx\\` on table \\`public.timesheets\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`applications_seeker_id_idx\\` on table \\`public.applications\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`applications_job_order_id_idx\\` on table \\`public.applications\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`applications_job_match_id_idx\\` on table \\`public.applications\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`applications_status_idx\\` on table \\`public.applications\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`candidate_reviews_decision_idx\\` on table \\`public.candidate_reviews\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`job_orders_assigned_staff_id_idx\\` on table \\`public.job_orders\\` has not been used"
+ },
+ {
+  "name": "unused_index",
+  "level": "INFO",
+  "detail": "Index \\`job_orders_status_idx\\` on table \\`public.job_orders\\` has not been used"
+ }
+]

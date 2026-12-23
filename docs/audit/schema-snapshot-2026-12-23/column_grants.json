@@ -1,0 +1,38 @@
+[
+ {
+  "cols": "kind,owner_id",
+  "grantee": "authenticated",
+  "privilege_type": "INSERT",
+  "table_name": "message_threads"
+ },
+ {
+  "cols": "assigned_staff_id",
+  "grantee": "authenticated",
+  "privilege_type": "UPDATE",
+  "table_name": "message_threads"
+ },
+ {
+  "cols": "is_read",
+  "grantee": "authenticated",
+  "privilege_type": "UPDATE",
+  "table_name": "notifications"
+ },
+ {
+  "cols": "avatar_url,full_name,location,phone",
+  "grantee": "authenticated",
+  "privilege_type": "UPDATE",
+  "table_name": "profiles"
+ },
+ {
+  "cols": "ai_resume_feedback,ai_resume_grade,ai_resume_score,desired_salary_max,desired_salary_min,desired_title,education,experience_years,id,job_type_preference,linkedin_url,onboarding_complete,resume_text,resume_url,skills",
+  "grantee": "authenticated",
+  "privilege_type": "INSERT",
+  "table_name": "seeker_profiles"
+ },
+ {
+  "cols": "ai_resume_feedback,ai_resume_grade,ai_resume_score,desired_salary_max,desired_salary_min,desired_title,education,experience_years,job_type_preference,linkedin_url,onboarding_complete,resume_text,resume_url,skills",
+  "grantee": "authenticated",
+  "privilege_type": "UPDATE",
+  "table_name": "seeker_profiles"
+ }
+]

@@ -1,0 +1,348 @@
+[
+ {
+  "args": "p_application_id uuid, p_hire_date date, p_start_date date, p_pay_rate numeric, p_pay_period text, p_fee_amount numeric, p_bill_rate numeric, p_note text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "admin_mark_as_hired",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_placement_id uuid, p_status text, p_status_date date, p_note text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "admin_set_placement_status",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_user_id uuid, p_role text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "admin_set_user_role",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "employer_placements",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "employer_review_queue",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_review_id uuid, p_decision text, p_note text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "employer_submit_review",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "ensure_my_thread",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_thread_id uuid",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "mark_thread_read",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_seeker_id uuid, p_text text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "staff_set_redacted_resume",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "p_application_id uuid, p_recruiter_note text",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated"
+  ],
+  "name": "staff_submit_candidate",
+  "schema": "api",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "current_app_role",
+  "schema": "private",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres"
+  ],
+  "name": "guard_applications",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres"
+  ],
+  "name": "guard_client_profiles",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres"
+  ],
+  "name": "guard_job_matches",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres"
+  ],
+  "name": "guard_job_orders",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "is_admin",
+  "schema": "private",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "is_api_caller",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "is_staff",
+  "schema": "private",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres"
+  ],
+  "name": "protect_profile_role",
+  "schema": "private",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "generate_invoice_number",
+  "schema": "public",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "service_role"
+  ],
+  "name": "handle_new_message",
+  "schema": "public",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "service_role"
+  ],
+  "name": "handle_new_user",
+  "schema": "public",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "-",
+   "postgres",
+   "authenticated",
+   "service_role"
+  ],
+  "name": "handle_updated_at",
+  "schema": "public",
+  "security_definer": false
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "service_role"
+  ],
+  "name": "handle_user_email_change",
+  "schema": "public",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "service_role"
+  ],
+  "name": "sync_review_decision",
+  "schema": "public",
+  "security_definer": true
+ },
+ {
+  "args": "",
+  "config": [
+   "search_path=\"\""
+  ],
+  "execute_to": [
+   "postgres",
+   "service_role"
+  ],
+  "name": "validate_candidate_review",
+  "schema": "public",
+  "security_definer": true
+ }
+]

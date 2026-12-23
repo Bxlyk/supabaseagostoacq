@@ -1,0 +1,674 @@
+[
+ {
+  "conname": "application_staff_notes_application_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE",
+  "tbl": "application_staff_notes"
+ },
+ {
+  "conname": "application_staff_notes_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (application_id)",
+  "tbl": "application_staff_notes"
+ },
+ {
+  "conname": "application_staff_notes_updated_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (updated_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "application_staff_notes"
+ },
+ {
+  "conname": "applications_job_match_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_match_id) REFERENCES job_matches(id) ON DELETE SET NULL",
+  "tbl": "applications"
+ },
+ {
+  "conname": "applications_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE SET NULL",
+  "tbl": "applications"
+ },
+ {
+  "conname": "applications_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "applications"
+ },
+ {
+  "conname": "applications_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "applications"
+ },
+ {
+  "conname": "applications_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['applied'::text, 'reviewing'::text, 'interview'::text, 'offer'::text, 'hired'::text, 'declined'::text])))",
+  "tbl": "applications"
+ },
+ {
+  "conname": "assessments_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "assessments"
+ },
+ {
+  "conname": "assessments_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "assessments"
+ },
+ {
+  "conname": "assessments_type_check",
+  "contype": "c",
+  "def": "CHECK ((type = ANY (ARRAY['skills'::text, 'problem_solving'::text, 'critical_thinking'::text])))",
+  "tbl": "assessments"
+ },
+ {
+  "conname": "candidate_reviews_application_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_application_id_key",
+  "contype": "u",
+  "def": "UNIQUE (application_id)",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (client_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_decision_check",
+  "contype": "c",
+  "def": "CHECK ((decision = ANY (ARRAY['yes'::text, 'no'::text, 'pending'::text])))",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE CASCADE",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_job_order_id_seeker_id_key",
+  "contype": "u",
+  "def": "UNIQUE (job_order_id, seeker_id)",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "candidate_reviews_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "candidate_reviews"
+ },
+ {
+  "conname": "client_profiles_assigned_staff_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (assigned_staff_id) REFERENCES profiles(id)",
+  "tbl": "client_profiles"
+ },
+ {
+  "conname": "client_profiles_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "client_profiles"
+ },
+ {
+  "conname": "client_profiles_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "client_profiles"
+ },
+ {
+  "conname": "interviews_application_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (client_id) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_created_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_duration_minutes_check",
+  "contype": "c",
+  "def": "CHECK ((duration_minutes > 0))",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_format_check",
+  "contype": "c",
+  "def": "CHECK ((format = ANY (ARRAY['phone'::text, 'video'::text, 'onsite'::text])))",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE SET NULL",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "interviews_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['scheduled'::text, 'completed'::text, 'cancelled'::text, 'no_show'::text])))",
+  "tbl": "interviews"
+ },
+ {
+  "conname": "invoices_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (client_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_created_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (created_by) REFERENCES profiles(id)",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_invoice_number_key",
+  "contype": "u",
+  "def": "UNIQUE (invoice_number)",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_invoice_type_check",
+  "contype": "c",
+  "def": "CHECK ((invoice_type = ANY (ARRAY['placement_fee'::text, 'timesheet'::text, 'other'::text])))",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE SET NULL",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_placement_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (placement_id) REFERENCES placements(id) ON DELETE SET NULL",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "invoices_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'paid'::text, 'overdue'::text, 'cancelled'::text])))",
+  "tbl": "invoices"
+ },
+ {
+  "conname": "job_matches_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE SET NULL",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_matches_match_percentage_check",
+  "contype": "c",
+  "def": "CHECK (((match_percentage >= 0) AND (match_percentage <= 100)))",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_matches_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_matches_qualification_tag_check",
+  "contype": "c",
+  "def": "CHECK ((qualification_tag = ANY (ARRAY['Qualified'::text, 'Borderline'::text, 'Not yet qualified'::text])))",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_matches_salary_range_check",
+  "contype": "c",
+  "def": "CHECK (((salary_min IS NULL) OR (salary_max IS NULL) OR (salary_min <= salary_max)))",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_matches_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "job_matches"
+ },
+ {
+  "conname": "job_orders_assigned_staff_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (assigned_staff_id) REFERENCES profiles(id)",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (client_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_job_type_check",
+  "contype": "c",
+  "def": "CHECK ((job_type = ANY (ARRAY['Full-time'::text, 'Part-time'::text, 'Contract'::text, 'Temp'::text, 'Temp-to-hire'::text])))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_openings_check",
+  "contype": "c",
+  "def": "CHECK ((openings >= 1))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_openings_filled_check",
+  "contype": "c",
+  "def": "CHECK (((openings_filled >= 0) AND (openings_filled <= openings)))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_pay_nonneg_check",
+  "contype": "c",
+  "def": "CHECK ((((pay_min IS NULL) OR (pay_min >= (0)::numeric)) AND ((pay_max IS NULL) OR (pay_max >= (0)::numeric))))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_pay_period_check",
+  "contype": "c",
+  "def": "CHECK (((pay_period IS NULL) OR (pay_period = ANY (ARRAY['hour'::text, 'week'::text, 'month'::text, 'year'::text]))))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_pay_range_check",
+  "contype": "c",
+  "def": "CHECK (((pay_min IS NULL) OR (pay_max IS NULL) OR (pay_min <= pay_max)))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['received'::text, 'sourcing'::text, 'interviewing'::text, 'filled'::text, 'closed'::text, 'cancelled'::text])))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "job_orders_urgency_check",
+  "contype": "c",
+  "def": "CHECK ((urgency = ANY (ARRAY['low'::text, 'normal'::text, 'urgent'::text])))",
+  "tbl": "job_orders"
+ },
+ {
+  "conname": "message_threads_assigned_staff_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (assigned_staff_id) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "message_threads"
+ },
+ {
+  "conname": "message_threads_kind_check",
+  "contype": "c",
+  "def": "CHECK ((kind = ANY (ARRAY['seeker_bria'::text, 'client_bria'::text])))",
+  "tbl": "message_threads"
+ },
+ {
+  "conname": "message_threads_owner_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "message_threads"
+ },
+ {
+  "conname": "message_threads_owner_kind_key",
+  "contype": "u",
+  "def": "UNIQUE (owner_id, kind)",
+  "tbl": "message_threads"
+ },
+ {
+  "conname": "message_threads_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "message_threads"
+ },
+ {
+  "conname": "messages_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "messages"
+ },
+ {
+  "conname": "messages_recipient_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (recipient_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "messages"
+ },
+ {
+  "conname": "messages_sender_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (sender_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "messages"
+ },
+ {
+  "conname": "messages_thread_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (thread_id) REFERENCES message_threads(id) ON DELETE CASCADE",
+  "tbl": "messages"
+ },
+ {
+  "conname": "notifications_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "notifications"
+ },
+ {
+  "conname": "notifications_type_check",
+  "contype": "c",
+  "def": "CHECK ((type = ANY (ARRAY['info'::text, 'success'::text, 'warning'::text, 'action'::text])))",
+  "tbl": "notifications"
+ },
+ {
+  "conname": "notifications_user_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "notifications"
+ },
+ {
+  "conname": "placement_status_history_changed_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (changed_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "placement_status_history"
+ },
+ {
+  "conname": "placement_status_history_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "placement_status_history"
+ },
+ {
+  "conname": "placement_status_history_placement_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (placement_id) REFERENCES placements(id) ON DELETE CASCADE",
+  "tbl": "placement_status_history"
+ },
+ {
+  "conname": "placement_status_history_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['started'::text, 'did_not_start'::text, 'left_during_guarantee'::text, 'converted'::text, 'ended'::text])))",
+  "tbl": "placement_status_history"
+ },
+ {
+  "conname": "placements_application_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE RESTRICT",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_application_id_key",
+  "contype": "u",
+  "def": "UNIQUE (application_id)",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_bill_rate_check",
+  "contype": "c",
+  "def": "CHECK (((bill_rate IS NULL) OR (bill_rate >= (0)::numeric)))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_billing_type_check",
+  "contype": "c",
+  "def": "CHECK ((billing_type = ANY (ARRAY['placement_fee'::text, 'timesheet'::text])))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (client_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_fee_amount_check",
+  "contype": "c",
+  "def": "CHECK (((fee_amount IS NULL) OR (fee_amount >= (0)::numeric)))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_invoice_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (job_order_id) REFERENCES job_orders(id) ON DELETE RESTRICT",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_job_type_check",
+  "contype": "c",
+  "def": "CHECK ((job_type = ANY (ARRAY['Full-time'::text, 'Part-time'::text, 'Contract'::text, 'Temp'::text, 'Temp-to-hire'::text])))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_pay_period_check",
+  "contype": "c",
+  "def": "CHECK (((pay_period IS NULL) OR (pay_period = ANY (ARRAY['hour'::text, 'week'::text, 'month'::text, 'year'::text]))))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_pay_rate_check",
+  "contype": "c",
+  "def": "CHECK (((pay_rate IS NULL) OR (pay_rate >= (0)::numeric)))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_recorded_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (recorded_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (seeker_id) REFERENCES profiles(id) ON DELETE RESTRICT",
+  "tbl": "placements"
+ },
+ {
+  "conname": "placements_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['started'::text, 'did_not_start'::text, 'left_during_guarantee'::text, 'converted'::text, 'ended'::text])))",
+  "tbl": "placements"
+ },
+ {
+  "conname": "profiles_email_key",
+  "contype": "u",
+  "def": "UNIQUE (email)",
+  "tbl": "profiles"
+ },
+ {
+  "conname": "profiles_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+  "tbl": "profiles"
+ },
+ {
+  "conname": "profiles_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "profiles"
+ },
+ {
+  "conname": "profiles_role_check",
+  "contype": "c",
+  "def": "CHECK ((role = ANY (ARRAY['seeker'::text, 'client'::text, 'staff'::text, 'admin'::text])))",
+  "tbl": "profiles"
+ },
+ {
+  "conname": "seeker_profiles_candidate_code_key",
+  "contype": "u",
+  "def": "UNIQUE (candidate_code)",
+  "tbl": "seeker_profiles"
+ },
+ {
+  "conname": "seeker_profiles_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (id) REFERENCES profiles(id) ON DELETE CASCADE",
+  "tbl": "seeker_profiles"
+ },
+ {
+  "conname": "seeker_profiles_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "seeker_profiles"
+ },
+ {
+  "conname": "seeker_profiles_salary_range_check",
+  "contype": "c",
+  "def": "CHECK (((desired_salary_min IS NULL) OR (desired_salary_max IS NULL) OR (desired_salary_min <= desired_salary_max)))",
+  "tbl": "seeker_profiles"
+ },
+ {
+  "conname": "tasks_assigned_to_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (assigned_to) REFERENCES profiles(id)",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_created_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (created_by) REFERENCES profiles(id)",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_priority_check",
+  "contype": "c",
+  "def": "CHECK ((priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text])))",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_related_client_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (related_client_id) REFERENCES profiles(id)",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_related_job_order_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (related_job_order_id) REFERENCES job_orders(id) ON DELETE SET NULL",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_related_seeker_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (related_seeker_id) REFERENCES profiles(id)",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "tasks_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'done'::text, 'cancelled'::text])))",
+  "tbl": "tasks"
+ },
+ {
+  "conname": "timesheets_approved_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (approved_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_hours_check",
+  "contype": "c",
+  "def": "CHECK (((hours >= (0)::numeric) AND (hours <= (168)::numeric)))",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_invoice_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_pkey",
+  "contype": "p",
+  "def": "PRIMARY KEY (id)",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_placement_id_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (placement_id) REFERENCES placements(id) ON DELETE CASCADE",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_placement_week_key",
+  "contype": "u",
+  "def": "UNIQUE (placement_id, week_start)",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_status_check",
+  "contype": "c",
+  "def": "CHECK ((status = ANY (ARRAY['draft'::text, 'submitted'::text, 'approved'::text, 'rejected'::text, 'billed'::text])))",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_submitted_by_fkey",
+  "contype": "f",
+  "def": "FOREIGN KEY (submitted_by) REFERENCES profiles(id) ON DELETE SET NULL",
+  "tbl": "timesheets"
+ },
+ {
+  "conname": "timesheets_week_start_monday",
+  "contype": "c",
+  "def": "CHECK ((EXTRACT(isodow FROM week_start) = (1)::numeric))",
+  "tbl": "timesheets"
+ }
+]

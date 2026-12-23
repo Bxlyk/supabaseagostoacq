@@ -1,0 +1,35 @@
+[
+ {
+  "allowed_mime_types": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ],
+  "file_size_limit": 2097152,
+  "id": "avatars",
+  "objects": 0,
+  "public": true
+ },
+ {
+  "allowed_mime_types": [
+   "application/pdf",
+   "application/msword",
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "text/plain"
+  ],
+  "file_size_limit": 10485760,
+  "id": "resumes",
+  "objects": 0,
+  "public": false
+ },
+ {
+  "allowed_mime_types": [
+   "application/pdf",
+   "text/plain"
+  ],
+  "file_size_limit": 10485760,
+  "id": "resumes-redacted",
+  "objects": 0,
+  "public": false
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "n_live_tup": 0,
+  "relname": "application_staff_notes"
+ },
+ {
+  "n_live_tup": 17,
+  "relname": "applications"
+ },
+ {
+  "n_live_tup": 0,
+  "relname": "assessments"
+ },
+ {
+  "n_live_tup": 12,
+  "relname": "candidate_reviews"
+ },
+ {
+  "n_live_tup": 4,
+  "relname": "client_profiles"
+ },
+ {
+  "n_live_tup": 4,
+  "relname": "interviews"
+ },
+ {
+  "n_live_tup": 4,
+  "relname": "invoices"
+ },
+ {
+  "n_live_tup": 0,
+  "relname": "job_matches"
+ },
+ {
+  "n_live_tup": 8,
+  "relname": "job_orders"
+ },
+ {
+  "n_live_tup": 6,
+  "relname": "message_threads"
+ },
+ {
+  "n_live_tup": 51,
+  "relname": "messages"
+ },
+ {
+  "n_live_tup": 55,
+  "relname": "notifications"
+ },
+ {
+  "n_live_tup": 4,
+  "relname": "placement_status_history"
+ },
+ {
+  "n_live_tup": 4,
+  "relname": "placements"
+ },
+ {
+  "n_live_tup": 19,
+  "relname": "profiles"
+ },
+ {
+  "n_live_tup": 15,
+  "relname": "seeker_profiles"
+ },
+ {
+  "n_live_tup": 0,
+  "relname": "tasks"
+ },
+ {
+  "n_live_tup": 0,
+  "relname": "timesheets"
+ }
+]

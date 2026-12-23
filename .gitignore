@@ -52,3 +52,6 @@ supabase/.env
 # playwright
 /test-results/
 /playwright-report/
+
+# local Cursor run logs and prompts
+.cursor/runs/

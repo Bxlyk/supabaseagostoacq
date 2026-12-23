@@ -1,0 +1,632 @@
+[
+ {
+  "cmd": "DELETE",
+  "policyname": "application_staff_notes_delete",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "application_staff_notes",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "application_staff_notes_insert",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "application_staff_notes",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "application_staff_notes_select",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "application_staff_notes",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "application_staff_notes_update",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "application_staff_notes",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "applications_delete",
+  "qual": "(((seeker_id = ( SELECT auth.uid() AS uid)) AND (job_order_id IS NULL)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "applications",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "applications_insert",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "applications",
+  "with_check": "(( SELECT private.is_staff() AS is_staff) OR ((seeker_id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.current_app_role() AS current_app_role) = 'seeker'::text) AND (status = 'applied'::text) AND ((job_order_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM job_matches jm\n  WHERE ((jm.seeker_id = ( SELECT auth.uid() AS uid)) AND (jm.job_order_id = applications.job_order_id)))))))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "applications_select",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "applications",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "applications_update",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "applications",
+  "with_check": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "assessments_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "assessments",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "assessments_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "assessments",
+  "with_check": "((seeker_id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.current_app_role() AS current_app_role) = 'seeker'::text))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "assessments_select",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "assessments",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "assessments_update_own",
+  "qual": "(seeker_id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "assessments",
+  "with_check": "(seeker_id = ( SELECT auth.uid() AS uid))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "candidate_reviews_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "candidate_reviews",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "candidate_reviews_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "candidate_reviews",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "candidate_reviews_select_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "candidate_reviews",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "candidate_reviews_update_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "candidate_reviews",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "client_profiles_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "client_profiles",
+  "with_check": "((id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.current_app_role() AS current_app_role) = 'client'::text))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "client_profiles_select",
+  "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "client_profiles",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "client_profiles_update",
+  "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "client_profiles",
+  "with_check": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "interviews_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "interviews",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "interviews_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "interviews",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "interviews_select",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "interviews",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "interviews_update_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "interviews",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "invoices_delete_admin",
+  "qual": "( SELECT private.is_admin() AS is_admin)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "invoices",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "invoices_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "invoices",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "invoices_select",
+  "qual": "((client_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "invoices",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "invoices_update_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "invoices",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "job_matches_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_matches",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "job_matches_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_matches",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "job_matches_select",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_matches",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "job_matches_update",
+  "qual": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_matches",
+  "with_check": "((seeker_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "job_orders_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_orders",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "job_orders_insert",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_orders",
+  "with_check": "(((client_id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.current_app_role() AS current_app_role) = 'client'::text)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "job_orders_select",
+  "qual": "((client_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_orders",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "job_orders_update",
+  "qual": "(((client_id = ( SELECT auth.uid() AS uid)) AND (status = 'received'::text)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "job_orders",
+  "with_check": "(((client_id = ( SELECT auth.uid() AS uid)) AND (status = 'received'::text)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "message_threads_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "message_threads",
+  "with_check": "((owner_id = ( SELECT auth.uid() AS uid)) AND (((kind = 'seeker_bria'::text) AND (( SELECT private.current_app_role() AS current_app_role) = 'seeker'::text)) OR ((kind = 'client_bria'::text) AND (( SELECT private.current_app_role() AS current_app_role) = 'client'::text))))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "message_threads_select",
+  "qual": "((owner_id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "message_threads",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "message_threads_update_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "message_threads",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "messages_insert",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "messages",
+  "with_check": "((sender_id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.is_staff() AS is_staff) OR (EXISTS ( SELECT 1\n   FROM message_threads t\n  WHERE ((t.id = messages.thread_id) AND (t.owner_id = ( SELECT auth.uid() AS uid)))))))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "messages_select",
+  "qual": "(( SELECT private.is_staff() AS is_staff) OR (EXISTS ( SELECT 1\n   FROM message_threads t\n  WHERE ((t.id = messages.thread_id) AND (t.owner_id = ( SELECT auth.uid() AS uid))))))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "messages",
+  "with_check": null
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "notifications_delete_own",
+  "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "notifications",
+  "with_check": null
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "notifications_select_own",
+  "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "notifications",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "notifications_update_own",
+  "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "notifications",
+  "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "placement_status_history_select_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "placement_status_history",
+  "with_check": null
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "placements_select_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "placements",
+  "with_check": null
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "profiles_select",
+  "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "profiles",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "profiles_update_own",
+  "qual": "(id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "profiles",
+  "with_check": "(id = ( SELECT auth.uid() AS uid))"
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "seeker_profiles_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "seeker_profiles",
+  "with_check": "((id = ( SELECT auth.uid() AS uid)) AND (( SELECT private.current_app_role() AS current_app_role) = 'seeker'::text))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "seeker_profiles_select",
+  "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "seeker_profiles",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "seeker_profiles_update_own",
+  "qual": "(id = ( SELECT auth.uid() AS uid))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "seeker_profiles",
+  "with_check": "(id = ( SELECT auth.uid() AS uid))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "tasks_delete_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "tasks",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "tasks_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "tasks",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "tasks_select",
+  "qual": "((assigned_to = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "tasks",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "tasks_update",
+  "qual": "((assigned_to = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "tasks",
+  "with_check": "((assigned_to = ( SELECT auth.uid() AS uid)) OR ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "timesheets_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "timesheets",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "timesheets_select_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "timesheets",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "timesheets_update_staff",
+  "qual": "( SELECT private.is_staff() AS is_staff)",
+  "roles": "{authenticated}",
+  "schemaname": "public",
+  "tablename": "timesheets",
+  "with_check": "( SELECT private.is_staff() AS is_staff)"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "avatars_delete_own",
+  "qual": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "avatars_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "avatars_select_all",
+  "qual": "(bucket_id = 'avatars'::text)",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "avatars_update_own",
+  "qual": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "resumes_delete_own",
+  "qual": "((bucket_id = 'resumes'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "resumes_insert_own",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'resumes'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+ },
+ {
+  "cmd": "DELETE",
+  "policyname": "resumes_redacted_delete_staff",
+  "qual": "((bucket_id = 'resumes-redacted'::text) AND ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "INSERT",
+  "policyname": "resumes_redacted_insert_staff",
+  "qual": null,
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'resumes-redacted'::text) AND ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "resumes_redacted_select_staff",
+  "qual": "((bucket_id = 'resumes-redacted'::text) AND ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "resumes_redacted_update_staff",
+  "qual": "((bucket_id = 'resumes-redacted'::text) AND ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'resumes-redacted'::text) AND ( SELECT private.is_staff() AS is_staff))"
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "resumes_select_own",
+  "qual": "((bucket_id = 'resumes'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "SELECT",
+  "policyname": "resumes_select_staff",
+  "qual": "((bucket_id = 'resumes'::text) AND ( SELECT private.is_staff() AS is_staff))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": null
+ },
+ {
+  "cmd": "UPDATE",
+  "policyname": "resumes_update_own",
+  "qual": "((bucket_id = 'resumes'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))",
+  "roles": "{authenticated}",
+  "schemaname": "storage",
+  "tablename": "objects",
+  "with_check": "((bucket_id = 'resumes'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+ }
+]

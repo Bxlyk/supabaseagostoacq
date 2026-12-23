@@ -1,0 +1,17 @@
+[
+ {
+  "pubname": "supabase_realtime",
+  "schemaname": "public",
+  "tablename": "message_threads"
+ },
+ {
+  "pubname": "supabase_realtime",
+  "schemaname": "public",
+  "tablename": "messages"
+ },
+ {
+  "pubname": "supabase_realtime",
+  "schemaname": "public",
+  "tablename": "notifications"
+ }
+]

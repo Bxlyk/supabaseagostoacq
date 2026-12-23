@@ -1,0 +1,26 @@
+[
+ {
+  "demo": 0,
+  "dev": 1,
+  "role": "admin",
+  "users": 1
+ },
+ {
+  "demo": 4,
+  "dev": 0,
+  "role": "client",
+  "users": 4
+ },
+ {
+  "demo": 12,
+  "dev": 0,
+  "role": "seeker",
+  "users": 13
+ },
+ {
+  "demo": 1,
+  "dev": 0,
+  "role": "staff",
+  "users": 1
+ }
+]

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.admin_mark_as_hired(p_application_id uuid, p_hire_date date, p_start_date date, p_pay_rate numeric, p_pay_period text, p_fee_amount numeric, p_bill_rate numeric, p_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/admin_mark_as_hired`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.admin_set_placement_status(p_placement_id uuid, p_status text, p_status_date date, p_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/admin_set_placement_status`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.admin_set_user_role(p_user_id uuid, p_role text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/admin_set_user_role`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.employer_placements()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/employer_placements`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.employer_review_queue()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/employer_review_queue`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.employer_submit_review(p_review_id uuid, p_decision text, p_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/employer_submit_review`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.ensure_my_thread()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/ensure_my_thread`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.mark_thread_read(p_thread_id uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/mark_thread_read`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.staff_set_redacted_resume(p_seeker_id uuid, p_text text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/staff_set_redacted_resume`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "level": "WARN",
+  "detail": "Function `api.staff_submit_candidate(p_application_id uuid, p_recruiter_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/staff_submit_candidate`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional."
+ },
+ {
+  "name": "auth_leaked_password_protection",
+  "level": "WARN",
+  "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security."
+ }
+]

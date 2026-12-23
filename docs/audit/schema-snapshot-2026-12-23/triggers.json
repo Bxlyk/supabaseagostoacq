@@ -1,0 +1,314 @@
+[
+ {
+  "action_statement": "EXECUTE FUNCTION handle_new_user()",
+  "action_timing": "AFTER",
+  "events": "INSERT",
+  "schema": "auth",
+  "tbl": "users",
+  "trigger_name": "on_auth_user_created"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_user_email_change()",
+  "action_timing": "AFTER",
+  "events": "UPDATE",
+  "schema": "auth",
+  "tbl": "users",
+  "trigger_name": "on_auth_user_email_changed"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "application_staff_notes",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION private.guard_applications()",
+  "action_timing": "BEFORE",
+  "events": "INSERT,UPDATE",
+  "schema": "public",
+  "tbl": "applications",
+  "trigger_name": "guard_applications"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "applications",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "assessments",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "candidate_reviews",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION sync_review_decision()",
+  "action_timing": "AFTER",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "candidate_reviews",
+  "trigger_name": "sync_review_decision"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION validate_candidate_review()",
+  "action_timing": "BEFORE",
+  "events": "INSERT,UPDATE",
+  "schema": "public",
+  "tbl": "candidate_reviews",
+  "trigger_name": "validate_candidate_review"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION private.guard_client_profiles()",
+  "action_timing": "BEFORE",
+  "events": "INSERT,UPDATE",
+  "schema": "public",
+  "tbl": "client_profiles",
+  "trigger_name": "guard_client_profiles"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "client_profiles",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "interviews",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION generate_invoice_number()",
+  "action_timing": "BEFORE",
+  "events": "INSERT",
+  "schema": "public",
+  "tbl": "invoices",
+  "trigger_name": "set_invoice_number"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "invoices",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION private.guard_job_matches()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "job_matches",
+  "trigger_name": "guard_job_matches"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "job_matches",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION private.guard_job_orders()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE,INSERT",
+  "schema": "public",
+  "tbl": "job_orders",
+  "trigger_name": "guard_job_orders"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "job_orders",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "message_threads",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_new_message()",
+  "action_timing": "AFTER",
+  "events": "INSERT",
+  "schema": "public",
+  "tbl": "messages",
+  "trigger_name": "on_message_created"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "messages",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "notifications",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "placements",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION private.protect_profile_role()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "profiles",
+  "trigger_name": "protect_profile_role"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "profiles",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "seeker_profiles",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "tasks",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION handle_updated_at()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "public",
+  "tbl": "timesheets",
+  "trigger_name": "set_updated_at"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.enforce_bucket_name_length()",
+  "action_timing": "BEFORE",
+  "events": "INSERT,UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "enforce_bucket_name_length_trigger"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.enforce_versioning_status_transition()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "enforce_versioning_status_transition"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.protect_active_lifecycle_states()",
+  "action_timing": "BEFORE",
+  "events": "DELETE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "protect_active_lifecycle_states"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.protect_bucket_control_columns('service_role')",
+  "action_timing": "BEFORE",
+  "events": "INSERT",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "protect_bucket_control_insert"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.protect_bucket_control_columns()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "protect_bucket_control_update"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.enforce_bucket_lifecycle_service_role('service_role')",
+  "action_timing": "AFTER",
+  "events": "UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "protect_bucket_control_update_role"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.protect_delete()",
+  "action_timing": "BEFORE",
+  "events": "DELETE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "protect_buckets_delete"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.wake_lifecycle_state()",
+  "action_timing": "AFTER",
+  "events": "INSERT,UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "wake_lifecycle_on_policy_write"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.wake_lifecycle_state()",
+  "action_timing": "AFTER",
+  "events": "UPDATE",
+  "schema": "storage",
+  "tbl": "buckets",
+  "trigger_name": "wake_lifecycle_on_versioning_enable"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.protect_delete()",
+  "action_timing": "BEFORE",
+  "events": "DELETE",
+  "schema": "storage",
+  "tbl": "objects",
+  "trigger_name": "protect_objects_delete"
+ },
+ {
+  "action_statement": "EXECUTE FUNCTION storage.update_updated_at_column()",
+  "action_timing": "BEFORE",
+  "events": "UPDATE",
+  "schema": "storage",
+  "tbl": "objects",
+  "trigger_name": "update_objects_updated_at"
+ }
+]

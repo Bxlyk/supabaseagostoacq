@@ -1,0 +1,254 @@
+[
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "application_staff_notes",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "application_staff_notes",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "applications",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "applications",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "assessments",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "assessments",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "candidate_reviews",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "candidate_reviews",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "INSERT,SELECT,UPDATE",
+  "table_name": "client_profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "client_profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "interviews",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "interviews",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "invoices",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "invoices",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "job_matches",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "job_matches",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "job_orders",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "job_orders",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "message_threads",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "message_threads",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "INSERT,SELECT",
+  "table_name": "messages",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "messages",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,SELECT",
+  "table_name": "notifications",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "notifications",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "placement_status_history",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "placement_status_history",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "placements",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "placements",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "seeker_profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "seeker_profiles",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "DELETE,INSERT,SELECT,UPDATE",
+  "table_name": "tasks",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "tasks",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "thread_unread_counts",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "thread_unread_counts",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "INSERT,SELECT,UPDATE",
+  "table_name": "timesheets",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "service_role",
+  "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+  "table_name": "timesheets",
+  "table_schema": "public"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "hires_by_month",
+  "table_schema": "reporting"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "hiring_funnel",
+  "table_schema": "reporting"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "job_orders_summary",
+  "table_schema": "reporting"
+ },
+ {
+  "grantee": "authenticated",
+  "privs": "SELECT",
+  "table_name": "placements_detail",
+  "table_schema": "reporting"
+ }
+]

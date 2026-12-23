@@ -1,0 +1,2146 @@
+[
+ {
+  "c": "application_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "application_staff_notes",
+  "type": "uuid"
+ },
+ {
+  "c": "notes",
+  "dflt": "''::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "application_staff_notes",
+  "type": "text"
+ },
+ {
+  "c": "updated_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "application_staff_notes",
+  "type": "uuid"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "application_staff_notes",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "application_staff_notes",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "applications",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "applications",
+  "type": "uuid"
+ },
+ {
+  "c": "job_match_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "uuid"
+ },
+ {
+  "c": "job_title",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "applications",
+  "type": "text"
+ },
+ {
+  "c": "company",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "applications",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": "'applied'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "text"
+ },
+ {
+  "c": "applied_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "notes",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "text"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "applications",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "assessments",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "assessments",
+  "type": "uuid"
+ },
+ {
+  "c": "type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "text"
+ },
+ {
+  "c": "score",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "integer"
+ },
+ {
+  "c": "ai_feedback",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "text"
+ },
+ {
+  "c": "responses",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "jsonb"
+ },
+ {
+  "c": "completed_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "assessments",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "assessments",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "uuid"
+ },
+ {
+  "c": "decision",
+  "dflt": "'pending'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "text"
+ },
+ {
+  "c": "client_note_to_bria",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "text"
+ },
+ {
+  "c": "reviewed_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "application_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "uuid"
+ },
+ {
+  "c": "recruiter_note",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "candidate_reviews",
+  "type": "text"
+ },
+ {
+  "c": "id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "uuid"
+ },
+ {
+  "c": "company_name",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "text"
+ },
+ {
+  "c": "company_size",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "text"
+ },
+ {
+  "c": "industry",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "text"
+ },
+ {
+  "c": "website",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "text"
+ },
+ {
+  "c": "billing_email",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "text"
+ },
+ {
+  "c": "assigned_staff_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "uuid"
+ },
+ {
+  "c": "onboarding_complete",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "boolean"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "client_profiles",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "gen_random_uuid()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "application_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "scheduled_at",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "duration_minutes",
+  "dflt": "30",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "integer"
+ },
+ {
+  "c": "format",
+  "dflt": "'video'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "text"
+ },
+ {
+  "c": "location_or_link",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "interviews",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": "'scheduled'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "text"
+ },
+ {
+  "c": "notes",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "interviews",
+  "type": "text"
+ },
+ {
+  "c": "created_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "interviews",
+  "type": "uuid"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "interviews",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "invoices",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "invoices",
+  "type": "uuid"
+ },
+ {
+  "c": "created_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "uuid"
+ },
+ {
+  "c": "invoice_number",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "invoices",
+  "type": "text"
+ },
+ {
+  "c": "description",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "text"
+ },
+ {
+  "c": "amount",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "invoices",
+  "type": "numeric"
+ },
+ {
+  "c": "status",
+  "dflt": "'draft'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "text"
+ },
+ {
+  "c": "due_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "date"
+ },
+ {
+  "c": "paid_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "stripe_payment_intent",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "text"
+ },
+ {
+  "c": "line_items",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "jsonb"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "uuid"
+ },
+ {
+  "c": "invoice_type",
+  "dflt": "'other'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "invoices",
+  "type": "text"
+ },
+ {
+  "c": "placement_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "invoices",
+  "type": "uuid"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "uuid"
+ },
+ {
+  "c": "job_title",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "company",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "location",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "source",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "job_url",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "description_snippet",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "posted_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "match_percentage",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "integer"
+ },
+ {
+  "c": "qualification_tag",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "why_qualified",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "ARRAY"
+ },
+ {
+  "c": "why_not_qualified",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "ARRAY"
+ },
+ {
+  "c": "must_have_hits",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "ARRAY"
+ },
+ {
+  "c": "missing_keywords",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "ARRAY"
+ },
+ {
+  "c": "is_transferable",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "boolean"
+ },
+ {
+  "c": "transferable_rationale",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "text"
+ },
+ {
+  "c": "is_favorited",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "boolean"
+ },
+ {
+  "c": "is_hidden",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "boolean"
+ },
+ {
+  "c": "applied_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "salary_min",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "numeric"
+ },
+ {
+  "c": "salary_max",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_matches",
+  "type": "numeric"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "uuid"
+ },
+ {
+  "c": "assigned_staff_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "uuid"
+ },
+ {
+  "c": "title",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "openings",
+  "dflt": "1",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "integer"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "location",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "requirements",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "description",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": "'received'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "urgency",
+  "dflt": "'normal'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "start_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "date"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "pay_min",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "numeric"
+ },
+ {
+  "c": "pay_max",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "numeric"
+ },
+ {
+  "c": "pay_period",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "text"
+ },
+ {
+  "c": "openings_filled",
+  "dflt": "0",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "job_orders",
+  "type": "integer"
+ },
+ {
+  "c": "id",
+  "dflt": "gen_random_uuid()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "uuid"
+ },
+ {
+  "c": "kind",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "text"
+ },
+ {
+  "c": "owner_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "uuid"
+ },
+ {
+  "c": "assigned_staff_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "uuid"
+ },
+ {
+  "c": "last_message_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "message_threads",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "messages",
+  "type": "uuid"
+ },
+ {
+  "c": "sender_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "messages",
+  "type": "uuid"
+ },
+ {
+  "c": "recipient_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "messages",
+  "type": "uuid"
+ },
+ {
+  "c": "thread_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "messages",
+  "type": "uuid"
+ },
+ {
+  "c": "body",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "messages",
+  "type": "text"
+ },
+ {
+  "c": "is_read",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "messages",
+  "type": "boolean"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "messages",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "messages",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "notifications",
+  "type": "uuid"
+ },
+ {
+  "c": "user_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "notifications",
+  "type": "uuid"
+ },
+ {
+  "c": "title",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "notifications",
+  "type": "text"
+ },
+ {
+  "c": "body",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "notifications",
+  "type": "text"
+ },
+ {
+  "c": "type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "notifications",
+  "type": "text"
+ },
+ {
+  "c": "link",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "notifications",
+  "type": "text"
+ },
+ {
+  "c": "is_read",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "notifications",
+  "type": "boolean"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "notifications",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "notifications",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "gen_random_uuid()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "uuid"
+ },
+ {
+  "c": "placement_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "uuid"
+ },
+ {
+  "c": "status",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "text"
+ },
+ {
+  "c": "status_date",
+  "dflt": "CURRENT_DATE",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "date"
+ },
+ {
+  "c": "changed_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "uuid"
+ },
+ {
+  "c": "note",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "text"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placement_status_history",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": "gen_random_uuid()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "application_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "seeker_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "hire_date",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "date"
+ },
+ {
+  "c": "start_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "date"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "text"
+ },
+ {
+  "c": "billing_type",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "text"
+ },
+ {
+  "c": "pay_rate",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "numeric"
+ },
+ {
+  "c": "pay_period",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "text"
+ },
+ {
+  "c": "fee_amount",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "numeric"
+ },
+ {
+  "c": "bill_rate",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "numeric"
+ },
+ {
+  "c": "status",
+  "dflt": "'started'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "text"
+ },
+ {
+  "c": "status_date",
+  "dflt": "CURRENT_DATE",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "date"
+ },
+ {
+  "c": "recorded_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "invoice_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "placements",
+  "type": "uuid"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "placements",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "profiles",
+  "type": "uuid"
+ },
+ {
+  "c": "email",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "full_name",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "role",
+  "dflt": "'seeker'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "avatar_url",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "phone",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "location",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "text"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "profiles",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "uuid"
+ },
+ {
+  "c": "resume_url",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "resume_text",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "skills",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "ARRAY"
+ },
+ {
+  "c": "experience_years",
+  "dflt": "0",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "integer"
+ },
+ {
+  "c": "education",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "linkedin_url",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "desired_title",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "job_type_preference",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "ai_resume_score",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "integer"
+ },
+ {
+  "c": "ai_resume_grade",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "ai_resume_feedback",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "jsonb"
+ },
+ {
+  "c": "onboarding_complete",
+  "dflt": "false",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "boolean"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "desired_salary_min",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "numeric"
+ },
+ {
+  "c": "desired_salary_max",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "numeric"
+ },
+ {
+  "c": "candidate_code",
+  "dflt": "('C-'::text || (nextval('candidate_code_seq'::regclass))::text)",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "redacted_resume_text",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "seeker_profiles",
+  "type": "text"
+ },
+ {
+  "c": "id",
+  "dflt": "uuid_generate_v4()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "created_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "assigned_to",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "related_job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "related_client_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "related_seeker_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "uuid"
+ },
+ {
+  "c": "title",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "tasks",
+  "type": "text"
+ },
+ {
+  "c": "description",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "text"
+ },
+ {
+  "c": "priority",
+  "dflt": "'normal'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": "'pending'::text",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "text"
+ },
+ {
+  "c": "due_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "date"
+ },
+ {
+  "c": "completed_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "YES",
+  "schema": "public",
+  "t": "tasks",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "thread_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "thread_unread_counts",
+  "type": "uuid"
+ },
+ {
+  "c": "unread_count",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "thread_unread_counts",
+  "type": "integer"
+ },
+ {
+  "c": "id",
+  "dflt": "gen_random_uuid()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "uuid"
+ },
+ {
+  "c": "placement_id",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "uuid"
+ },
+ {
+  "c": "week_start",
+  "dflt": null,
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "date"
+ },
+ {
+  "c": "hours",
+  "dflt": "0",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "numeric"
+ },
+ {
+  "c": "status",
+  "dflt": "'draft'::text",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "text"
+ },
+ {
+  "c": "notes",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "text"
+ },
+ {
+  "c": "submitted_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "uuid"
+ },
+ {
+  "c": "approved_by",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "uuid"
+ },
+ {
+  "c": "approved_at",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "invoice_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "uuid"
+ },
+ {
+  "c": "created_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "updated_at",
+  "dflt": "now()",
+  "nullable": "NO",
+  "schema": "public",
+  "t": "timesheets",
+  "type": "timestamp with time zone"
+ },
+ {
+  "c": "hire_month",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "date"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "text"
+ },
+ {
+  "c": "hires",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "integer"
+ },
+ {
+  "c": "fall_offs",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "integer"
+ },
+ {
+  "c": "conversions",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "integer"
+ },
+ {
+  "c": "placement_fees",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "numeric"
+ },
+ {
+  "c": "avg_days_to_fill",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hires_by_month",
+  "type": "integer"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "uuid"
+ },
+ {
+  "c": "title",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "text"
+ },
+ {
+  "c": "client_company",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "text"
+ },
+ {
+  "c": "submitted",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "integer"
+ },
+ {
+  "c": "employer_yes",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "integer"
+ },
+ {
+  "c": "employer_no",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "integer"
+ },
+ {
+  "c": "interviews",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "integer"
+ },
+ {
+  "c": "hired",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "hiring_funnel",
+  "type": "integer"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "uuid"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "uuid"
+ },
+ {
+  "c": "client_company",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "text"
+ },
+ {
+  "c": "title",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "text"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "text"
+ },
+ {
+  "c": "openings",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "integer"
+ },
+ {
+  "c": "openings_filled",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "integer"
+ },
+ {
+  "c": "opened_on",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "date"
+ },
+ {
+  "c": "days_open",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "integer"
+ },
+ {
+  "c": "bucket",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "job_orders_summary",
+  "type": "text"
+ },
+ {
+  "c": "placement_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "uuid"
+ },
+ {
+  "c": "hire_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "date"
+ },
+ {
+  "c": "hire_month",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "date"
+ },
+ {
+  "c": "start_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "date"
+ },
+ {
+  "c": "job_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "billing_type",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "status",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "status_date",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "date"
+ },
+ {
+  "c": "fee_amount",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "numeric"
+ },
+ {
+  "c": "bill_rate",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "numeric"
+ },
+ {
+  "c": "pay_rate",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "numeric"
+ },
+ {
+  "c": "pay_period",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "candidate_code",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "candidate_name",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "client_company",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "client_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "uuid"
+ },
+ {
+  "c": "job_order_id",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "uuid"
+ },
+ {
+  "c": "job_title",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "text"
+ },
+ {
+  "c": "days_to_fill",
+  "dflt": null,
+  "nullable": "YES",
+  "schema": "reporting",
+  "t": "placements_detail",
+  "type": "integer"
+ }
+]
