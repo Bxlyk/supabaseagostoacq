@@ -69,18 +69,3 @@ export async function saveSeekerProfile(_prev: SettingsFormState, formData: Form
   revalidatePath("/app", "layout");
   return { ok: true, savedAt: Date.now() };
 }
-
-export async function changePassword(_prev: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
-  await requireRole(["seeker"]);
-
-  const password = text(formData, "password");
-  const confirm = text(formData, "confirm");
-  if (password.length < 6) return { error: "Use at least 6 characters." };
-  if (password !== confirm) return { error: "The passwords don't match." };
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: error.message };
-
-  return { ok: true, savedAt: Date.now() };
-}

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { homeForRole } from "@/lib/auth/roles";
 
-/** Lands email confirmation and magic links (PKCE `code` or `token_hash`). */
+/** Lands email confirmation, magic and password-reset links (PKCE `code` or `token_hash`). */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
@@ -27,7 +27,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const next = searchParams.get("next");
+  if (next && isSafeNext(next)) {
+    url.pathname = next;
+    return NextResponse.redirect(url);
+  }
+
   const user = await getCurrentUser();
   url.pathname = user ? homeForRole(user.role) : "/";
   return NextResponse.redirect(url);
+}
+
+/** Only known same-site landing pages, never an arbitrary URL from the email link. */
+function isSafeNext(next: string) {
+  return next === "/reset-password";
 }

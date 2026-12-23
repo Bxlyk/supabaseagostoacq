@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { areaForPath, canOpenArea, homeForRole, isAppRole } from "@/lib/auth/roles";
 import type { Database } from "@/lib/supabase/database.types";
 
-const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/forgot-password"];
+const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/forgot-password", "/reset-password"];
 
 function isPublicPath(pathname: string) {
   return (

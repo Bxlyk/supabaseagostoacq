@@ -11,7 +11,7 @@ export function navForRole(role: AppRole): NavItem[] {
         { href: "/app/settings", label: "Settings" },
       ];
     case "client":
-      return [{ href: "/employer", label: "Candidates to review" }];
+      return [{ href: "/employer/candidates", label: "Candidates to review" }];
     case "staff":
       return [{ href: "/staff", label: "Overview" }];
     case "admin":

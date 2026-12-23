@@ -15,14 +15,14 @@ One slice per session; the app stays working after each.
 ## Track A: finish Phase 1
 
 - [x] A1. Demo data seed (`pnpm seed:demo`, `pnpm seed:demo:reset`): job orders, applicants, interviews, placements, invoices, chat, notifications
-- [ ] A2. Small fixes: employer notification link, forgot-password page, staff/admin settings
+- [x] A2. Small fixes: employer notification link (`/employer/candidates`), forgot/reset password, staff/admin settings
 - [ ] A3. Dev sign-in for every role + Playwright smoke tests per role
 
 ## Track B: back office (staff/admin)
 
 - [ ] B1. Job orders list + CSV export (datatable donor / favorite "Datatable 10")
 - [ ] B2. Candidate pipeline board (kanban-application-04)
-- [ ] B3. Chat inbox for "Chat with Bria" (chat-application-01)
+- [ ] B3. Chat inbox for "Chat with Bria" (chat-application-01); must serve `/staff/messages/<thread>` (new-message notification link)
 - [ ] B4. Interviews calendar (calendar-application-01 / favorite "Calendar 08")
 - [ ] B5. Invoices list + detail, no Stripe (invoice-application-01)
 - [ ] B6. Reports: hiring, job orders, employers, seekers (dashboard-shell-07 widgets)
@@ -30,8 +30,8 @@ One slice per session; the app stays working after each.
 
 ## Track C: employer screens E1–E5
 
-- [ ] C1. Employer dashboard
-- [ ] C2. Job orders + new job order form
+- [ ] C1. Employer dashboard (replaces the `/employer` redirect); employer messages at `/employer/messages`
+- [ ] C2. Job orders + new job order form; must serve `/employer/jobs/<id>` (hire notification link)
 - [ ] C3. One-at-a-time anonymous candidate review (to mockup)
 - [ ] C4. Invoices and timesheets
 
@@ -39,7 +39,7 @@ Each with pgTAP proving no candidate names or contact details reach employers.
 
 ## Track D: seeker tools
 
-- [ ] D1. Seeker home + floating "Chat with Bria" with unread alerts
+- [ ] D1. Seeker home + floating "Chat with Bria" with unread alerts; must serve `/app/chat` (message notification link)
 - [ ] D2. Application tracker board
 - [ ] D3. AI resume builder + export + score *(blocked: AI provider and cost cap)*
 - [ ] D4. Cover letter generator *(blocked: AI provider)*

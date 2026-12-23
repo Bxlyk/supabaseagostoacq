@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { BarChart3, BriefcaseBusiness, Handshake, House, LogOut, type LucideIcon } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, Handshake, House, LogOut, Settings, type LucideIcon } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { initialsOf } from "@/components/space/dashboard-shell-13/initials";
 import type { BackOfficeRole, ShellUser } from "@/components/space/dashboard-shell-13/types";
@@ -47,7 +47,10 @@ function workItems(role: BackOfficeRole): MenuItem[] {
   }
 }
 
-const SITE_ITEMS: MenuItem[] = [{ label: "Public site", icon: House, href: "/" }];
+const SITE_ITEMS: MenuItem[] = [
+  { label: "Settings", icon: Settings, href: "/staff/settings" },
+  { label: "Public site", icon: House, href: "/" },
+];
 
 const itemClass =
   "p-2 text-sm font-medium text-popover-foreground cursor-pointer gap-2";

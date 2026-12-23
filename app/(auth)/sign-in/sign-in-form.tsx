@@ -105,9 +105,14 @@ export function SignInForm({ linkError }: { linkError?: string }) {
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="password" className="text-sm font-normal">
-                  Password
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-sm font-normal">
+                    Password
+                  </Label>
+                  <Link href="/forgot-password" className={`${linkClass} text-sm font-normal text-muted-foreground`}>
+                    Forgot password?
+                  </Link>
+                </div>
                 <InputGroup className={inputClass}>
                   <InputGroupInput
                     id="password"

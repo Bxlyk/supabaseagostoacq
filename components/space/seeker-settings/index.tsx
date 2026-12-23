@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SeekerSettingsSidebar } from "@/components/space/seeker-settings/sidebar";
 import { SeekerProfileForm } from "@/components/space/seeker-settings/profile-form";
-import { SeekerSecurityForm } from "@/components/space/seeker-settings/security-form";
+import { PasswordForm } from "@/components/space/account-settings/password-form";
 import type { SeekerSettingsData } from "@/components/space/seeker-settings/types";
 
 const tabs = [
@@ -77,7 +77,7 @@ export function SeekerSettings({ data }: { data: SeekerSettingsData }) {
               <SeekerProfileForm data={data} />
             </TabsContent>
             <TabsContent value="security" className="mt-0">
-              <SeekerSecurityForm email={data.email} />
+              <PasswordForm email={data.email} />
             </TabsContent>
           </Tabs>
         </div>

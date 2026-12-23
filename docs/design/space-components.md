@@ -27,6 +27,8 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 
+Staff and admin use `components/space/account-settings/` at `/staff/settings`: the same `user-profile-01` sections (personal info, password) as two stacked cards, no seeker fields. The password form there is shared with the seeker Security tab. Forgot and reset password (`/forgot-password`, `/reset-password`) reuse the `login-11` frame and form styling.
+
 The license was sourced from the IW Capital secrets file for the install only; it is not stored in this repo or in `.env.local`.
 
 ## Back office (`dashboard-shell-13`)

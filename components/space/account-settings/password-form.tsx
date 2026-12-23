@@ -1,15 +1,15 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { changePassword, type SettingsFormState } from "@/app/app/settings/actions";
+import { changePassword, type AccountFormState } from "@/lib/account/actions";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SectionHeader, TabFooter } from "@/components/space/user-profile-01/shared";
 
-export function SeekerSecurityForm({ email }: { email: string }) {
-  const [state, formAction, pending] = useActionState<SettingsFormState, FormData>(changePassword, {});
+export function PasswordForm({ email }: { email: string }) {
+  const [state, formAction, pending] = useActionState<AccountFormState, FormData>(changePassword, {});
 
   useEffect(() => {
     if (state.ok) toast.success("Password updated");

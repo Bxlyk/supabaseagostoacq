@@ -72,6 +72,36 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   redirect(homeForRole(role));
 }
 
+/** Same answer whether or not the email has an account, so the form can't be used to probe for users. */
+export async function requestPasswordReset(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const email = text(formData, "email");
+  if (!email) return { error: "Enter your email." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+  });
+  if (error && error.status === 429) return { error: "Too many requests. Wait a minute and try again.", email };
+
+  return { message: `If ${email} has an account, a reset link is on its way.`, email };
+}
+
+export async function setNewPassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "This reset link has expired. Request a new one." };
+
+  const password = text(formData, "password");
+  const confirm = text(formData, "confirm");
+  if (password.length < 6) return { error: "Use at least 6 characters." };
+  if (password !== confirm) return { error: "The passwords don't match." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+
+  redirect(homeForRole(user.role));
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
