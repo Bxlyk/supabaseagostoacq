@@ -31,3 +31,5 @@
 | 2026-12-23 | Password reset: `/forgot-password` sends the link, `/auth/callback?next=/reset-password` signs in, `/reset-password` saves | Same reply whether or not the email exists; `next` only accepts known paths (no open redirect) |
 | 2026-12-23 | One settings page for staff and admin at `/staff/settings` | Admins can open `/staff`; avoids two copies of the same form |
 | 2026-12-23 | Employer review queue lives at `/employer/candidates`; `/employer` redirects there until the C1 dashboard | Matches the link in the "candidate ready" notification |
+| 2026-12-23 | Dev sign-in for every role (Space `button-group-01`); staff/employer/seeker reuse demo accounts | One click per role for testing; demo accounts have data; still refused outside `NODE_ENV=development` |
+| 2026-12-23 | Playwright smoke tests run against `next dev` on :3100 | Dev buttons only exist in development; tests also assert employers see candidate codes, never names or emails |

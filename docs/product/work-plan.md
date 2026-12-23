@@ -16,7 +16,7 @@ One slice per session; the app stays working after each.
 
 - [x] A1. Demo data seed (`pnpm seed:demo`, `pnpm seed:demo:reset`): job orders, applicants, interviews, placements, invoices, chat, notifications
 - [x] A2. Small fixes: employer notification link (`/employer/candidates`), forgot/reset password, staff/admin settings
-- [ ] A3. Dev sign-in for every role + Playwright smoke tests per role
+- [x] A3. Dev sign-in for every role + Playwright smoke tests per role (`pnpm test:e2e`)
 
 ## Track B: back office (staff/admin)
 

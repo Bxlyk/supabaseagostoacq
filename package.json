@@ -11,7 +11,8 @@
     "db:types": "supabase gen types --remote --lang typescript --schema public --schema api --schema reporting > lib/supabase/database.types.ts",
     "db:test:remote": "bash scripts/db-test-remote.sh",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
-    "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.ts --reset"
+    "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.ts --reset",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -30,6 +31,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

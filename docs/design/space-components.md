@@ -56,4 +56,4 @@ All back-office dates use Central time (`lib/backoffice/time.ts`).
 
 `app/(auth)/layout.tsx` renders `AuthFrame` (ribbon background, transparent showcase panel with the glassy mascot, white form panel). The ribbon uses brand colours through the block's `colors` prop. Forms make the mascot react through `useMascot()` (typing, wrong password).
 
-Changed from the donor: the demo OTP step is not used (Agosto signs in with email and password); the Google button slot holds the dev-only "Skip to admin dashboard" button; "Remember me" and "Forgot password" are left out until a reset flow exists. The donor `login.tsx` is kept unmodified as the fidelity reference.
+Changed from the donor: the demo OTP step is not used (Agosto signs in with email and password); the Google button slot holds the dev-only "sign in as" row (`components/space/dev-sign-in/`, Space `button-group-01` with a text label added to each icon button); "Remember me" is left out; "Forgot password?" links to `/forgot-password`. The donor `login.tsx` is kept unmodified as the fidelity reference.

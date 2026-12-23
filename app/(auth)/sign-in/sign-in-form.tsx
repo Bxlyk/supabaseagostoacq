@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
-import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { signIn, type AuthFormState } from "@/app/(auth)/actions";
-import { devSignInAsAdmin } from "@/app/(auth)/dev-actions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -17,6 +16,7 @@ import {
 import { BrandMark } from "@/components/brand-mark";
 import { useMascot } from "@/components/space/login-11/auth-frame";
 import { easeOut } from "@/components/space/login-11/glassy-motion";
+import { DevSignIn } from "@/components/space/dev-sign-in/dev-sign-in";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
@@ -31,7 +31,6 @@ export function SignInForm({ linkError }: { linkError?: string }) {
   const shake = useAnimationControls();
   const [showPassword, setShowPassword] = useState(false);
   const [devError, setDevError] = useState("");
-  const [devPending, startDev] = useTransition();
 
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
     async (prev, formData) => {
@@ -47,15 +46,10 @@ export function SignInForm({ linkError }: { linkError?: string }) {
     { error: linkError ? "That sign-in link is invalid or has expired." : undefined },
   );
 
-  const skipToAdmin = () =>
-    startDev(async () => {
-      setDevError("");
-      const result = await devSignInAsAdmin();
-      if (result?.error) {
-        setDevError(result.error);
-        react("nope");
-      }
-    });
+  const onDevError = (message: string) => {
+    setDevError(message);
+    if (message) react("nope");
+  };
 
   const error = state.error ?? devError;
 
@@ -142,7 +136,7 @@ export function SignInForm({ linkError }: { linkError?: string }) {
             <div className="flex flex-col gap-3">
               <Button
                 type="submit"
-                disabled={pending || devPending}
+                disabled={pending}
                 className="h-12 w-full cursor-pointer text-base gap-2 px-4 hover:bg-primary/80 disabled:opacity-100"
               >
                 {pending ? (
@@ -154,18 +148,7 @@ export function SignInForm({ linkError }: { linkError?: string }) {
                   "Sign In"
                 )}
               </Button>
-              {IS_DEV && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={skipToAdmin}
-                  disabled={pending || devPending}
-                  className="h-12 text-base w-full cursor-pointer gap-3 border-dashed dark:bg-transparent"
-                >
-                  {devPending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-                  Skip to admin dashboard (dev only)
-                </Button>
-              )}
+              {IS_DEV && <DevSignIn disabled={pending} onError={onDevError} />}
             </div>
           </motion.form>
         </motion.div>
