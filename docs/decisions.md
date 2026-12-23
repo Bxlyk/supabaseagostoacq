@@ -27,3 +27,4 @@
 | 2026-12-22 | Sign in / sign up use Space Pro `login-11` frame, ribbon in brand colours | Better first impression; demo OTP step dropped (password sign-in) |
 | 2026-12-22 | Dev-only "Skip to admin" signs in as `dev-admin@agostoacq.test` via admin magic link | Fast local testing; refused unless `NODE_ENV=development`, button not rendered in production builds |
 | 2026-12-22 | `service_role` gets usage on `private` + execute on role helpers (migration 11) | Guard triggers call them; server-side updates failed with "permission denied for schema private" |
+| 2026-12-23 | Demo data lives on `@demo.agostoacq.test` accounts, seeded by `pnpm seed:demo` | One Supabase project (prod); every run wipes and rebuilds only demo-domain rows, `pnpm seed:demo:reset` removes them |

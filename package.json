@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types --remote --lang typescript --schema public --schema api --schema reporting > lib/supabase/database.types.ts",
-    "db:test:remote": "bash scripts/db-test-remote.sh"
+    "db:test:remote": "bash scripts/db-test-remote.sh",
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
+    "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.ts --reset"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

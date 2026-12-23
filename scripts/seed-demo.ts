@@ -1,0 +1,371 @@
+/**
+ * Demo data for local testing. Every demo account uses @demo.agostoacq.test.
+ *
+ *   pnpm seed:demo         wipe previous demo data, then seed
+ *   pnpm seed:demo:reset   wipe demo data only
+ *
+ * Writes to the linked Supabase project with SUPABASE_SECRET_KEY from .env.local.
+ */
+import { randomBytes } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../lib/supabase/database.types";
+
+const DEMO_DOMAIN = "demo.agostoacq.test";
+const DEV_ADMIN_EMAIL = process.env.DEV_ADMIN_EMAIL ?? "dev-admin@agostoacq.test";
+/** Central time is UTC-6 in winter; good enough for placing demo events. */
+const CT_OFFSET_HOURS = 6;
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const secret = process.env.SUPABASE_SECRET_KEY;
+if (!url || !secret) {
+  console.error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY must be set (.env.local).");
+  process.exit(1);
+}
+
+const db = createClient<Database>(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+
+function must<T>(label: string, result: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (result.error) throw new Error(`${label}: ${result.error.message}`);
+  if (result.data == null) throw new Error(`${label}: no data`);
+  return result.data as NonNullable<T>;
+}
+
+function check(label: string, result: { error: { message: string } | null }) {
+  if (result.error) throw new Error(`${label}: ${result.error.message}`);
+}
+
+const nowUtc = new Date();
+const todayCt = new Date(nowUtc.getTime() - CT_OFFSET_HOURS * 3_600_000);
+
+/** An instant at `hour:minute` Central time, `days` from today. */
+function ct(days: number, hour: number, minute = 0) {
+  return new Date(
+    Date.UTC(todayCt.getUTCFullYear(), todayCt.getUTCMonth(), todayCt.getUTCDate() + days, hour + CT_OFFSET_HOURS, minute),
+  ).toISOString();
+}
+
+/** `YYYY-MM-DD`, `days` from today (Central). */
+function dateCt(days: number) {
+  return ct(days, 12).slice(0, 10);
+}
+
+/** 0 = Sunday; keeps "this week" demo events inside the current week. */
+const weekday = todayCt.getUTCDay();
+
+async function listUsers() {
+  const users: { id: string; email?: string }[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(`list users: ${error.message}`);
+    users.push(...data.users);
+    if (data.users.length < 200) break;
+  }
+  return users;
+}
+
+async function ensureDevAdmin(users: { id: string; email?: string }[]) {
+  let id = users.find((u) => u.email === DEV_ADMIN_EMAIL)?.id;
+  if (!id) {
+    const { data, error } = await db.auth.admin.createUser({
+      email: DEV_ADMIN_EMAIL,
+      email_confirm: true,
+      user_metadata: { role: "seeker", full_name: "Dev Admin" },
+    });
+    if (error || !data.user) throw new Error(`create dev admin: ${error?.message}`);
+    id = data.user.id;
+  }
+  check("promote dev admin", await db.from("profiles").update({ role: "admin" }).eq("id", id));
+  return id;
+}
+
+async function reset() {
+  const users = await listUsers();
+  const demoIds = users.filter((u) => u.email?.endsWith(`@${DEMO_DOMAIN}`)).map((u) => u.id);
+  const devAdmin = users.find((u) => u.email === DEV_ADMIN_EMAIL)?.id;
+
+  if (demoIds.length) {
+    const placements = must("find placements", await db.from("placements").select("id").in("client_id", demoIds));
+    const placementIds = placements.map((p) => p.id);
+    if (placementIds.length) {
+      check("delete placement history", await db.from("placement_status_history").delete().in("placement_id", placementIds));
+    }
+    check("delete invoices", await db.from("invoices").delete().in("client_id", demoIds));
+    check("delete timesheets", await db.from("timesheets").delete().in("placement_id", placementIds.length ? placementIds : ["00000000-0000-0000-0000-000000000000"]));
+    check("delete placements", await db.from("placements").delete().in("client_id", demoIds));
+    check("delete interviews", await db.from("interviews").delete().in("seeker_id", demoIds));
+    check("delete reviews", await db.from("candidate_reviews").delete().in("seeker_id", demoIds));
+    check("delete applications", await db.from("applications").delete().in("seeker_id", demoIds));
+    check("delete job orders", await db.from("job_orders").delete().in("client_id", demoIds));
+    for (const id of demoIds) check("delete user", await db.auth.admin.deleteUser(id));
+  }
+  if (devAdmin) check("clear dev admin notifications", await db.from("notifications").delete().eq("user_id", devAdmin));
+  console.log(`Removed ${demoIds.length} demo accounts.`);
+}
+
+async function createDemoUser(slug: string, fullName: string, role: "seeker" | "client", companyName?: string) {
+  const { data, error } = await db.auth.admin.createUser({
+    email: `${slug}@${DEMO_DOMAIN}`,
+    password: randomBytes(24).toString("base64url"),
+    email_confirm: true,
+    user_metadata: { role, full_name: fullName, ...(companyName ? { company_name: companyName } : {}) },
+  });
+  if (error || !data.user) throw new Error(`create ${slug}: ${error?.message}`);
+  return data.user.id;
+}
+
+const SEEKERS = [
+  ["daniel-kim", "Daniel Kim"],
+  ["priya-shah", "Priya Shah"],
+  ["marco-rossi", "Marco Rossi"],
+  ["aisha-bello", "Aisha Bello"],
+  ["lucas-moreau", "Lucas Moreau"],
+  ["hana-sato", "Hana Sato"],
+  ["tyrese-jackson", "Tyrese Jackson"],
+  ["maria-lopez", "Maria Lopez"],
+  ["ethan-brooks", "Ethan Brooks"],
+  ["nora-khalil", "Nora Khalil"],
+  ["sam-whitaker", "Sam Whitaker"],
+  ["grace-oduya", "Grace Oduya"],
+] as const;
+
+const CLIENTS = [
+  ["acme", "Acme Logistics", "Logistics", "51-200"],
+  ["globex", "Globex Health", "Healthcare", "201-500"],
+  ["initech", "Initech Finance", "Financial services", "11-50"],
+  ["umbrella", "Umbrella Retail", "Retail", "500+"],
+] as const;
+
+async function seed() {
+  const users = await listUsers();
+  const devAdmin = await ensureDevAdmin(users);
+
+  const seekers: Record<string, string> = {};
+  for (const [slug, name] of SEEKERS) seekers[slug] = await createDemoUser(slug, name, "seeker");
+
+  const clients: Record<string, string> = {};
+  for (const [slug, company, industry, size] of CLIENTS) {
+    const id = await createDemoUser(slug, `${company} Hiring`, "client", company);
+    clients[slug] = id;
+    check(
+      `client profile ${slug}`,
+      await db.from("client_profiles").update({ company_name: company, industry, company_size: size, onboarding_complete: true }).eq("id", id),
+    );
+  }
+
+  const staffId = await createDemoUser("jordan-reyes", "Jordan Reyes", "seeker");
+  check("promote staff", await db.from("profiles").update({ role: "staff" }).eq("id", staffId));
+
+  type Order = Database["public"]["Tables"]["job_orders"]["Insert"] & { key: string };
+  const orderSpecs: Order[] = [
+    { key: "wh-lead", client_id: clients.acme, title: "Warehouse Lead", job_type: "Full-time", openings: 3, openings_filled: 1, status: "interviewing", location: "Dallas, TX", pay_min: 52000, pay_max: 60000, pay_period: "year", urgency: "urgent", created_at: ct(-34, 9) },
+    { key: "forklift", client_id: clients.acme, title: "Forklift Operator", job_type: "Temp", openings: 6, openings_filled: 1, status: "sourcing", location: "Irving, TX", pay_min: 19, pay_max: 22, pay_period: "hour", urgency: "normal", created_at: ct(-18, 10) },
+    { key: "hr-gen", client_id: clients.globex, title: "HR Generalist", job_type: "Full-time", openings: 1, openings_filled: 0, status: "interviewing", location: "Houston, TX", pay_min: 62000, pay_max: 70000, pay_period: "year", urgency: "normal", created_at: ct(-26, 11) },
+    { key: "med-admin", client_id: clients.globex, title: "Medical Administrative Assistant", job_type: "Contract", openings: 2, openings_filled: 1, status: "sourcing", location: "Houston, TX", pay_min: 21, pay_max: 24, pay_period: "hour", urgency: "urgent", created_at: ct(-40, 9) },
+    { key: "ap-spec", client_id: clients.initech, title: "Accounts Payable Specialist", job_type: "Full-time", openings: 1, openings_filled: 1, status: "filled", location: "Austin, TX", pay_min: 55000, pay_max: 61000, pay_period: "year", urgency: "normal", created_at: ct(-58, 10) },
+    { key: "analyst", client_id: clients.initech, title: "Financial Analyst", job_type: "Temp-to-hire", openings: 1, openings_filled: 0, status: "received", location: "Remote", pay_min: 34, pay_max: 40, pay_period: "hour", urgency: "low", created_at: ct(-3, 14) },
+    { key: "store-mgr", client_id: clients.umbrella, title: "Store Manager", job_type: "Full-time", openings: 2, openings_filled: 0, status: "sourcing", location: "Fort Worth, TX", pay_min: 58000, pay_max: 66000, pay_period: "year", urgency: "normal", created_at: ct(-12, 9) },
+    { key: "cashier", client_id: clients.umbrella, title: "Seasonal Cashier", job_type: "Part-time", openings: 4, openings_filled: 0, status: "received", location: "Arlington, TX", pay_min: 15, pay_max: 16, pay_period: "hour", urgency: "urgent", created_at: ct(-2, 16) },
+  ];
+  const orders: Record<string, { id: string; client_id: string; title: string; job_type: string }> = {};
+  for (const { key, ...row } of orderSpecs) {
+    const inserted = must(`job order ${key}`, await db.from("job_orders").insert({ ...row, assigned_staff_id: staffId }).select("id, client_id, title, job_type").single());
+    orders[key] = { ...inserted, job_type: inserted.job_type ?? "Full-time" };
+  }
+  const companyOf = (clientId: string) => CLIENTS.find(([slug]) => clients[slug] === clientId)?.[1] ?? "Employer";
+
+  type AppSpec = { seeker: string; order: string; status: string; appliedDays: number };
+  const appSpecs: AppSpec[] = [
+    { seeker: "daniel-kim", order: "wh-lead", status: "applied", appliedDays: -2 },
+    { seeker: "nora-khalil", order: "store-mgr", status: "applied", appliedDays: -1 },
+    { seeker: "sam-whitaker", order: "forklift", status: "applied", appliedDays: 0 },
+    { seeker: "grace-oduya", order: "med-admin", status: "applied", appliedDays: -3 },
+    { seeker: "marco-rossi", order: "forklift", status: "reviewing", appliedDays: -6 },
+    { seeker: "ethan-brooks", order: "store-mgr", status: "reviewing", appliedDays: -5 },
+    { seeker: "maria-lopez", order: "analyst", status: "reviewing", appliedDays: -2 },
+    { seeker: "priya-shah", order: "hr-gen", status: "interview", appliedDays: -9 },
+    { seeker: "aisha-bello", order: "wh-lead", status: "interview", appliedDays: -11 },
+    { seeker: "hana-sato", order: "med-admin", status: "interview", appliedDays: -8 },
+    { seeker: "tyrese-jackson", order: "store-mgr", status: "interview", appliedDays: -7 },
+    { seeker: "lucas-moreau", order: "hr-gen", status: "offer", appliedDays: -15 },
+    { seeker: "grace-oduya", order: "wh-lead", status: "hired", appliedDays: -25 },
+    { seeker: "ethan-brooks", order: "ap-spec", status: "hired", appliedDays: -48 },
+    { seeker: "maria-lopez", order: "forklift", status: "hired", appliedDays: -14 },
+    { seeker: "nora-khalil", order: "med-admin", status: "hired", appliedDays: -30 },
+    { seeker: "daniel-kim", order: "cashier", status: "declined", appliedDays: -4 },
+  ];
+
+  const apps: { id: string; spec: AppSpec }[] = [];
+  for (const spec of appSpecs) {
+    const order = orders[spec.order];
+    const app = must(
+      `application ${spec.seeker}/${spec.order}`,
+      await db
+        .from("applications")
+        .insert({
+          seeker_id: seekers[spec.seeker],
+          job_order_id: order.id,
+          job_title: order.title,
+          company: companyOf(order.client_id),
+          status: spec.status,
+          applied_at: ct(spec.appliedDays, 10, 15),
+        })
+        .select("id")
+        .single(),
+    );
+    apps.push({ id: app.id, spec });
+    if (["reviewing", "interview", "offer", "hired"].includes(spec.status)) {
+      check(
+        `review ${spec.seeker}`,
+        await db.from("candidate_reviews").insert({
+          application_id: app.id,
+          job_order_id: order.id,
+          client_id: order.client_id,
+          seeker_id: seekers[spec.seeker],
+          decision: spec.status === "reviewing" ? "pending" : "yes",
+          reviewed_at: spec.status === "reviewing" ? null : ct(spec.appliedDays + 3, 11),
+          recruiter_note: "Strong fit; reliable references.",
+        }),
+      );
+    }
+  }
+  const appFor = (seeker: string, order: string) => apps.find((a) => a.spec.seeker === seeker && a.spec.order === order)!;
+
+  // Interviews: two today (one done, one upcoming), the rest this week. Tyrese is left unscheduled.
+  const nowHourCt = todayCt.getUTCHours();
+  const upcomingHour = Math.min(Math.max(nowHourCt + 2, 9), 16);
+  const interviewSpecs = [
+    { seeker: "priya-shah", order: "hr-gen", at: ct(0, upcomingHour), minutes: 45, format: "video", link: "https://meet.google.com/demo-hr-gen" },
+    { seeker: "aisha-bello", order: "wh-lead", at: ct(0, Math.max(9, Math.min(upcomingHour - 3, 13))), minutes: 30, format: "phone", link: null },
+    { seeker: "hana-sato", order: "med-admin", at: ct(weekday < 6 ? 1 : -1, 11), minutes: 30, format: "onsite", link: "Globex Health, 4th floor" },
+    { seeker: "lucas-moreau", order: "hr-gen", at: ct(-1, 14), minutes: 60, format: "video", link: "https://meet.google.com/demo-final", status: "completed" },
+  ];
+  for (const spec of interviewSpecs) {
+    const app = appFor(spec.seeker, spec.order);
+    const order = orders[spec.order];
+    check(
+      `interview ${spec.seeker}`,
+      await db.from("interviews").insert({
+        application_id: app.id,
+        seeker_id: seekers[spec.seeker],
+        job_order_id: order.id,
+        client_id: order.client_id,
+        scheduled_at: spec.at,
+        duration_minutes: spec.minutes,
+        format: spec.format,
+        location_or_link: spec.link,
+        status: spec.status ?? "scheduled",
+        created_by: staffId,
+      }),
+    );
+  }
+
+  // Placements + invoices for the four hires.
+  const hires = [
+    { seeker: "grace-oduya", order: "wh-lead", hireDays: -4, startDays: weekday < 6 ? 1 : 0, fee: 11200, invoiceStatus: "sent", dueDays: 26 },
+    { seeker: "ethan-brooks", order: "ap-spec", hireDays: -36, startDays: -29, fee: 11600, invoiceStatus: "paid", dueDays: -6 },
+    { seeker: "maria-lopez", order: "forklift", hireDays: -8, startDays: -5, fee: null, invoiceStatus: "sent", dueDays: 5 },
+    { seeker: "nora-khalil", order: "med-admin", hireDays: -20, startDays: -15, fee: null, invoiceStatus: "overdue", dueDays: -3 },
+  ];
+  for (const h of hires) {
+    const app = appFor(h.seeker, h.order);
+    const order = orders[h.order];
+    const timesheet = h.fee === null;
+    const placement = must(
+      `placement ${h.seeker}`,
+      await db
+        .from("placements")
+        .insert({
+          application_id: app.id,
+          seeker_id: seekers[h.seeker],
+          job_order_id: order.id,
+          client_id: order.client_id,
+          hire_date: dateCt(h.hireDays),
+          start_date: dateCt(h.startDays),
+          job_type: order.job_type,
+          billing_type: timesheet ? "timesheet" : "placement_fee",
+          fee_amount: h.fee,
+          pay_rate: timesheet ? 20 : null,
+          bill_rate: timesheet ? 31 : null,
+          pay_period: timesheet ? "hour" : "year",
+          status: "started",
+          status_date: dateCt(h.startDays),
+          recorded_by: devAdmin,
+        })
+        .select("id")
+        .single(),
+    );
+    check(
+      `placement history ${h.seeker}`,
+      await db.from("placement_status_history").insert({ placement_id: placement.id, status: "started", status_date: dateCt(h.startDays), changed_by: devAdmin, note: "Demo hire" }),
+    );
+    const amount = h.fee ?? 31 * 40 * 2;
+    check(
+      `invoice ${h.seeker}`,
+      await db.from("invoices").insert({
+        client_id: order.client_id,
+        job_order_id: order.id,
+        placement_id: placement.id,
+        invoice_number: "",
+        invoice_type: timesheet ? "timesheet" : "placement_fee",
+        amount,
+        status: h.invoiceStatus,
+        due_date: dateCt(h.dueDays),
+        paid_at: h.invoiceStatus === "paid" ? ct(h.dueDays - 2, 10) : null,
+        description: timesheet ? `Timesheets · ${order.title}` : `Placement fee · ${order.title}`,
+        created_by: devAdmin,
+        created_at: ct(Math.max(h.hireDays, -todayCt.getUTCDate() + 1), 9),
+      }),
+    );
+  }
+
+  // Chat: a thread per active seeker, messages on weekday business hours over the last four weeks.
+  const chatty = ["priya-shah", "aisha-bello", "marco-rossi", "hana-sato", "tyrese-jackson", "lucas-moreau"];
+  const lines = [
+    "Hi Bria, quick question about my interview.",
+    "Thanks! I updated my resume like you suggested.",
+    "Is the start date still Monday?",
+    "Got it, I'll bring my ID and certifications.",
+    "Can we move our call to tomorrow?",
+  ];
+  let messageCount = 0;
+  for (const [i, slug] of chatty.entries()) {
+    const thread = must(
+      `thread ${slug}`,
+      await db.from("message_threads").insert({ owner_id: seekers[slug], kind: "seeker_bria", assigned_staff_id: staffId }).select("id").single(),
+    );
+    const rows = [];
+    for (let k = 0; k < 6 + i; k++) {
+      const daysAgo = -((k * 3 + i * 2) % 27) - 1;
+      const day = new Date(ct(daysAgo, 12)).getUTCDay();
+      const shift = day === 0 ? 1 : day === 6 ? -1 : 0;
+      const fromSeeker = k % 2 === 0;
+      rows.push({
+        thread_id: thread.id,
+        sender_id: fromSeeker ? seekers[slug] : staffId,
+        body: fromSeeker ? lines[(k + i) % lines.length] : "Sounds good, I'll follow up shortly.",
+        created_at: ct(daysAgo + shift, 8 + ((k * 2 + i) % 7), (k * 13) % 60),
+        is_read: k < 4 + i,
+      });
+    }
+    check(`messages ${slug}`, await db.from("messages").insert(rows));
+    messageCount += rows.length;
+  }
+
+  check(
+    "notifications",
+    await db.from("notifications").insert([
+      { user_id: devAdmin, title: "Employer said yes", body: "Globex Health wants to interview a candidate for HR Generalist.", type: "action", link: "/staff", is_read: false, created_at: ct(0, 8, 40) },
+      { user_id: devAdmin, title: "New chat message", body: "Priya Shah: Hi Bria, quick question about my interview.", type: "info", link: "/staff", is_read: false, created_at: ct(0, 9, 5) },
+      { user_id: devAdmin, title: "Invoice overdue", body: "Globex Health timesheet invoice is 3 days past due.", type: "warning", link: "/admin/hires", is_read: false, created_at: ct(-1, 16) },
+      { user_id: devAdmin, title: "Hire recorded", body: "Warehouse Lead at Acme Logistics.", type: "success", link: "/admin/hires", is_read: true, created_at: ct(-4, 15) },
+    ]),
+  );
+
+  console.log(
+    `Seeded ${SEEKERS.length} seekers, ${CLIENTS.length} employers, 1 staff, ${orderSpecs.length} job orders, ${appSpecs.length} applications, ${interviewSpecs.length} interviews, ${hires.length} placements, ${messageCount} messages.`,
+  );
+}
+
+const args = new Set(process.argv.slice(2));
+await reset();
+if (!args.has("--reset")) await seed();

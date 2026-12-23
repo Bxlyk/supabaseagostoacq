@@ -29,7 +29,7 @@ type Tone = { textColor: string; bgColor: string; icon: LucideIcon };
 
 const TONES: Record<string, Tone> = {
   action: { textColor: "text-blue-500", bgColor: "bg-blue-500/10", icon: Star },
-  message: { textColor: "text-orange-400", bgColor: "bg-orange-400/10", icon: MessageCircle },
+  info: { textColor: "text-orange-400", bgColor: "bg-orange-400/10", icon: MessageCircle },
   success: { textColor: "text-teal-400", bgColor: "bg-teal-400/10", icon: Handshake },
   warning: { textColor: "text-red-500", bgColor: "bg-red-500/10", icon: CircleAlert },
 };

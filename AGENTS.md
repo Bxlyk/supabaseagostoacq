@@ -18,6 +18,7 @@ Read first: `docs/brief/brief.md`, `docs/security.md`, `docs/decisions.md`, `doc
 - UI: Shadcn UI + **Shadcn Space Pro** blocks (`@shadcn-space/*`) promoted into `components/space/`. Tokens in `app/globals.css`. Decorative art only from `https://images.shadcnspace.com/assets/...`.
 - **Favorite blocks:** before picking UI, read `/Users/iwc/Desktop/Blocks and Compnets/INDEX.md` (and its category folders and `_Inbox (unsorted)`). `Standard` entries are the user's preferred Space blocks; use them when they fit. The folder changes often; re-read it each task. See `.cursor/rules/favorite-blocks.mdc`.
 - Dev-only shortcut: the sign-in page shows "Skip to admin dashboard (dev only)" when `NODE_ENV=development` (`app/(auth)/dev-actions.ts`). It needs `SUPABASE_SECRET_KEY` in `.env.local` and is refused in production builds.
+- Demo data: `pnpm seed:demo` rebuilds fake seekers, employers, jobs, interviews, placements and chat on `@demo.agostoacq.test` accounts (live project, idempotent). `pnpm seed:demo:reset` removes them. Real users are never touched.
 - Never print or commit `EMAIL`, `LICENSE_KEY`, `SUPABASE_SECRET_KEY`. Real values live in `.env.local` (gitignored); `.env.example` lists names.
 - Phase 4 (Stripe, payments, $1 rewrite, subscriptions) is deferred until foundation and UI are done.
 
