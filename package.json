@@ -13,7 +13,8 @@
     "db:test:remote": "bash scripts/db-test-remote.sh",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
     "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.ts --reset",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
