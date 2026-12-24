@@ -8,6 +8,7 @@ replayed inside that transaction, so tests and types see the repo's schema.
 import glob
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -49,7 +50,8 @@ def error_message(raw: str) -> str:
         inner = msg[msg.index("{"):]
         return json.loads(inner)["message"]
     except (ValueError, KeyError, TypeError):
-        return raw
+        m = re.search(r"ERROR:\s+(.*?)(?:\\\\n|\\n|$)", raw)
+        return m.group(1) if m else raw
 
 
 def applied_versions() -> set:

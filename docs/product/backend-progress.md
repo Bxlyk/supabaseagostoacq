@@ -13,7 +13,8 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | Step | Commit | Notes |
 | --- | --- | --- |
 | 1. Backend audit | `f2e5291` | [audit](../audit/2026-12-23-backend-audit.md); test runner fixed; 110/110 pgTAP, 7/7 e2e |
-| 2. Close Phase 1 holes | step 2 commit | Scores server-only, assessment self-scoring blocked, own-match check, seeker-only resume uploads. 129/129 pgTAP (11 of the new tests fail on live without the migration) |
+| 2. Close Phase 1 holes | `860be2a` | Scores server-only, assessment self-scoring blocked, own-match check, seeker-only resume uploads. 129/129 pgTAP (11 of the new tests fail on live without the migration) |
+| 3. Resume backend | step 3 commit | `resumes` + `resume_scores`, primary sync, server extraction (PDF/DOCX/TXT) and scoring through the AI placeholder, redacted file for employers. 171/171 pgTAP, 7/7 e2e |
 
 ## Waiting for Rob
 
@@ -24,6 +25,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | Migration | Step | Risk |
 | --- | --- | --- |
 | `20261223000100_close_phase1_holes.sql` | 2 | Low: grants, one trigger, two storage policies. No data changes |
+| `20261223000200_resumes.sql` | 3 | Low: new tables; replaces `api.staff_set_redacted_resume` with a 3-argument version (old 2-argument calls still work) |
 
 ### Dashboard / auth settings to change
 
@@ -35,4 +37,4 @@ From the plan: AI provider and monthly cost cap; job listings API; free rewrites
 
 ## Next
 
-Step 3: resume backend.
+Step 4: job matching backend.

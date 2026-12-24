@@ -33,6 +33,21 @@ grant all on t_out to public;
 """
 
 
+def summarize(payload: str) -> str:
+    """Keeps each failure and its first diagnostic lines; drops long SQL context dumps."""
+    out, keep = [], 0
+    for line in payload.splitlines():
+        if line.startswith("not ok") or not line.startswith("#"):
+            out.append(line)
+            keep = 4
+        elif keep > 0 and "CONTEXT" not in line:
+            out.append(line)
+            keep -= 1
+        else:
+            keep = 0
+    return "\n".join(out)
+
+
 def main() -> int:
     pending = [] if "--applied-only" in sys.argv else pending_migrations()
     for f in pending:
@@ -45,7 +60,7 @@ def main() -> int:
         "coalesce(E'\\n' || string_agg(r, E'\\n') filter (where r like 'not ok%'), ' none')) from t_out",
         pending,
     )
-    print(f"PGTAP {payload}")
+    print(f"PGTAP {summarize(payload)}")
     return 1 if "not ok" in payload else 0
 
 

@@ -55,3 +55,6 @@ supabase/.env
 
 # local Cursor run logs and prompts
 .cursor/runs/
+
+# python
+__pycache__/

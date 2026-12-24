@@ -22,74 +22,108 @@ export type Database = {
     Functions: {
       admin_mark_as_hired: {
         Args: {
-          p_application_id: string
-          p_bill_rate?: number
-          p_fee_amount?: number
-          p_hire_date: string
-          p_note?: string
-          p_pay_period?: string
-          p_pay_rate?: number
-          p_start_date?: string
-        }
+            p_application_id: string
+            p_bill_rate?: number
+            p_fee_amount?: number
+            p_hire_date: string
+            p_note?: string
+            p_pay_period?: string
+            p_pay_rate?: number
+            p_start_date?: string
+          }
         Returns: string
       }
       admin_set_placement_status: {
         Args: {
-          p_note?: string
-          p_placement_id: string
-          p_status: string
-          p_status_date?: string
-        }
+            p_note?: string
+            p_placement_id: string
+            p_status: string
+            p_status_date?: string
+          }
         Returns: undefined
       }
       admin_set_user_role: {
-        Args: { p_role: string; p_user_id: string }
+        Args: {
+            p_role: string
+            p_user_id: string
+          }
         Returns: undefined
       }
       employer_placements: {
         Args: Record<PropertyKey, never>
         Returns: {
-          candidate_code: string
-          hire_date: string
-          job_order_id: string
-          job_title: string
-          job_type: string
-          placement_id: string
-          start_date: string
-          status: string
-          status_date: string
-        }[]
+            candidate_code: string
+            hire_date: string
+            job_order_id: string
+            job_title: string
+            job_type: string
+            placement_id: string
+            start_date: string
+            status: string
+            status_date: string
+          }[]
+      }
+      employer_redacted_resume_path: {
+        Args: {
+            p_review_id: string
+          }
+        Returns: string
       }
       employer_review_queue: {
         Args: Record<PropertyKey, never>
         Returns: {
-          candidate_code: string
-          decision: string
-          job_order_id: string
-          job_title: string
-          match_percentage: number
-          matching_skills: string[]
-          qualification_tag: string
-          recruiter_note: string
-          redacted_resume_text: string
-          review_id: string
-          reviewed_at: string
-          skill_gaps: string[]
-          submitted_at: string
-        }[]
+            candidate_code: string
+            decision: string
+            job_order_id: string
+            job_title: string
+            match_percentage: number
+            matching_skills: string[]
+            qualification_tag: string
+            recruiter_note: string
+            redacted_resume_text: string
+            review_id: string
+            reviewed_at: string
+            skill_gaps: string[]
+            submitted_at: string
+          }[]
       }
       employer_submit_review: {
-        Args: { p_decision: string; p_note?: string; p_review_id: string }
+        Args: {
+            p_decision: string
+            p_note?: string
+            p_review_id: string
+          }
         Returns: undefined
       }
-      ensure_my_thread: { Args: Record<PropertyKey, never>; Returns: string }
-      mark_thread_read: { Args: { p_thread_id: string }; Returns: undefined }
+      ensure_my_thread: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      mark_thread_read: {
+        Args: {
+            p_thread_id: string
+          }
+        Returns: undefined
+      }
+      set_primary_resume: {
+        Args: {
+            p_resume_id: string
+          }
+        Returns: undefined
+      }
       staff_set_redacted_resume: {
-        Args: { p_seeker_id: string; p_text: string }
+        Args: {
+            p_file_path?: string
+            p_seeker_id: string
+            p_text: string
+          }
         Returns: undefined
       }
       staff_submit_candidate: {
-        Args: { p_application_id: string; p_recruiter_note?: string }
+        Args: {
+            p_application_id: string
+            p_recruiter_note?: string
+          }
         Returns: string
       }
     }
@@ -1070,6 +1104,144 @@ export type Database = {
         }
         Relationships: []
       }
+      resume_scores: {
+        Row: {
+          created_at: string
+          grade: string | null
+          id: string
+          resume_id: string
+          score: number
+          seeker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grade?: string | null
+          id?: string
+          resume_id: string
+          score: number
+          seeker_id: string
+        }
+        Update: {
+          created_at?: string
+          grade?: string | null
+          id?: string
+          resume_id?: string
+          score?: number
+          seeker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_scores_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resume_scores_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resumes: {
+        Row: {
+          ai_feedback: Json | null
+          ai_grade: string | null
+          ai_score: number | null
+          content: Json
+          created_at: string
+          extraction_error: string | null
+          extraction_status: string
+          file_mime: string | null
+          file_name: string | null
+          file_path: string | null
+          id: string
+          is_primary: boolean
+          resume_text: string | null
+          scored_at: string | null
+          seeker_id: string
+          source: string
+          tailored_for_application_id: string | null
+          tailored_for_job_match_id: string | null
+          tailored_for_title: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_feedback?: Json | null
+          ai_grade?: string | null
+          ai_score?: number | null
+          content?: Json
+          created_at?: string
+          extraction_error?: string | null
+          extraction_status?: string
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          is_primary?: boolean
+          resume_text?: string | null
+          scored_at?: string | null
+          seeker_id: string
+          source?: string
+          tailored_for_application_id?: string | null
+          tailored_for_job_match_id?: string | null
+          tailored_for_title?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          ai_feedback?: Json | null
+          ai_grade?: string | null
+          ai_score?: number | null
+          content?: Json
+          created_at?: string
+          extraction_error?: string | null
+          extraction_status?: string
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          is_primary?: boolean
+          resume_text?: string | null
+          scored_at?: string | null
+          seeker_id?: string
+          source?: string
+          tailored_for_application_id?: string | null
+          tailored_for_job_match_id?: string | null
+          tailored_for_title?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resumes_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resumes_tailored_for_application_id_fkey"
+            columns: ["tailored_for_application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resumes_tailored_for_job_match_id_fkey"
+            columns: ["tailored_for_job_match_id"]
+            isOneToOne: false
+            referencedRelation: "job_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seeker_profiles: {
         Row: {
           ai_resume_feedback: Json | null
@@ -1085,6 +1257,7 @@ export type Database = {
           job_type_preference: string | null
           linkedin_url: string | null
           onboarding_complete: boolean | null
+          redacted_resume_path: string | null
           redacted_resume_text: string | null
           resume_text: string | null
           resume_url: string | null
@@ -1106,6 +1279,7 @@ export type Database = {
           job_type_preference?: string | null
           linkedin_url?: string | null
           onboarding_complete?: boolean | null
+          redacted_resume_path?: string | null
           redacted_resume_text?: string | null
           resume_text?: string | null
           resume_url?: string | null
@@ -1126,6 +1300,7 @@ export type Database = {
           job_type_preference?: string | null
           linkedin_url?: string | null
           onboarding_complete?: boolean | null
+          redacted_resume_path?: string | null
           redacted_resume_text?: string | null
           resume_text?: string | null
           resume_url?: string | null

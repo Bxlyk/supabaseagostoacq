@@ -38,3 +38,7 @@
 | 2026-12-23 | `pnpm db:types:pending` generates types for pending migrations; `pnpm db:types` stays the official generator after apply | App code must typecheck against tables that are not applied yet; generator output was verified type-identical to `supabase gen types` |
 | 2026-12-23 | AI scores, grades, feedback and assessment scores are written only by the service role (column grants revoked from `authenticated`) | Brief: scores come from the server, never the browser |
 | 2026-12-23 | Only seekers can upload into the `resumes` bucket | Employers and staff have no reason to; staff use `resumes-redacted` |
+| 2026-12-23 | One AI interface (`lib/ai`, `getAiProvider()`), deterministic placeholder until a provider and cost cap are chosen | Every AI tool can be built and tested now; switching providers is one file |
+| 2026-12-23 | Resumes are versions in `resumes`; `seeker_profiles.resume_*` and `ai_resume_*` mirror the primary resume via trigger | Many versions per seeker (brief) without breaking existing readers of `seeker_profiles` |
+| 2026-12-23 | Builder resumes get `resume_text` from their JSON content in the database; uploaded files keep server-extracted text (`unpdf`, `mammoth`) | Text can't drift from content; extraction stays on the server |
+| 2026-12-23 | Employers open the redacted file through a signed URL minted by the server after `api.employer_redacted_resume_path` confirms the review is theirs | `resumes-redacted` keeps no client storage policy |
