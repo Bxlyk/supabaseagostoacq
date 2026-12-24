@@ -16,7 +16,8 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 2. Close Phase 1 holes | `860be2a` | Scores server-only, assessment self-scoring blocked, own-match check, seeker-only resume uploads. 129/129 pgTAP (11 of the new tests fail on live without the migration) |
 | 3. Resume backend | `7e79774` | `resumes` + `resume_scores`, primary sync, server extraction (PDF/DOCX/TXT) and scoring through the AI placeholder, redacted file for employers. 171/171 pgTAP, 7/7 e2e |
 | 4. Job matching backend | `dabb6c5` | `job_orders.required_skills`; matches are server-written (upsert keeps favorite/hide); listing closes with the job order; `api.seeker_apply_to_match` (idempotent, notifies the recruiter); `applications.source`; outside-jobs interface `lib/jobs` (placeholder returns nothing); `lib/matching/generate.ts`; actions in `lib/actions/jobs.ts`. 203/203 pgTAP, 7/7 e2e |
-| 5. Applications and interviews | step 5 commit | `withdrawn` status, `application_status_history` (trigger-written), add-from-link fields, `application_reminders` (auto follow-up a week after an outside apply), seekers limited to notes / withdraw on Agosto applications, `hired` only via Mark as hired, seeker status notifications, interview validation (ids from the application, no past times, no overlaps), interview notifications (employer by candidate code), `api.employer_interviews`, `api.cron_send_reminders` + `/api/cron/reminders`. Actions in `lib/actions/applications.ts`. 263/263 pgTAP, 7/7 e2e |
+| 5. Applications and interviews | `955e925` | `withdrawn` status, `application_status_history` (trigger-written), add-from-link fields, `application_reminders` (auto follow-up a week after an outside apply), seekers limited to notes / withdraw on Agosto applications, `hired` only via Mark as hired, seeker status notifications, interview validation (ids from the application, no past times, no overlaps), interview notifications (employer by candidate code), `api.employer_interviews`, `api.cron_send_reminders` + `/api/cron/reminders`. Actions in `lib/actions/applications.ts`. 263/263 pgTAP, 7/7 e2e |
+| 6. Assessments | step 6 commit | Question bank with answer keys in `private.assessment_questions` (15 starter questions), `api.start_assessment` / `assessment_questions` / `save_assessment_responses` / `submit_assessment`; multiple choice scored in the database, written answers graded by the server (AI interface) via service-role-only functions; retake after 7 days; staff bank and detail functions. Actions in `lib/actions/assessments.ts`. 305/305 pgTAP, 7/7 e2e |
 
 ## Waiting for Rob
 
@@ -30,6 +31,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | `20261223000200_resumes.sql` | 3 | Low: new tables; replaces `api.staff_set_redacted_resume` with a 3-argument version (old 2-argument calls still work) |
 | `20261223000300_job_matching.sql` | 4 | Low: new columns and constraints on `job_matches` / `applications`. Backfills `applications.source = 'agosto'` where a job order is set. Adds unique (seeker, job order) on matches and applications; if live data had duplicates the migration would fail (none found in the rolled-back run) |
 | `20261223000400_applications_interviews.sql` | 5 | Low-medium: replaces the `applications` and `candidate_reviews` status checks (adds `withdrawn`), backfills `status_changed_at` and one history row per existing application, narrows `interviews` insert/update to column grants, grants `api` schema usage to `service_role`. New triggers send notifications on status and interview changes |
+| `20261223000500_assessments.sql` | 6 | Low: no live assessment rows. Seekers lose direct insert/update on `assessments` (all through `api.*`); `type` becomes required; seeds 15 starter questions that Rob or Bria should review |
 
 ### Scheduler to set up
 
@@ -41,8 +43,8 @@ See step 13 (to be written). Summary from the audit: production `site_url` and r
 
 ### Decisions needed
 
-From the plan: AI provider and monthly cost cap; job listings API; free rewrites before the $1 lock and free-tier limits; chat coverage (Bria only or staff too); who coaches. New in step 4: should seekers see the employer's company name on Agosto listings (current behavior) or a generic "Agosto client"?
+From the plan: AI provider and monthly cost cap; job listings API; free rewrites before the $1 lock and free-tier limits; chat coverage (Bria only or staff too); who coaches. New in step 6: review the 15 starter assessment questions (`supabase/migrations/20261223000500_assessments.sql`) and the 7-day retake rule. New in step 4: should seekers see the employer's company name on Agosto listings (current behavior) or a generic "Agosto client"?
 
 ## Next
 
-Step 6: assessments backend.
+Step 7: employer backend.

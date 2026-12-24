@@ -49,3 +49,5 @@
 | 2026-12-23 | Status history and notifications come from triggers, not app code | Every path (staff screens, employer yes/no, Mark as hired, seeker withdraw) is covered the same way |
 | 2026-12-23 | Outside applications get an automatic follow-up reminder 7 days after applying; reminders and next-day interview notices are sent by `/api/cron/reminders` (service role, `CRON_SECRET`) | No `pg_cron`; one route the scheduler can call |
 | 2026-12-23 | Interview times in notifications are shown in Central time | Agosto works in Central time; per-user time zones can come later |
+| 2026-12-23 | Assessment questions and answer keys live in `private`; seekers use `api.*` to start, save and submit; multiple choice is scored in SQL, written answers by the server through the AI interface | Answer keys never reach the browser; scores are never written by the seeker |
+| 2026-12-23 | One open attempt per assessment type; a new attempt 7 days after the last submit | Stops answer-fishing by retaking; easy to change in `api.start_assessment` |

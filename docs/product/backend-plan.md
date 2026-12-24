@@ -85,7 +85,7 @@ Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md)
 - [x] 3. Resume backend
 - [x] 4. Job matching backend
 - [x] 5. Applications and interviews backend
-- [ ] 6. Assessments backend
+- [x] 6. Assessments backend
 - [ ] 7. Employer backend
 - [ ] 8. Messaging and notifications backend
 - [ ] 9. Seeker tools tables

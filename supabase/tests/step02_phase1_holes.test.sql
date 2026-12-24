@@ -26,10 +26,10 @@ select lives_ok($$ update public.seeker_profiles set desired_title = 'Analyst' w
 
 select throws_ok($$ insert into public.assessments (seeker_id, type, score) values ('a2000000-0000-0000-0000-000000000001', 'skills', 100) $$, '42501', null, 'seeker cannot start an assessment with a score');
 select throws_ok($$ insert into public.assessments (seeker_id, type, ai_feedback) values ('a2000000-0000-0000-0000-000000000001', 'skills', 'great') $$, '42501', null, 'seeker cannot write AI feedback');
-select lives_ok($$ insert into public.assessments (seeker_id, type, responses) values ('a2000000-0000-0000-0000-000000000001', 'problem_solving', '{"q1":"a"}') $$, 'seeker can start an assessment with responses');
+select throws_ok($$ insert into public.assessments (seeker_id, type, responses) values ('a2000000-0000-0000-0000-000000000001', 'problem_solving', '{"q1":"a"}') $$, '42501', null, 'seekers start assessments only through api.start_assessment (step 6)');
 select throws_ok($$ update public.assessments set score = 100 where seeker_id = 'a2000000-0000-0000-0000-000000000001' $$, '42501', null, 'seeker cannot set their own assessment score');
 select throws_ok($$ update public.assessments set completed_at = now() where seeker_id = 'a2000000-0000-0000-0000-000000000001' $$, '42501', null, 'seeker cannot mark an assessment completed');
-select lives_ok($$ update public.assessments set responses = '{"q1":"b"}' where seeker_id = 'a2000000-0000-0000-0000-000000000001' and type = 'problem_solving' $$, 'seeker can save responses while in progress');
+select throws_ok($$ update public.assessments set responses = '{"q1":"b"}' where seeker_id = 'a2000000-0000-0000-0000-000000000001' and type = 'problem_solving' $$, '42501', null, 'seekers save responses only through api.save_assessment_responses (step 6)');
 select throws_ok($$ update public.assessments set responses = '{"q1":"c"}' where id = 'a2000000-0000-0000-0000-0000000000c1' $$, '42501', null, 'responses are frozen after completion');
 
 select throws_ok($$ insert into public.applications (seeker_id, job_match_id, job_title, company) values ('a2000000-0000-0000-0000-000000000001', 'a2000000-0000-0000-0000-0000000000b1', 'S2 Analyst', 'S2 Co') $$, '42501', null, 'seeker cannot link an application to another seeker''s match');

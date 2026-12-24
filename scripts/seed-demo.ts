@@ -206,6 +206,34 @@ async function seed() {
     }
   }
 
+  // Scored assessments (the question-level detail lives with real attempts; demo rows carry totals only).
+  const assessmentSpecs = [
+    { seeker: "priya-shah", type: "skills", points: 6, max: 7, days: -6 },
+    { seeker: "priya-shah", type: "critical_thinking", points: 5, max: 7, days: -5 },
+    { seeker: "aisha-bello", type: "problem_solving", points: 7, max: 7, days: -9 },
+    { seeker: "daniel-kim", type: "skills", points: 4, max: 7, days: -2 },
+    { seeker: "hana-sato", type: "skills", points: 5, max: 7, days: -12 },
+  ];
+  for (const a of assessmentSpecs) {
+    check(
+      `assessment ${a.seeker}/${a.type}`,
+      await db.from("assessments").insert({
+        seeker_id: seekers[a.seeker],
+        type: a.type,
+        status: "scored",
+        responses: {},
+        points: a.points,
+        max_points: a.max,
+        score: Math.round((100 * a.points) / a.max),
+        ai_feedback: "Demo result: clear examples; add measurable results.",
+        started_at: ct(a.days, 9),
+        submitted_at: ct(a.days, 9, 25),
+        completed_at: ct(a.days, 9, 25),
+        scored_at: ct(a.days, 9, 26),
+      }),
+    );
+  }
+
   const clients: Record<string, string> = {};
   for (const [slug, company, industry, size] of CLIENTS) {
     const id = await createDemoUser(slug, `${company} Hiring`, "client", company);

@@ -49,6 +49,20 @@ export type Database = {
           }
         Returns: undefined
       }
+      assessment_questions: {
+        Args: {
+            p_assessment_id: string
+          }
+        Returns: {
+            answer: Json
+            choices: string[]
+            kind: string
+            points: number
+            prompt: string
+            question_id: string
+            sort_order: number
+          }[]
+      }
       cron_send_reminders: {
         Args: {
             p_now?: string
@@ -130,6 +144,13 @@ export type Database = {
           }
         Returns: undefined
       }
+      save_assessment_responses: {
+        Args: {
+            p_assessment_id: string
+            p_responses: Json
+          }
+        Returns: undefined
+      }
       seeker_apply_to_match: {
         Args: {
             p_match_id: string
@@ -137,11 +158,80 @@ export type Database = {
           }
         Returns: string
       }
+      server_assessment_open_answers: {
+        Args: {
+            p_assessment_id: string
+          }
+        Returns: {
+            answer: string
+            points: number
+            prompt: string
+            question_id: string
+            rubric: string
+          }[]
+      }
+      server_record_assessment_grades: {
+        Args: {
+            p_assessment_id: string
+            p_feedback: string
+            p_grades: Json
+          }
+        Returns: number
+      }
       set_primary_resume: {
         Args: {
             p_resume_id: string
           }
         Returns: undefined
+      }
+      staff_assessment_detail: {
+        Args: {
+            p_assessment_id: string
+          }
+        Returns: {
+            answer: Json
+            choices: string[]
+            correct_choice: number
+            feedback: string
+            kind: string
+            max_points: number
+            points: number
+            prompt: string
+            question_id: string
+            sort_order: number
+          }[]
+      }
+      staff_assessment_questions: {
+        Args: {
+            p_type?: string
+          }
+        Returns: {
+            choices: string[]
+            correct_choice: number
+            is_active: boolean
+            kind: string
+            points: number
+            prompt: string
+            question_id: string
+            rubric: string
+            sort_order: number
+            type: string
+          }[]
+      }
+      staff_save_assessment_question: {
+        Args: {
+            p_choices: string[]
+            p_correct_choice?: number
+            p_is_active: boolean
+            p_kind: string
+            p_points: number
+            p_position: number
+            p_prompt: string
+            p_question_id?: string
+            p_rubric?: string
+            p_type: string
+          }
+        Returns: string
       }
       staff_set_redacted_resume: {
         Args: {
@@ -155,6 +245,18 @@ export type Database = {
         Args: {
             p_application_id: string
             p_recruiter_note?: string
+          }
+        Returns: string
+      }
+      start_assessment: {
+        Args: {
+            p_type: string
+          }
+        Returns: string
+      }
+      submit_assessment: {
+        Args: {
+            p_assessment_id: string
           }
         Returns: string
       }
@@ -396,10 +498,18 @@ export type Database = {
           completed_at: string | null
           created_at: string | null
           id: string
+          max_points: number | null
+          points: number | null
+          question_ids: string[]
+          question_results: Json | null
           responses: Json | null
           score: number | null
+          scored_at: string | null
           seeker_id: string
-          type: string | null
+          started_at: string
+          status: string
+          submitted_at: string | null
+          type: string
           updated_at: string
         }
         ComputedFields: never
@@ -408,10 +518,18 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           id?: string
+          max_points?: number | null
+          points?: number | null
+          question_ids?: string[]
+          question_results?: Json | null
           responses?: Json | null
           score?: number | null
+          scored_at?: string | null
           seeker_id: string
-          type?: string | null
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          type: string
           updated_at?: string
         }
         Update: {
@@ -419,10 +537,18 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           id?: string
+          max_points?: number | null
+          points?: number | null
+          question_ids?: string[]
+          question_results?: Json | null
           responses?: Json | null
           score?: number | null
+          scored_at?: string | null
           seeker_id?: string
-          type?: string | null
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          type?: string
           updated_at?: string
         }
         Relationships: [
