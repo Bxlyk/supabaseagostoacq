@@ -49,6 +49,31 @@ export type Database = {
           }
         Returns: undefined
       }
+      cron_send_reminders: {
+        Args: {
+            p_now?: string
+          }
+        Returns: {
+            follow_ups: number
+            interviews: number
+          }[]
+      }
+      employer_interviews: {
+        Args: {
+            p_from?: string
+          }
+        Returns: {
+            candidate_code: string
+            duration_minutes: number
+            format: string
+            interview_id: string
+            job_order_id: string
+            job_title: string
+            location_or_link: string
+            scheduled_at: string
+            status: string
+          }[]
+      }
       employer_placements: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -143,6 +168,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      application_reminders: {
+        Row: {
+          application_id: string
+          created_at: string
+          id: string
+          note: string | null
+          remind_at: string
+          seeker_id: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          remind_at: string
+          seeker_id: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          remind_at?: string
+          seeker_id?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_reminders_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "application_reminders_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       application_staff_notes: {
         Row: {
           application_id: string
@@ -183,11 +260,65 @@ export type Database = {
           },
         ]
       }
+      application_status_history: {
+        Row: {
+          application_id: string
+          changed_at: string
+          changed_by: string | null
+          from_status: string | null
+          id: string
+          seeker_id: string
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: string | null
+          id?: string
+          seeker_id: string
+          to_status: string
+        }
+        Update: {
+          application_id?: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: string | null
+          id?: string
+          seeker_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_status_history_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "application_status_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "application_status_history_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           applied_at: string | null
           company: string
           id: string
+          job_description: string | null
           job_match_id: string | null
           job_order_id: string | null
           job_title: string
@@ -197,6 +328,7 @@ export type Database = {
           seeker_id: string
           source: string
           status: string | null
+          status_changed_at: string
           updated_at: string | null
         }
         ComputedFields: never
@@ -204,6 +336,7 @@ export type Database = {
           applied_at?: string | null
           company: string
           id?: string
+          job_description?: string | null
           job_match_id?: string | null
           job_order_id?: string | null
           job_title: string
@@ -213,12 +346,14 @@ export type Database = {
           seeker_id: string
           source?: string
           status?: string | null
+          status_changed_at?: string
           updated_at?: string | null
         }
         Update: {
           applied_at?: string | null
           company?: string
           id?: string
+          job_description?: string | null
           job_match_id?: string | null
           job_order_id?: string | null
           job_title?: string
@@ -228,6 +363,7 @@ export type Database = {
           seeker_id?: string
           source?: string
           status?: string | null
+          status_changed_at?: string
           updated_at?: string | null
         }
         Relationships: [
@@ -435,6 +571,7 @@ export type Database = {
           job_order_id: string | null
           location_or_link: string | null
           notes: string | null
+          reminder_sent_at: string | null
           scheduled_at: string
           seeker_id: string
           status: string
@@ -452,6 +589,7 @@ export type Database = {
           job_order_id?: string | null
           location_or_link?: string | null
           notes?: string | null
+          reminder_sent_at?: string | null
           scheduled_at: string
           seeker_id: string
           status?: string
@@ -468,6 +606,7 @@ export type Database = {
           job_order_id?: string | null
           location_or_link?: string | null
           notes?: string | null
+          reminder_sent_at?: string | null
           scheduled_at?: string
           seeker_id?: string
           status?: string

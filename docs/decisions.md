@@ -45,3 +45,7 @@
 | 2026-12-23 | Job matches are written only by the server (`lib/matching/generate.ts`, service role); seekers can only favorite / hide, and apply through `api.seeker_apply_to_match` | Scores come from the server; applying stays idempotent and notifies the recruiter in one transaction |
 | 2026-12-23 | Agosto job orders are listed to seekers while `sourcing` or `interviewing`; matches below 40% are not stored | Staff control when a job goes on the board; keeps the board relevant |
 | 2026-12-23 | Outside listings go through one interface (`lib/jobs`, `getJobsProvider()`); placeholder returns no results until a jobs API is chosen | Same pattern as the AI interface |
+| 2026-12-23 | Seekers can only edit notes or withdraw on Agosto applications; outside applications move freely. `hired` on an Agosto job order only through `api.admin_mark_as_hired` | Staff own the Agosto pipeline; a hire always creates its placement |
+| 2026-12-23 | Status history and notifications come from triggers, not app code | Every path (staff screens, employer yes/no, Mark as hired, seeker withdraw) is covered the same way |
+| 2026-12-23 | Outside applications get an automatic follow-up reminder 7 days after applying; reminders and next-day interview notices are sent by `/api/cron/reminders` (service role, `CRON_SECRET`) | No `pg_cron`; one route the scheduler can call |
+| 2026-12-23 | Interview times in notifications are shown in Central time | Agosto works in Central time; per-user time zones can come later |

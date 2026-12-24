@@ -15,7 +15,8 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 1. Backend audit | `f2e5291` | [audit](../audit/2026-12-23-backend-audit.md); test runner fixed; 110/110 pgTAP, 7/7 e2e |
 | 2. Close Phase 1 holes | `860be2a` | Scores server-only, assessment self-scoring blocked, own-match check, seeker-only resume uploads. 129/129 pgTAP (11 of the new tests fail on live without the migration) |
 | 3. Resume backend | `7e79774` | `resumes` + `resume_scores`, primary sync, server extraction (PDF/DOCX/TXT) and scoring through the AI placeholder, redacted file for employers. 171/171 pgTAP, 7/7 e2e |
-| 4. Job matching backend | step 4 commit | `job_orders.required_skills`; matches are server-written (upsert keeps favorite/hide); listing closes with the job order; `api.seeker_apply_to_match` (idempotent, notifies the recruiter); `applications.source`; outside-jobs interface `lib/jobs` (placeholder returns nothing); `lib/matching/generate.ts`; actions in `lib/actions/jobs.ts`. 203/203 pgTAP, 7/7 e2e |
+| 4. Job matching backend | `dabb6c5` | `job_orders.required_skills`; matches are server-written (upsert keeps favorite/hide); listing closes with the job order; `api.seeker_apply_to_match` (idempotent, notifies the recruiter); `applications.source`; outside-jobs interface `lib/jobs` (placeholder returns nothing); `lib/matching/generate.ts`; actions in `lib/actions/jobs.ts`. 203/203 pgTAP, 7/7 e2e |
+| 5. Applications and interviews | step 5 commit | `withdrawn` status, `application_status_history` (trigger-written), add-from-link fields, `application_reminders` (auto follow-up a week after an outside apply), seekers limited to notes / withdraw on Agosto applications, `hired` only via Mark as hired, seeker status notifications, interview validation (ids from the application, no past times, no overlaps), interview notifications (employer by candidate code), `api.employer_interviews`, `api.cron_send_reminders` + `/api/cron/reminders`. Actions in `lib/actions/applications.ts`. 263/263 pgTAP, 7/7 e2e |
 
 ## Waiting for Rob
 
@@ -28,6 +29,11 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | `20261223000100_close_phase1_holes.sql` | 2 | Low: grants, one trigger, two storage policies. No data changes |
 | `20261223000200_resumes.sql` | 3 | Low: new tables; replaces `api.staff_set_redacted_resume` with a 3-argument version (old 2-argument calls still work) |
 | `20261223000300_job_matching.sql` | 4 | Low: new columns and constraints on `job_matches` / `applications`. Backfills `applications.source = 'agosto'` where a job order is set. Adds unique (seeker, job order) on matches and applications; if live data had duplicates the migration would fail (none found in the rolled-back run) |
+| `20261223000400_applications_interviews.sql` | 5 | Low-medium: replaces the `applications` and `candidate_reviews` status checks (adds `withdrawn`), backfills `status_changed_at` and one history row per existing application, narrows `interviews` insert/update to column grants, grants `api` schema usage to `service_role`. New triggers send notifications on status and interview changes |
+
+### Scheduler to set up
+
+`/api/cron/reminders` sends due follow-up reminders and next-day interview reminders. It needs `CRON_SECRET` set in Vercel (and `.env.local` to try it) and a schedule, for example hourly (`0 * * * *`) in `vercel.ts` / `vercel.json` or any external scheduler that sends `Authorization: Bearer <CRON_SECRET>`. Not added yet: Rob approves the schedule.
 
 ### Dashboard / auth settings to change
 
@@ -39,4 +45,4 @@ From the plan: AI provider and monthly cost cap; job listings API; free rewrites
 
 ## Next
 
-Step 5: applications and interviews backend.
+Step 6: assessments backend.

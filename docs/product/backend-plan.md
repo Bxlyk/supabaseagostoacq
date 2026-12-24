@@ -84,7 +84,7 @@ Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md)
 - [x] 2. Close Phase 1 holes
 - [x] 3. Resume backend
 - [x] 4. Job matching backend
-- [ ] 5. Applications and interviews backend
+- [x] 5. Applications and interviews backend
 - [ ] 6. Assessments backend
 - [ ] 7. Employer backend
 - [ ] 8. Messaging and notifications backend

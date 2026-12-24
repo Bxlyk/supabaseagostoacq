@@ -355,6 +355,55 @@ async function seed() {
   }
   const appFor = (seeker: string, order: string) => apps.find((a) => a.spec.seeker === seeker && a.spec.order === order)!;
 
+  // Outside jobs on seekers' own trackers (follow-up reminders are added by the database).
+  const outsideApps = [
+    { seeker: "priya-shah", title: "People Operations Specialist", company: "Northwind Co", status: "applied", source: "link", url: "https://example.com/jobs/people-ops", appliedDays: -9 },
+    { seeker: "priya-shah", title: "HR Business Partner", company: "Contoso", status: "interview", source: "manual", url: null, appliedDays: -12 },
+    { seeker: "daniel-kim", title: "Distribution Supervisor", company: "Fabrikam", status: "applied", source: "link", url: "https://example.com/jobs/distribution", appliedDays: -3 },
+    { seeker: "hana-sato", title: "Patient Coordinator", company: "Tailspin Clinic", status: "declined", source: "manual", url: null, appliedDays: -20 },
+  ];
+  for (const o of outsideApps) {
+    const outside = must(
+      `outside application ${o.seeker}`,
+      await db
+        .from("applications")
+        .insert({
+          seeker_id: seekers[o.seeker],
+          job_title: o.title,
+          company: o.company,
+          status: o.status,
+          source: o.source,
+          job_url: o.url,
+          applied_at: ct(o.appliedDays, 9),
+          notes: o.status === "interview" ? "Second round next week." : null,
+        })
+        .select("id")
+        .single(),
+    );
+    if (o.status === "interview") {
+      check(
+        `reminder ${o.seeker}`,
+        await db.from("application_reminders").insert({
+          application_id: outside.id,
+          seeker_id: seekers[o.seeker],
+          remind_at: ct(1, 9),
+          note: "Send a thank-you note",
+        }),
+      );
+    }
+  }
+  check(
+    "withdrawn application",
+    await db.from("applications").insert({
+      seeker_id: seekers["sam-whitaker"],
+      job_order_id: orders["wh-lead"].id,
+      job_title: orders["wh-lead"].title,
+      company: companyOf(orders["wh-lead"].client_id),
+      status: "withdrawn",
+      applied_at: ct(-10, 10),
+    }),
+  );
+
   // Interviews: two today (one done, one upcoming), the rest this week. Tyrese is left unscheduled.
   const nowHourCt = todayCt.getUTCHours();
   const upcomingHour = Math.min(Math.max(nowHourCt + 2, 9), 16);

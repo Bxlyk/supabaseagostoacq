@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { areaForPath, canOpenArea, homeForRole, isAppRole } from "@/lib/auth/roles";
 import type { Database } from "@/lib/supabase/database.types";
 
-const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/forgot-password", "/reset-password"];
+// `/api/cron` routes check CRON_SECRET themselves.
+const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/forgot-password", "/reset-password", "/api/cron"];
 
 function isPublicPath(pathname: string) {
   return (
