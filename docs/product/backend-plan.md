@@ -86,7 +86,7 @@ Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md)
 - [x] 4. Job matching backend
 - [x] 5. Applications and interviews backend
 - [x] 6. Assessments backend
-- [ ] 7. Employer backend
+- [x] 7. Employer backend
 - [ ] 8. Messaging and notifications backend
 - [ ] 9. Seeker tools tables
 - [ ] 10. Plans, usage and the $1 rewrite lock

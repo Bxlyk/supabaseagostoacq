@@ -72,6 +72,30 @@ export type Database = {
             interviews: number
           }[]
       }
+      employer_cancel_job_order: {
+        Args: {
+            p_job_order_id: string
+            p_reason?: string
+          }
+        Returns: undefined
+      }
+      employer_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+            active_placements: number
+            candidates_waiting: number
+            interviews_upcoming: number
+            next_invoice_amount: number
+            next_invoice_due: string
+            next_invoice_id: string
+            next_invoice_number: string
+            open_roles: number
+            openings_remaining: number
+            overdue_count: number
+            timesheets_to_approve: number
+            unpaid_total: number
+          }[]
+      }
       employer_interviews: {
         Args: {
             p_from?: string
@@ -86,6 +110,50 @@ export type Database = {
             location_or_link: string
             scheduled_at: string
             status: string
+          }[]
+      }
+      employer_job_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+            candidates_approved: number
+            candidates_submitted: number
+            candidates_waiting: number
+            created_at: string
+            hires: number
+            interviews_upcoming: number
+            job_order_id: string
+            job_type: string
+            location: string
+            openings: number
+            openings_filled: number
+            pay_max: number
+            pay_min: number
+            pay_period: string
+            start_date: string
+            status: string
+            status_changed_at: string
+            title: string
+            urgency: string
+          }[]
+      }
+      employer_next_candidate: {
+        Args: {
+            p_job_order_id?: string
+          }
+        Returns: {
+            candidate_code: string
+            has_redacted_file: boolean
+            job_order_id: string
+            job_title: string
+            match_percentage: number
+            matching_skills: string[]
+            qualification_tag: string
+            recruiter_note: string
+            redacted_resume_text: string
+            remaining: number
+            review_id: string
+            skill_gaps: string[]
+            submitted_at: string
           }[]
       }
       employer_placements: {
@@ -126,6 +194,14 @@ export type Database = {
             submitted_at: string
           }[]
       }
+      employer_review_timesheet: {
+        Args: {
+            p_decision: string
+            p_note?: string
+            p_timesheet_id: string
+          }
+        Returns: undefined
+      }
       employer_submit_review: {
         Args: {
             p_decision: string
@@ -133,6 +209,26 @@ export type Database = {
             p_review_id: string
           }
         Returns: undefined
+      }
+      employer_timesheets: {
+        Args: {
+            p_status?: string
+          }
+        Returns: {
+            approved_at: string
+            candidate_code: string
+            client_note: string
+            hours: number
+            invoice_id: string
+            job_order_id: string
+            job_title: string
+            notes: string
+            placement_id: string
+            status: string
+            submitted_at: string
+            timesheet_id: string
+            week_start: string
+          }[]
       }
       ensure_my_thread: {
         Args: Record<PropertyKey, never>
@@ -217,6 +313,14 @@ export type Database = {
             sort_order: number
             type: string
           }[]
+      }
+      staff_bill_timesheets: {
+        Args: {
+            p_client_id: string
+            p_due_days?: number
+            p_through?: string
+          }
+        Returns: string
       }
       staff_save_assessment_question: {
         Args: {
@@ -791,6 +895,7 @@ export type Database = {
           line_items: Json | null
           paid_at: string | null
           placement_id: string | null
+          sent_at: string | null
           status: string | null
           stripe_payment_intent: string | null
           updated_at: string | null
@@ -810,6 +915,7 @@ export type Database = {
           line_items?: Json | null
           paid_at?: string | null
           placement_id?: string | null
+          sent_at?: string | null
           status?: string | null
           stripe_payment_intent?: string | null
           updated_at?: string | null
@@ -828,6 +934,7 @@ export type Database = {
           line_items?: Json | null
           paid_at?: string | null
           placement_id?: string | null
+          sent_at?: string | null
           status?: string | null
           stripe_payment_intent?: string | null
           updated_at?: string | null
@@ -988,6 +1095,7 @@ export type Database = {
       job_orders: {
         Row: {
           assigned_staff_id: string | null
+          cancelled_reason: string | null
           client_id: string
           created_at: string | null
           description: string | null
@@ -1003,6 +1111,7 @@ export type Database = {
           requirements: string | null
           start_date: string | null
           status: string | null
+          status_changed_at: string
           title: string
           updated_at: string | null
           urgency: string | null
@@ -1010,6 +1119,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_staff_id?: string | null
+          cancelled_reason?: string | null
           client_id: string
           created_at?: string | null
           description?: string | null
@@ -1025,12 +1135,14 @@ export type Database = {
           requirements?: string | null
           start_date?: string | null
           status?: string | null
+          status_changed_at?: string
           title: string
           updated_at?: string | null
           urgency?: string | null
         }
         Update: {
           assigned_staff_id?: string | null
+          cancelled_reason?: string | null
           client_id?: string
           created_at?: string | null
           description?: string | null
@@ -1046,6 +1158,7 @@ export type Database = {
           requirements?: string | null
           start_date?: string | null
           status?: string | null
+          status_changed_at?: string
           title?: string
           updated_at?: string | null
           urgency?: string | null
@@ -1712,6 +1825,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          client_note: string | null
           created_at: string
           hours: number
           id: string
@@ -1719,6 +1833,7 @@ export type Database = {
           notes: string | null
           placement_id: string
           status: string
+          submitted_at: string | null
           submitted_by: string | null
           updated_at: string
           week_start: string
@@ -1727,6 +1842,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          client_note?: string | null
           created_at?: string
           hours?: number
           id?: string
@@ -1734,6 +1850,7 @@ export type Database = {
           notes?: string | null
           placement_id: string
           status?: string
+          submitted_at?: string | null
           submitted_by?: string | null
           updated_at?: string
           week_start: string
@@ -1741,6 +1858,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          client_note?: string | null
           created_at?: string
           hours?: number
           id?: string
@@ -1748,6 +1866,7 @@ export type Database = {
           notes?: string | null
           placement_id?: string
           status?: string
+          submitted_at?: string | null
           submitted_by?: string | null
           updated_at?: string
           week_start?: string

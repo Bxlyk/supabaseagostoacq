@@ -49,6 +49,12 @@ function dateCt(days: number) {
   return ct(days, 12).slice(0, 10);
 }
 
+/** `YYYY-MM-DD` of the Monday `weeks` from this week (Central). */
+function mondayCt(weeks: number) {
+  const sinceMonday = (todayCt.getUTCDay() + 6) % 7;
+  return dateCt(weeks * 7 - sinceMonday);
+}
+
 /** 0 = Sunday; keeps "this week" demo events inside the current week. */
 const weekday = todayCt.getUTCDay();
 
@@ -501,7 +507,7 @@ async function seed() {
       await db.from("placement_status_history").insert({ placement_id: placement.id, status: "started", status_date: dateCt(h.startDays), changed_by: devAdmin, note: "Demo hire" }),
     );
     const amount = h.fee ?? 31 * 40 * 2;
-    check(
+    const invoice = must(
       `invoice ${h.seeker}`,
       await db.from("invoices").insert({
         client_id: order.client_id,
@@ -516,8 +522,31 @@ async function seed() {
         description: timesheet ? `Timesheets · ${order.title}` : `Placement fee · ${order.title}`,
         created_by: devAdmin,
         created_at: ct(Math.max(h.hireDays, -todayCt.getUTCDate() + 1), 9),
-      }),
+      }).select("id").single(),
     );
+    if (timesheet) {
+      // Two billed weeks on that invoice, and last week waiting for the employer.
+      const weeks = [
+        { weeksAgo: 3, hours: 40, status: "billed", invoiceId: invoice.id },
+        { weeksAgo: 2, hours: 40, status: "billed", invoiceId: invoice.id },
+        { weeksAgo: 1, hours: 37.5, status: "submitted", invoiceId: null },
+      ];
+      for (const w of weeks) {
+        check(
+          `timesheet ${h.seeker} -${w.weeksAgo}w`,
+          await db.from("timesheets").insert({
+            placement_id: placement.id,
+            week_start: mondayCt(-w.weeksAgo),
+            hours: w.hours,
+            status: w.status,
+            invoice_id: w.invoiceId,
+            submitted_by: staffId,
+            approved_by: w.status === "billed" ? order.client_id : null,
+            approved_at: w.status === "billed" ? ct(-7 * w.weeksAgo + 7, 10) : null,
+          }),
+        );
+      }
+    }
   }
 
   // Chat: a thread per active seeker, messages on weekday business hours over the last four weeks.

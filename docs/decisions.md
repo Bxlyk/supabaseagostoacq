@@ -51,3 +51,6 @@
 | 2026-12-23 | Interview times in notifications are shown in Central time | Agosto works in Central time; per-user time zones can come later |
 | 2026-12-23 | Assessment questions and answer keys live in `private`; seekers use `api.*` to start, save and submit; multiple choice is scored in SQL, written answers by the server through the AI interface | Answer keys never reach the browser; scores are never written by the seeker |
 | 2026-12-23 | One open attempt per assessment type; a new attempt 7 days after the last submit | Stops answer-fishing by retaking; easy to change in `api.start_assessment` |
+| 2026-12-23 | Employers see invoices only after staff send them (`draft` stays internal); sending stamps `sent_at` and notifies the employer | Placement-fee invoices are created as drafts by Mark as hired and need a check before the client sees them |
+| 2026-12-23 | A database guard refuses any invoice whose text contains the name, email or phone of a candidate linked to that client | Safety net for the anonymity rule on hand-written invoices |
+| 2026-12-23 | Timesheets: staff enter and submit, the employer approves or rejects (staff may approve on the employer's behalf), `api.staff_bill_timesheets` bills approved weeks into one invoice per client (net 14 by default) | Matches weekly temp billing; billing can't be faked by editing rows |

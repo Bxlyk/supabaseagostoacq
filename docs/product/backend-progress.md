@@ -17,7 +17,8 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 3. Resume backend | `7e79774` | `resumes` + `resume_scores`, primary sync, server extraction (PDF/DOCX/TXT) and scoring through the AI placeholder, redacted file for employers. 171/171 pgTAP, 7/7 e2e |
 | 4. Job matching backend | `dabb6c5` | `job_orders.required_skills`; matches are server-written (upsert keeps favorite/hide); listing closes with the job order; `api.seeker_apply_to_match` (idempotent, notifies the recruiter); `applications.source`; outside-jobs interface `lib/jobs` (placeholder returns nothing); `lib/matching/generate.ts`; actions in `lib/actions/jobs.ts`. 203/203 pgTAP, 7/7 e2e |
 | 5. Applications and interviews | `955e925` | `withdrawn` status, `application_status_history` (trigger-written), add-from-link fields, `application_reminders` (auto follow-up a week after an outside apply), seekers limited to notes / withdraw on Agosto applications, `hired` only via Mark as hired, seeker status notifications, interview validation (ids from the application, no past times, no overlaps), interview notifications (employer by candidate code), `api.employer_interviews`, `api.cron_send_reminders` + `/api/cron/reminders`. Actions in `lib/actions/applications.ts`. 263/263 pgTAP, 7/7 e2e |
-| 6. Assessments | step 6 commit | Question bank with answer keys in `private.assessment_questions` (15 starter questions), `api.start_assessment` / `assessment_questions` / `save_assessment_responses` / `submit_assessment`; multiple choice scored in the database, written answers graded by the server (AI interface) via service-role-only functions; retake after 7 days; staff bank and detail functions. Actions in `lib/actions/assessments.ts`. 305/305 pgTAP, 7/7 e2e |
+| 6. Assessments | `0648e38` | Question bank with answer keys in `private.assessment_questions` (15 starter questions), `api.start_assessment` / `assessment_questions` / `save_assessment_responses` / `submit_assessment`; multiple choice scored in the database, written answers graded by the server (AI interface) via service-role-only functions; retake after 7 days; staff bank and detail functions. Actions in `lib/actions/assessments.ts`. 305/305 pgTAP, 7/7 e2e |
+| 7. Employer backend | step 7 commit | New job order notifies the client's recruiter; status changes notify the employer; `api.employer_job_orders` (pipeline counts), `employer_dashboard`, `employer_next_candidate` (one at a time), `employer_cancel_job_order`, `employer_timesheets`, `employer_review_timesheet`; staff submit/approve timesheets, `api.staff_bill_timesheets` (one invoice per client); employers see invoices only once sent; invoice identity guard (no candidate name, email or phone). Actions in `lib/actions/employer.ts`. 369/369 pgTAP, 7/7 e2e |
 
 ## Waiting for Rob
 
@@ -32,6 +33,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | `20261223000300_job_matching.sql` | 4 | Low: new columns and constraints on `job_matches` / `applications`. Backfills `applications.source = 'agosto'` where a job order is set. Adds unique (seeker, job order) on matches and applications; if live data had duplicates the migration would fail (none found in the rolled-back run) |
 | `20261223000400_applications_interviews.sql` | 5 | Low-medium: replaces the `applications` and `candidate_reviews` status checks (adds `withdrawn`), backfills `status_changed_at` and one history row per existing application, narrows `interviews` insert/update to column grants, grants `api` schema usage to `service_role`. New triggers send notifications on status and interview changes |
 | `20261223000500_assessments.sql` | 6 | Low: no live assessment rows. Seekers lose direct insert/update on `assessments` (all through `api.*`); `type` becomes required; seeds 15 starter questions that Rob or Bria should review |
+| `20261223000600_employer_backend.sql` | 7 | Medium: employers stop seeing **draft** invoices (live has placement-fee drafts from Mark as hired; staff must send them); new invoice guard refuses any invoice text containing a linked candidate's name, email or phone; grants `invoice_number_seq` to `authenticated` (staff inserts were failing). New notification triggers on job orders, timesheets and invoices |
 
 ### Scheduler to set up
 
@@ -47,4 +49,4 @@ From the plan: AI provider and monthly cost cap; job listings API; free rewrites
 
 ## Next
 
-Step 7: employer backend.
+Step 8: messaging and notifications backend.

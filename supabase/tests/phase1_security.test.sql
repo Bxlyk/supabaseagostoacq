@@ -244,7 +244,12 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
 select is((select count(*)::int from api.employer_placements()), 1, 'employer sees the hire');
 select ok(not ((select jsonb_agg(to_jsonb(p))::text from api.employer_placements() p) ~* 'sam|samuel|seeker|555|test\.dev'), 'employer placements contain no name or contact details');
-select is((select count(*)::int from public.invoices), 1, 'employer sees their invoice');
+select is((select count(*)::int from public.invoices), 0, 'the draft placement-fee invoice stays hidden until staff send it (step 7)');
+reset role;
+update public.invoices set status = 'sent' where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
+select is((select count(*)::int from public.invoices), 1, 'employer sees their invoice once sent');
 select is((select count(*)::int from reporting.placements_detail), 0, 'employer gets no admin report rows');
 reset role;
 
