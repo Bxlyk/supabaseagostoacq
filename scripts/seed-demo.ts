@@ -105,6 +105,7 @@ async function reset() {
     check("delete job orders", await db.from("job_orders").delete().in("client_id", demoIds));
     for (const id of demoIds) check("delete user", await db.auth.admin.deleteUser(id));
   }
+  check("delete learning content", await db.from("learning_content").delete().like("slug", "demo-%"));
   if (devAdmin) check("clear dev admin notifications", await db.from("notifications").delete().eq("user_id", devAdmin));
   console.log(`Removed ${demoIds.length} demo accounts.`);
 }
@@ -162,11 +163,21 @@ const CLIENTS = [
   ["umbrella", "Umbrella Retail", "Retail", "500+"],
 ] as const;
 
+const PLAN_CHECKLIST = [
+  { key: "target_role", label: "Choose your target role", stage: "target" },
+  { key: "resume_score", label: "Get your resume to a B or better", stage: "resume" },
+  { key: "apply_five", label: "Apply to five matched jobs", stage: "applying" },
+  { key: "networking", label: "Reach out to three contacts", stage: "applying" },
+  { key: "mock_interview", label: "Practice one mock interview", stage: "interview" },
+  { key: "negotiate", label: "Review your offer with Bria", stage: "offer" },
+];
+
 async function seed() {
   const users = await listUsers();
   const devAdmin = await ensureDevAdmin(users);
 
   const seekers: Record<string, string> = {};
+  const resumeIds: Record<string, string> = {};
   for (const [slug, name] of SEEKERS) seekers[slug] = await createDemoUser(slug, name, "seeker");
 
   for (const [slug, name] of SEEKERS) {
@@ -177,6 +188,15 @@ async function seed() {
         .from("seeker_profiles")
         .update({ desired_title: d.title, skills: d.skills, experience_years: d.years, onboarding_complete: true })
         .eq("id", seekers[slug]),
+    );
+    check(
+      `search plan ${slug}`,
+      await db.from("search_plans").insert({
+        seeker_id: seekers[slug],
+        target_title: d.title,
+        target_location: "Dallas, TX",
+        checklist: PLAN_CHECKLIST.map((item) => ({ ...item, done: item.stage === "target" || (item.key === "resume_score" && d.score >= 80) })),
+      }),
     );
     const content = {
       summary: `${d.title} with ${d.years} years of experience.`,
@@ -196,6 +216,7 @@ async function seed() {
       `resume ${slug}`,
       await db.from("resumes").insert({ seeker_id: seekers[slug], title: `${name.split(" ")[0]} - ${d.title}`, source: "builder", content }).select("id").single(),
     );
+    resumeIds[slug] = resume.id;
     for (const [i, score] of [d.score - 9, d.score].entries()) {
       check(
         `resume score ${slug}`,
@@ -595,6 +616,64 @@ async function seed() {
   ];
   check("employer messages", await db.from("messages").insert(employerRows));
   messageCount += employerRows.length;
+
+  // Seeker tools: cover letters, networking, practice interviews, a share link, learning hub.
+  check(
+    "cover letters",
+    await db.from("cover_letters").insert([
+      { seeker_id: seekers["priya-shah"], title: "People Operations Specialist at Northwind Co", job_title: "People Operations Specialist", company: "Northwind Co", tone: "warm", source: "ai", body: "Dear Northwind hiring team,\n\nI have spent six years in HR operations and would love to bring that to your people team.\n\nBest,\nPriya" },
+      { seeker_id: seekers["daniel-kim"], title: "General cover letter", tone: "professional", source: "manual", body: "Dear hiring manager,\n\nI am a data analyst who turns messy spreadsheets into clear decisions.\n\nDaniel" },
+    ]),
+  );
+  const contact = must(
+    "networking contact",
+    await db.from("networking_contacts").insert({ seeker_id: seekers["priya-shah"], full_name: "Alex Rivera", company: "Northwind Co", role_title: "HR Director", relationship: "alumni", linkedin_url: "https://www.linkedin.com/in/demo-alex" }).select("id").single(),
+  );
+  check(
+    "more contacts",
+    await db.from("networking_contacts").insert([
+      { seeker_id: seekers["priya-shah"], full_name: "Jamie Chen", company: "Globex Health", role_title: "Recruiter", relationship: "recruiter", status: "replied", last_contacted_at: ct(-6, 11) },
+      { seeker_id: seekers["daniel-kim"], full_name: "Morgan Lee", company: "Initech Finance", role_title: "Analytics Manager", relationship: "former_colleague" },
+    ]),
+  );
+  check(
+    "outreach",
+    await db.from("outreach_messages").insert([
+      { seeker_id: seekers["priya-shah"], contact_id: contact.id, goal: "referral", channel: "linkedin", source: "ai", status: "sent", body: "Hi Alex, fellow alum here. I'm applying for the People Operations role at Northwind and would value a quick chat." },
+      { seeker_id: seekers["priya-shah"], contact_id: contact.id, goal: "thank_you", channel: "email", source: "ai", subject: "Thank you", body: "Thanks again for your time, Alex." },
+    ]),
+  );
+  const practice = must(
+    "practice session",
+    await db
+      .from("interview_sessions")
+      .insert({ seeker_id: seekers["priya-shah"], role_title: "HR Generalist", status: "completed", overall_score: 78, overall_feedback: "You answered 2 of 2 questions.", started_at: ct(-3, 18), completed_at: ct(-3, 18, 25) })
+      .select("id")
+      .single(),
+  );
+  check(
+    "practice answers",
+    await db.from("interview_session_answers").insert([
+      { session_id: practice.id, seeker_id: seekers["priya-shah"], position: 1, question: "Tell me about a time you resolved an employee conflict.", answer: "I met both people separately, then together, and we agreed on a shared schedule.", answered_at: ct(-3, 18, 10), score: 82, feedback: { feedback: "Clear structure.", strengths: ["Specific steps"], improvements: ["Share the result in numbers"] }, graded_at: ct(-3, 18, 25) },
+      { session_id: practice.id, seeker_id: seekers["priya-shah"], position: 2, question: "How do you keep HR records accurate?", answer: "Monthly audits against payroll.", answered_at: ct(-3, 18, 20), score: 74, feedback: { feedback: "Good start.", strengths: ["Routine"], improvements: ["Mention tools you use"] }, graded_at: ct(-3, 18, 25) },
+    ]),
+  );
+  const share = must("resume share", await db.from("resume_shares").insert({ resume_id: resumeIds["priya-shah"], seeker_id: seekers["priya-shah"], view_count: 3, last_viewed_at: ct(-1, 14) }).select("id").single());
+  check(
+    "share comment",
+    await db.from("resume_share_comments").insert({ share_id: share.id, seeker_id: seekers["priya-shah"], author_name: "Mentor", body: "Lead your summary with the size of teams you supported." }),
+  );
+  check(
+    "learning content",
+    await db.from("learning_content").insert([
+      { slug: "demo-resume-basics", kind: "lesson", title: "Resume basics", summary: "What recruiters look for in the first six seconds.", body: "Start with a summary, then results with numbers.", tags: ["resume"], audience: "seeker", is_published: true, position: 1, created_by: staffId },
+      { slug: "demo-star-answers", kind: "guide", title: "Answering with STAR", summary: "Situation, task, action, result.", body: "Use one story per answer.", tags: ["interview"], audience: "seeker", is_published: true, position: 2, created_by: staffId },
+      { slug: "demo-cover-letter-template", kind: "template", title: "Cover letter template", summary: "A short, editable letter.", body: "Dear [name], ...", tags: ["cover letter"], audience: "seeker", is_published: true, is_premium: true, position: 3, created_by: staffId },
+      { slug: "demo-writing-job-orders", kind: "guide", title: "Writing a clear job order", summary: "Get better candidates faster.", body: "List must-have skills separately.", tags: ["hiring"], audience: "client", is_published: true, position: 1, created_by: staffId },
+    ]),
+  );
+  const lesson = must("find lesson", await db.from("learning_content").select("id").eq("slug", "demo-resume-basics").single());
+  check("learning progress", await db.from("learning_progress").insert({ user_id: seekers["priya-shah"], content_id: lesson.id, completed_at: ct(-2, 20) }));
 
   check(
     "notification preferences",

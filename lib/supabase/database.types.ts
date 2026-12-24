@@ -230,6 +230,10 @@ export type Database = {
             week_start: string
           }[]
       }
+      ensure_my_search_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ensure_my_thread: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -245,6 +249,22 @@ export type Database = {
             p_thread_id: string
           }
         Returns: undefined
+      }
+      my_search_progress: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+            active_applications: number
+            applications: number
+            contacts: number
+            cover_letters: number
+            has_target: boolean
+            interviews_upcoming: number
+            mock_interviews_completed: number
+            offers: number
+            outreach_sent: number
+            primary_resume_score: number
+            stage: string
+          }[]
       }
       my_unread_counts: {
         Args: Record<PropertyKey, never>
@@ -268,6 +288,14 @@ export type Database = {
           }
         Returns: string
       }
+      server_add_resume_share_comment: {
+        Args: {
+            p_author_name: string
+            p_body: string
+            p_token: string
+          }
+        Returns: string
+      }
       server_assessment_open_answers: {
         Args: {
             p_assessment_id: string
@@ -278,6 +306,20 @@ export type Database = {
             prompt: string
             question_id: string
             rubric: string
+          }[]
+      }
+      server_open_resume_share: {
+        Args: {
+            p_token: string
+          }
+        Returns: {
+            allow_comments: boolean
+            content: Json
+            expires_at: string
+            owner_first_name: string
+            resume_text: string
+            share_id: string
+            title: string
           }[]
       }
       server_record_assessment_grades: {
@@ -824,6 +866,206 @@ export type Database = {
           },
         ]
       }
+      cover_letters: {
+        Row: {
+          application_id: string | null
+          body: string
+          company: string | null
+          created_at: string
+          id: string
+          job_match_id: string | null
+          job_title: string | null
+          seeker_id: string
+          source: string
+          title: string
+          tone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id?: string | null
+          body?: string
+          company?: string | null
+          created_at?: string
+          id?: string
+          job_match_id?: string | null
+          job_title?: string | null
+          seeker_id: string
+          source?: string
+          title: string
+          tone?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          body?: string
+          company?: string | null
+          created_at?: string
+          id?: string
+          job_match_id?: string | null
+          job_title?: string | null
+          seeker_id?: string
+          source?: string
+          title?: string
+          tone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cover_letters_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cover_letters_job_match_id_fkey"
+            columns: ["job_match_id"]
+            isOneToOne: false
+            referencedRelation: "job_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cover_letters_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_session_answers: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          created_at: string
+          feedback: Json | null
+          graded_at: string | null
+          id: string
+          position: number
+          question: string
+          score: number | null
+          seeker_id: string
+          session_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          created_at?: string
+          feedback?: Json | null
+          graded_at?: string | null
+          id?: string
+          position: number
+          question: string
+          score?: number | null
+          seeker_id: string
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          created_at?: string
+          feedback?: Json | null
+          graded_at?: string | null
+          id?: string
+          position?: number
+          question?: string
+          score?: number | null
+          seeker_id?: string
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_session_answers_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_session_answers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "interview_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_sessions: {
+        Row: {
+          application_id: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          job_match_id: string | null
+          mode: string
+          overall_feedback: string | null
+          overall_score: number | null
+          role_title: string
+          seeker_id: string
+          started_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_match_id?: string | null
+          mode?: string
+          overall_feedback?: string | null
+          overall_score?: number | null
+          role_title: string
+          seeker_id: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_match_id?: string | null
+          mode?: string
+          overall_feedback?: string | null
+          overall_score?: number | null
+          role_title?: string
+          seeker_id?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_sessions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_job_match_id_fkey"
+            columns: ["job_match_id"]
+            isOneToOne: false
+            referencedRelation: "job_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_sessions_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interviews: {
         Row: {
           application_id: string
@@ -1215,6 +1457,112 @@ export type Database = {
           },
         ]
       }
+      learning_content: {
+        Row: {
+          audience: string
+          body: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_premium: boolean
+          is_published: boolean
+          kind: string
+          position: number
+          published_at: string | null
+          slug: string
+          summary: string | null
+          tags: string[]
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_premium?: boolean
+          is_published?: boolean
+          kind: string
+          position?: number
+          published_at?: string | null
+          slug: string
+          summary?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          audience?: string
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_premium?: boolean
+          is_published?: boolean
+          kind?: string
+          position?: number
+          published_at?: string | null
+          slug?: string
+          summary?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_content_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_progress: {
+        Row: {
+          completed_at: string | null
+          content_id: string
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          content_id: string
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          content_id?: string
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_progress_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "learning_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_response_times: {
         Row: {
           id: string
@@ -1379,6 +1727,66 @@ export type Database = {
           },
         ]
       }
+      networking_contacts: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          last_contacted_at: string | null
+          linkedin_url: string | null
+          next_follow_up_at: string | null
+          notes: string | null
+          relationship: string | null
+          role_title: string | null
+          seeker_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          last_contacted_at?: string | null
+          linkedin_url?: string | null
+          next_follow_up_at?: string | null
+          notes?: string | null
+          relationship?: string | null
+          role_title?: string | null
+          seeker_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          last_contacted_at?: string | null
+          linkedin_url?: string | null
+          next_follow_up_at?: string | null
+          notes?: string | null
+          relationship?: string | null
+          role_title?: string | null
+          seeker_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "networking_contacts_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           created_at: string
@@ -1460,6 +1868,67 @@ export type Database = {
           {
             foreignKeyName: "notifications_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outreach_messages: {
+        Row: {
+          body: string
+          channel: string
+          contact_id: string | null
+          created_at: string
+          goal: string
+          id: string
+          seeker_id: string
+          sent_at: string | null
+          source: string
+          status: string
+          subject: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          channel: string
+          contact_id?: string | null
+          created_at?: string
+          goal: string
+          id?: string
+          seeker_id: string
+          sent_at?: string | null
+          source?: string
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          contact_id?: string | null
+          created_at?: string
+          goal?: string
+          id?: string
+          seeker_id?: string
+          sent_at?: string | null
+          source?: string
+          status?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_messages_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "networking_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_messages_seeker_id_fkey"
+            columns: ["seeker_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1702,6 +2171,113 @@ export type Database = {
           },
         ]
       }
+      resume_share_comments: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          is_resolved: boolean
+          seeker_id: string
+          share_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          is_resolved?: boolean
+          seeker_id: string
+          share_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_resolved?: boolean
+          seeker_id?: string
+          share_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_share_comments_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resume_share_comments_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "resume_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_shares: {
+        Row: {
+          allow_comments: boolean
+          created_at: string
+          expires_at: string | null
+          id: string
+          last_viewed_at: string | null
+          resume_id: string
+          revoked_at: string | null
+          seeker_id: string
+          token: string
+          updated_at: string
+          view_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          allow_comments?: boolean
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_viewed_at?: string | null
+          resume_id: string
+          revoked_at?: string | null
+          seeker_id: string
+          token?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          allow_comments?: boolean
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_viewed_at?: string | null
+          resume_id?: string
+          revoked_at?: string | null
+          seeker_id?: string
+          token?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_shares_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resume_shares_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resumes: {
         Row: {
           ai_feedback: Json | null
@@ -1793,6 +2369,54 @@ export type Database = {
             columns: ["tailored_for_job_match_id"]
             isOneToOne: false
             referencedRelation: "job_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      search_plans: {
+        Row: {
+          checklist: Json
+          created_at: string
+          seeker_id: string
+          stage: string
+          stage_changed_at: string
+          target_date: string | null
+          target_location: string | null
+          target_salary_min: number | null
+          target_title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          checklist?: Json
+          created_at?: string
+          seeker_id: string
+          stage?: string
+          stage_changed_at?: string
+          target_date?: string | null
+          target_location?: string | null
+          target_salary_min?: number | null
+          target_title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          checklist?: Json
+          created_at?: string
+          seeker_id?: string
+          stage?: string
+          stage_changed_at?: string
+          target_date?: string | null
+          target_location?: string | null
+          target_salary_min?: number | null
+          target_title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "search_plans_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
