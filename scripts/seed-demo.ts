@@ -578,9 +578,28 @@ async function seed() {
         is_read: k < 4 + i,
       });
     }
+    rows.sort((a, b) => a.created_at.localeCompare(b.created_at));
     check(`messages ${slug}`, await db.from("messages").insert(rows));
     messageCount += rows.length;
   }
+
+  // An employer conversation still waiting for a reply.
+  const employerThread = must(
+    "employer thread",
+    await db.from("message_threads").insert({ owner_id: clients.acme, kind: "client_bria", assigned_staff_id: staffId }).select("id").single(),
+  );
+  const employerRows = [
+    { thread_id: employerThread.id, sender_id: clients.acme, body: "Can we add two more forklift openings for next week?", created_at: ct(-2, 10), is_read: true },
+    { thread_id: employerThread.id, sender_id: staffId, body: "Yes, I'll update the job order today.", created_at: ct(-2, 11, 20), is_read: true },
+    { thread_id: employerThread.id, sender_id: clients.acme, body: "Thanks! Also, is the timesheet for last week ready?", created_at: ct(0, 8, 15), is_read: false },
+  ];
+  check("employer messages", await db.from("messages").insert(employerRows));
+  messageCount += employerRows.length;
+
+  check(
+    "notification preferences",
+    await db.from("notification_preferences").insert({ user_id: seekers["priya-shah"], muted_events: ["reminder"], email_events: ["interview", "message"] }),
+  );
 
   check(
     "notifications",

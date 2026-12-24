@@ -234,11 +234,25 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      mark_notifications_read: {
+        Args: {
+            p_ids?: string[]
+          }
+        Returns: number
+      }
       mark_thread_read: {
         Args: {
             p_thread_id: string
           }
         Returns: undefined
+      }
+      my_unread_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+            awaiting_reply: number
+            messages: number
+            notifications: number
+          }[]
       }
       save_assessment_responses: {
         Args: {
@@ -321,6 +335,27 @@ export type Database = {
             p_through?: string
           }
         Returns: string
+      }
+      staff_inbox: {
+        Args: {
+            p_awaiting_only?: boolean
+            p_only_mine?: boolean
+          }
+        Returns: {
+            assigned_staff_id: string
+            assigned_staff_name: string
+            awaiting_reply: boolean
+            candidate_code: string
+            kind: string
+            last_message_at: string
+            last_message_from_owner: boolean
+            last_message_preview: string
+            owner_id: string
+            owner_label: string
+            owner_waiting_since: string
+            thread_id: string
+            unread_count: number
+          }[]
       }
       staff_save_assessment_question: {
         Args: {
@@ -1180,39 +1215,101 @@ export type Database = {
           },
         ]
       }
+      message_response_times: {
+        Row: {
+          id: string
+          is_first_reply: boolean
+          replied_at: string
+          replied_by: string | null
+          thread_id: string
+          waiting_since: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          is_first_reply?: boolean
+          replied_at: string
+          replied_by?: string | null
+          thread_id: string
+          waiting_since: string
+        }
+        Update: {
+          id?: string
+          is_first_reply?: boolean
+          replied_at?: string
+          replied_by?: string | null
+          thread_id?: string
+          waiting_since?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_response_times_replied_by_fkey"
+            columns: ["replied_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_response_times_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "message_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_threads: {
         Row: {
           assigned_staff_id: string | null
+          awaiting_reply: boolean
           created_at: string
+          first_staff_reply_at: string | null
           id: string
           kind: string
           last_message_at: string | null
+          last_message_by: string | null
           owner_id: string
+          owner_waiting_since: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           assigned_staff_id?: string | null
+          awaiting_reply?: boolean
           created_at?: string
+          first_staff_reply_at?: string | null
           id?: string
           kind: string
           last_message_at?: string | null
+          last_message_by?: string | null
           owner_id: string
+          owner_waiting_since?: string | null
           updated_at?: string
         }
         Update: {
           assigned_staff_id?: string | null
+          awaiting_reply?: boolean
           created_at?: string
+          first_staff_reply_at?: string | null
           id?: string
           kind?: string
           last_message_at?: string | null
+          last_message_by?: string | null
           owner_id?: string
+          owner_waiting_since?: string | null
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "message_threads_assigned_staff_id_fkey"
             columns: ["assigned_staff_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_threads_last_message_by_fkey"
+            columns: ["last_message_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1282,13 +1379,49 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          email_events: string[]
+          muted_events: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email_events?: string[]
+          muted_events?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_events?: string[]
+          muted_events?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
           created_at: string | null
+          entity_id: string | null
+          event: string
           id: string
           is_read: boolean | null
           link: string | null
+          read_at: string | null
           title: string
           type: string | null
           updated_at: string
@@ -1298,9 +1431,12 @@ export type Database = {
         Insert: {
           body?: string | null
           created_at?: string | null
+          entity_id?: string | null
+          event?: string
           id?: string
           is_read?: boolean | null
           link?: string | null
+          read_at?: string | null
           title: string
           type?: string | null
           updated_at?: string
@@ -1309,9 +1445,12 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string | null
+          entity_id?: string | null
+          event?: string
           id?: string
           is_read?: boolean | null
           link?: string | null
+          read_at?: string | null
           title?: string
           type?: string | null
           updated_at?: string
