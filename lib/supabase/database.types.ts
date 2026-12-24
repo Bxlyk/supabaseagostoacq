@@ -105,6 +105,13 @@ export type Database = {
           }
         Returns: undefined
       }
+      seeker_apply_to_match: {
+        Args: {
+            p_match_id: string
+            p_note?: string
+          }
+        Returns: string
+      }
       set_primary_resume: {
         Args: {
             p_resume_id: string
@@ -184,8 +191,11 @@ export type Database = {
           job_match_id: string | null
           job_order_id: string | null
           job_title: string
+          job_url: string | null
+          location: string | null
           notes: string | null
           seeker_id: string
+          source: string
           status: string | null
           updated_at: string | null
         }
@@ -197,8 +207,11 @@ export type Database = {
           job_match_id?: string | null
           job_order_id?: string | null
           job_title: string
+          job_url?: string | null
+          location?: string | null
           notes?: string | null
           seeker_id: string
+          source?: string
           status?: string | null
           updated_at?: string | null
         }
@@ -209,8 +222,11 @@ export type Database = {
           job_match_id?: string | null
           job_order_id?: string | null
           job_title?: string
+          job_url?: string | null
+          location?: string | null
           notes?: string | null
           seeker_id?: string
+          source?: string
           status?: string | null
           updated_at?: string | null
         }
@@ -588,6 +604,8 @@ export type Database = {
           company: string
           created_at: string | null
           description_snippet: string | null
+          external_id: string | null
+          generated_at: string
           id: string
           is_favorited: boolean | null
           is_hidden: boolean | null
@@ -596,12 +614,14 @@ export type Database = {
           job_title: string
           job_type: string | null
           job_url: string | null
+          listing_status: string
           location: string | null
           match_percentage: number | null
           missing_keywords: string[] | null
           must_have_hits: string[] | null
           posted_date: string | null
           qualification_tag: string | null
+          resume_id: string | null
           salary_max: number | null
           salary_min: number | null
           seeker_id: string
@@ -617,6 +637,8 @@ export type Database = {
           company: string
           created_at?: string | null
           description_snippet?: string | null
+          external_id?: string | null
+          generated_at?: string
           id?: string
           is_favorited?: boolean | null
           is_hidden?: boolean | null
@@ -625,12 +647,14 @@ export type Database = {
           job_title: string
           job_type?: string | null
           job_url?: string | null
+          listing_status?: string
           location?: string | null
           match_percentage?: number | null
           missing_keywords?: string[] | null
           must_have_hits?: string[] | null
           posted_date?: string | null
           qualification_tag?: string | null
+          resume_id?: string | null
           salary_max?: number | null
           salary_min?: number | null
           seeker_id: string
@@ -645,6 +669,8 @@ export type Database = {
           company?: string
           created_at?: string | null
           description_snippet?: string | null
+          external_id?: string | null
+          generated_at?: string
           id?: string
           is_favorited?: boolean | null
           is_hidden?: boolean | null
@@ -653,12 +679,14 @@ export type Database = {
           job_title?: string
           job_type?: string | null
           job_url?: string | null
+          listing_status?: string
           location?: string | null
           match_percentage?: number | null
           missing_keywords?: string[] | null
           must_have_hits?: string[] | null
           posted_date?: string | null
           qualification_tag?: string | null
+          resume_id?: string | null
           salary_max?: number | null
           salary_min?: number | null
           seeker_id?: string
@@ -674,6 +702,13 @@ export type Database = {
             columns: ["job_order_id"]
             isOneToOne: false
             referencedRelation: "job_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_matches_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
             referencedColumns: ["id"]
           },
           {
@@ -699,6 +734,7 @@ export type Database = {
           pay_max: number | null
           pay_min: number | null
           pay_period: string | null
+          required_skills: string[]
           requirements: string | null
           start_date: string | null
           status: string | null
@@ -720,6 +756,7 @@ export type Database = {
           pay_max?: number | null
           pay_min?: number | null
           pay_period?: string | null
+          required_skills?: string[]
           requirements?: string | null
           start_date?: string | null
           status?: string | null
@@ -740,6 +777,7 @@ export type Database = {
           pay_max?: number | null
           pay_min?: number | null
           pay_period?: string | null
+          required_skills?: string[]
           requirements?: string | null
           start_date?: string | null
           status?: string | null

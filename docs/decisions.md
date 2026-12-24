@@ -42,3 +42,6 @@
 | 2026-12-23 | Resumes are versions in `resumes`; `seeker_profiles.resume_*` and `ai_resume_*` mirror the primary resume via trigger | Many versions per seeker (brief) without breaking existing readers of `seeker_profiles` |
 | 2026-12-23 | Builder resumes get `resume_text` from their JSON content in the database; uploaded files keep server-extracted text (`unpdf`, `mammoth`) | Text can't drift from content; extraction stays on the server |
 | 2026-12-23 | Employers open the redacted file through a signed URL minted by the server after `api.employer_redacted_resume_path` confirms the review is theirs | `resumes-redacted` keeps no client storage policy |
+| 2026-12-23 | Job matches are written only by the server (`lib/matching/generate.ts`, service role); seekers can only favorite / hide, and apply through `api.seeker_apply_to_match` | Scores come from the server; applying stays idempotent and notifies the recruiter in one transaction |
+| 2026-12-23 | Agosto job orders are listed to seekers while `sourcing` or `interviewing`; matches below 40% are not stored | Staff control when a job goes on the board; keeps the board relevant |
+| 2026-12-23 | Outside listings go through one interface (`lib/jobs`, `getJobsProvider()`); placeholder returns no results until a jobs API is chosen | Same pattern as the AI interface |

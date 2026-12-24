@@ -95,6 +95,7 @@ async function reset() {
     check("delete interviews", await db.from("interviews").delete().in("seeker_id", demoIds));
     check("delete reviews", await db.from("candidate_reviews").delete().in("seeker_id", demoIds));
     check("delete applications", await db.from("applications").delete().in("seeker_id", demoIds));
+    check("delete job matches", await db.from("job_matches").delete().in("seeker_id", demoIds));
     check("delete job orders", await db.from("job_orders").delete().in("client_id", demoIds));
     for (const id of demoIds) check("delete user", await db.auth.admin.deleteUser(id));
   }
@@ -220,14 +221,14 @@ async function seed() {
 
   type Order = Database["public"]["Tables"]["job_orders"]["Insert"] & { key: string };
   const orderSpecs: Order[] = [
-    { key: "wh-lead", client_id: clients.acme, title: "Warehouse Lead", job_type: "Full-time", openings: 3, openings_filled: 1, status: "interviewing", location: "Dallas, TX", pay_min: 52000, pay_max: 60000, pay_period: "year", urgency: "urgent", created_at: ct(-34, 9) },
-    { key: "forklift", client_id: clients.acme, title: "Forklift Operator", job_type: "Temp", openings: 6, openings_filled: 1, status: "sourcing", location: "Irving, TX", pay_min: 19, pay_max: 22, pay_period: "hour", urgency: "normal", created_at: ct(-18, 10) },
-    { key: "hr-gen", client_id: clients.globex, title: "HR Generalist", job_type: "Full-time", openings: 1, openings_filled: 0, status: "interviewing", location: "Houston, TX", pay_min: 62000, pay_max: 70000, pay_period: "year", urgency: "normal", created_at: ct(-26, 11) },
-    { key: "med-admin", client_id: clients.globex, title: "Medical Administrative Assistant", job_type: "Contract", openings: 2, openings_filled: 1, status: "sourcing", location: "Houston, TX", pay_min: 21, pay_max: 24, pay_period: "hour", urgency: "urgent", created_at: ct(-40, 9) },
-    { key: "ap-spec", client_id: clients.initech, title: "Accounts Payable Specialist", job_type: "Full-time", openings: 1, openings_filled: 1, status: "filled", location: "Austin, TX", pay_min: 55000, pay_max: 61000, pay_period: "year", urgency: "normal", created_at: ct(-58, 10) },
-    { key: "analyst", client_id: clients.initech, title: "Financial Analyst", job_type: "Temp-to-hire", openings: 1, openings_filled: 0, status: "received", location: "Remote", pay_min: 34, pay_max: 40, pay_period: "hour", urgency: "low", created_at: ct(-3, 14) },
-    { key: "store-mgr", client_id: clients.umbrella, title: "Store Manager", job_type: "Full-time", openings: 2, openings_filled: 0, status: "sourcing", location: "Fort Worth, TX", pay_min: 58000, pay_max: 66000, pay_period: "year", urgency: "normal", created_at: ct(-12, 9) },
-    { key: "cashier", client_id: clients.umbrella, title: "Seasonal Cashier", job_type: "Part-time", openings: 4, openings_filled: 0, status: "received", location: "Arlington, TX", pay_min: 15, pay_max: 16, pay_period: "hour", urgency: "urgent", created_at: ct(-2, 16) },
+    { key: "wh-lead", required_skills: ["WMS", "Forklift", "Inventory", "Safety", "Scheduling"], client_id: clients.acme, title: "Warehouse Lead", job_type: "Full-time", openings: 3, openings_filled: 1, status: "interviewing", location: "Dallas, TX", pay_min: 52000, pay_max: 60000, pay_period: "year", urgency: "urgent", created_at: ct(-34, 9) },
+    { key: "forklift", required_skills: ["Forklift", "Safety", "Loading", "Inventory"], client_id: clients.acme, title: "Forklift Operator", job_type: "Temp", openings: 6, openings_filled: 1, status: "sourcing", location: "Irving, TX", pay_min: 19, pay_max: 22, pay_period: "hour", urgency: "normal", created_at: ct(-18, 10) },
+    { key: "hr-gen", required_skills: ["HRIS", "Onboarding", "Benefits", "Recruiting"], client_id: clients.globex, title: "HR Generalist", job_type: "Full-time", openings: 1, openings_filled: 0, status: "interviewing", location: "Houston, TX", pay_min: 62000, pay_max: 70000, pay_period: "year", urgency: "normal", created_at: ct(-26, 11) },
+    { key: "med-admin", required_skills: ["EHR", "Scheduling", "Medical terminology", "Insurance verification"], client_id: clients.globex, title: "Medical Administrative Assistant", job_type: "Contract", openings: 2, openings_filled: 1, status: "sourcing", location: "Houston, TX", pay_min: 21, pay_max: 24, pay_period: "hour", urgency: "urgent", created_at: ct(-40, 9) },
+    { key: "ap-spec", required_skills: ["Accounts payable", "Reconciliation", "NetSuite", "Excel"], client_id: clients.initech, title: "Accounts Payable Specialist", job_type: "Full-time", openings: 1, openings_filled: 1, status: "filled", location: "Austin, TX", pay_min: 55000, pay_max: 61000, pay_period: "year", urgency: "normal", created_at: ct(-58, 10) },
+    { key: "analyst", required_skills: ["Excel", "SQL", "Forecasting"], client_id: clients.initech, title: "Financial Analyst", job_type: "Temp-to-hire", openings: 1, openings_filled: 0, status: "received", location: "Remote", pay_min: 34, pay_max: 40, pay_period: "hour", urgency: "low", created_at: ct(-3, 14) },
+    { key: "store-mgr", required_skills: ["Retail operations", "Scheduling", "Coaching", "P&L"], client_id: clients.umbrella, title: "Store Manager", job_type: "Full-time", openings: 2, openings_filled: 0, status: "sourcing", location: "Fort Worth, TX", pay_min: 58000, pay_max: 66000, pay_period: "year", urgency: "normal", created_at: ct(-12, 9) },
+    { key: "cashier", required_skills: ["Cash handling", "Customer service"], client_id: clients.umbrella, title: "Seasonal Cashier", job_type: "Part-time", openings: 4, openings_filled: 0, status: "received", location: "Arlington, TX", pay_min: 15, pay_max: 16, pay_period: "hour", urgency: "urgent", created_at: ct(-2, 16) },
   ];
   const orders: Record<string, { id: string; client_id: string; title: string; job_type: string }> = {};
   for (const { key, ...row } of orderSpecs) {
@@ -235,6 +236,59 @@ async function seed() {
     orders[key] = { ...inserted, job_type: inserted.job_type ?? "Full-time" };
   }
   const companyOf = (clientId: string) => CLIENTS.find(([slug]) => clients[slug] === clientId)?.[1] ?? "Employer";
+
+  // Job board: each seeker matched against the listed (sourcing / interviewing) orders.
+  const listed = orderSpecs.filter((o) => o.status === "sourcing" || o.status === "interviewing");
+  const matchRows: Database["public"]["Tables"]["job_matches"]["Insert"][] = [];
+  for (const [slug] of SEEKERS) {
+    const d = SEEKER_DETAILS[slug];
+    const have = new Set(d.skills.map((x) => x.toLowerCase()));
+    for (const o of listed) {
+      const required = o.required_skills ?? [];
+      const hits = required.filter((x) => have.has(x.toLowerCase()));
+      const missing = required.filter((x) => !have.has(x.toLowerCase()));
+      const titleFit = d.title === o.title;
+      const pct = Math.min(100, Math.round((hits.length / Math.max(required.length, 1)) * 75 + (titleFit ? 15 : 0) + Math.min(d.years, 10)));
+      if (pct < 40) continue;
+      matchRows.push({
+        seeker_id: seekers[slug],
+        job_order_id: orders[o.key].id,
+        source: "agosto",
+        job_title: o.title,
+        company: companyOf(o.client_id),
+        location: o.location ?? null,
+        job_type: o.job_type ?? null,
+        salary_min: o.pay_min ?? null,
+        salary_max: o.pay_max ?? null,
+        match_percentage: pct,
+        qualification_tag: pct >= 75 ? "Qualified" : pct >= 50 ? "Borderline" : "Not yet qualified",
+        must_have_hits: hits,
+        missing_keywords: missing,
+        why_qualified: hits.length ? [`You show ${hits.join(", ")}.`] : [],
+        why_not_qualified: missing.length ? [`Not found on your resume: ${missing.join(", ")}.`] : [],
+        is_transferable: !titleFit && hits.length >= 2,
+        is_favorited: titleFit && pct >= 75,
+      });
+    }
+  }
+  check("job matches", await db.from("job_matches").insert(matchRows));
+  check(
+    "outside match",
+    await db.from("job_matches").insert({
+      seeker_id: seekers["priya-shah"],
+      source: "external",
+      external_id: "demo-outside-1",
+      job_title: "People Operations Specialist",
+      company: "Northwind Co",
+      location: "Remote",
+      job_type: "Full-time",
+      job_url: "https://example.com/jobs/people-ops",
+      match_percentage: 72,
+      qualification_tag: "Borderline",
+      must_have_hits: ["HRIS", "Onboarding"],
+      missing_keywords: ["Workday"],
+    }),
+  );
 
   type AppSpec = { seeker: string; order: string; status: string; appliedDays: number };
   const appSpecs: AppSpec[] = [
@@ -276,6 +330,14 @@ async function seed() {
         .single(),
     );
     apps.push({ id: app.id, spec });
+    check(
+      `match applied ${spec.seeker}`,
+      await db
+        .from("job_matches")
+        .update({ applied_at: ct(spec.appliedDays, 10, 15) })
+        .eq("seeker_id", seekers[spec.seeker])
+        .eq("job_order_id", order.id),
+    );
     if (["reviewing", "interview", "offer", "hired"].includes(spec.status)) {
       check(
         `review ${spec.seeker}`,
