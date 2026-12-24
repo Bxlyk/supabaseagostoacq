@@ -33,3 +33,8 @@
 | 2026-12-23 | Employer review queue lives at `/employer/candidates`; `/employer` redirects there until the C1 dashboard | Matches the link in the "candidate ready" notification |
 | 2026-12-23 | Dev sign-in for every role (Space `button-group-01`); staff/employer/seeker reuse demo accounts | One click per role for testing; demo accounts have data; still refused outside `NODE_ENV=development` |
 | 2026-12-23 | Playwright smoke tests run against `next dev` on :3100 | Dev buttons only exist in development; tests also assert employers see candidate codes, never names or emails |
+| 2026-12-23 | Backend first; front-end screens wait until `docs/product/backend-plan.md` is done | Rob's priority change |
+| 2026-12-23 | New migrations are verified against live data inside an always-rolled-back PL/pgSQL block (`pnpm db:test:remote` replays pending migrations); applying them is Rob's call | No Docker; nothing on the live project changes until Rob approves |
+| 2026-12-23 | `pnpm db:types:pending` generates types for pending migrations; `pnpm db:types` stays the official generator after apply | App code must typecheck against tables that are not applied yet; generator output was verified type-identical to `supabase gen types` |
+| 2026-12-23 | AI scores, grades, feedback and assessment scores are written only by the service role (column grants revoked from `authenticated`) | Brief: scores come from the server, never the browser |
+| 2026-12-23 | Only seekers can upload into the `resumes` bucket | Employers and staff have no reason to; staff use `resumes-redacted` |

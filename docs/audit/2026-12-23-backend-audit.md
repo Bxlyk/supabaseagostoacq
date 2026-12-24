@@ -104,6 +104,19 @@ Status: **works**, **partial**, **missing**, **broken**. "Server" means database
 5. `handle_new_message` links staff to `/staff/messages/<id>`, which has no page yet (front-end item B3).
 6. No scheduler exists (`pg_cron` not installed, no Vercel cron), so time-based events (follow-up reminders, overdue invoices) need a cron route plus a schedule Rob approves.
 
+## Step 2 results (closing the Phase 1 holes)
+
+Migration `20261223000100_close_phase1_holes` with `supabase/tests/step02_phase1_holes.test.sql` (19 tests). Run against the live schema **without** the migration, 11 of them fail, confirming each hole exists on live today; with the migration replayed, all pass.
+
+| Hole | Fix |
+| --- | --- |
+| Seeker writes own `ai_resume_score/grade/feedback` | Column INSERT/UPDATE grants revoked; only the service role writes them |
+| Seeker writes own assessment score, feedback, completion | Seekers may insert `seeker_id, type, responses` and update `responses` only; `guard_assessments` freezes responses once completed |
+| Application linked to another seeker's match | `guard_applications` checks the match belongs to the seeker (and to the same job order) |
+| Non-seekers upload into `resumes` | Insert/update storage policies require role `seeker` |
+
+Updated checklist rows: #3 RLS **works** once applied; #4 score columns **fixed** (upload/extraction/scoring follow in step 3); #7 self-scoring **fixed** (assessment flow follows in step 6).
+
 ## Proposed migrations (sessions 2 onward)
 
 | Step | Migration | Contents |

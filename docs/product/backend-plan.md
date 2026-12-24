@@ -81,7 +81,7 @@ Rules for every session:
 Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md).
 
 - [x] 1. Backend audit ([2026-12-23-backend-audit.md](../audit/2026-12-23-backend-audit.md))
-- [ ] 2. Close Phase 1 holes
+- [x] 2. Close Phase 1 holes
 - [ ] 3. Resume backend
 - [ ] 4. Job matching backend
 - [ ] 5. Applications and interviews backend

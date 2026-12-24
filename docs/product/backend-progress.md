@@ -12,13 +12,18 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 
 | Step | Commit | Notes |
 | --- | --- | --- |
-| 1. Backend audit | step 1 commit | [audit](../audit/2026-12-23-backend-audit.md); test runner fixed; 110/110 pgTAP, 7/7 e2e |
+| 1. Backend audit | `f2e5291` | [audit](../audit/2026-12-23-backend-audit.md); test runner fixed; 110/110 pgTAP, 7/7 e2e |
+| 2. Close Phase 1 holes | step 2 commit | Scores server-only, assessment self-scoring blocked, own-match check, seeker-only resume uploads. 129/129 pgTAP (11 of the new tests fail on live without the migration) |
 
 ## Waiting for Rob
 
 ### Migrations ready to apply (in order)
 
-None yet.
+Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm db:types` and `pnpm seed:demo`.
+
+| Migration | Step | Risk |
+| --- | --- | --- |
+| `20261223000100_close_phase1_holes.sql` | 2 | Low: grants, one trigger, two storage policies. No data changes |
 
 ### Dashboard / auth settings to change
 
@@ -30,4 +35,4 @@ From the plan: AI provider and monthly cost cap; job listings API; free rewrites
 
 ## Next
 
-Step 2: close Phase 1 holes.
+Step 3: resume backend.
