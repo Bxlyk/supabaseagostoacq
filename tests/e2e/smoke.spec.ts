@@ -87,4 +87,16 @@ test.describe("seeker", () => {
     await page.goto("/employer");
     await expect(page).toHaveURL(/\/app$/);
   });
+
+  test("shell: every nav route opens, with the bell and the chat button", async ({ page }) => {
+    await signInAs(page, "seeker");
+    await expect(page).toHaveURL(/\/app$/);
+    for (const path of ["/app/jobs", "/app/resume", "/app/tracker", "/app/practice", "/app/plans"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: /^Chat with Bria/ })).toBeVisible();
+    }
+    await page.getByRole("button", { name: /^Notifications/ }).click();
+    await expect(page.getByText("Notifications", { exact: true })).toBeVisible();
+  });
 });

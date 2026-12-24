@@ -36,7 +36,7 @@ Rules for every screen:
 
 ## Build order
 - [x] Step 0. Setup: screen map in `docs/design/screen-map.md` (route, sample images, data source, exists today?, donor block, missing), shell gap list, screenshot script, baseline typecheck/lint/build/e2e. Do not stop after Step 0.
-- [ ] S1. Seeker shell and navigation: bottom nav on mobile (Home, Jobs, Resume, Tracker, Practice), sidebar on desktop (same plus Plans & coaching, free-plan card, user), header with notifications and avatar, floating Chat with Bria button with unread badge. Unbuilt routes show a styled "coming soon" page.
+- [x] S1. Seeker shell and navigation: bottom nav on mobile (Home, Jobs, Resume, Tracker, Practice), sidebar on desktop (same plus Plans & coaching, free-plan card, user), header with notifications and avatar, floating Chat with Bria button with unread badge. Unbuilt routes show a styled "coming soon" page.
 - [ ] S2. Seeker home / search plan (`/app`): target role card with stage bar, four stat tiles, Next steps, AI tools tiles, Top matches today, Upcoming interview card.
 - [ ] S3. AI job board (`/app/jobs`): search, filter chips, match cards with match ring and tag, skill chips and gaps, favorite and hide, Tailor resume & apply, desktop detail panel.
 - [ ] S4. Application tracker (`/app/tracker`): status counts, Add from link, Next interview card, kanban columns, follow-up reminders, status changes, seeker notes, withdraw.

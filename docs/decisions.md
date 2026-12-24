@@ -51,3 +51,7 @@
 | 2026-12-23 | Interview times in notifications are shown in Central time | Agosto works in Central time; per-user time zones can come later |
 | 2026-12-23 | Assessment questions and answer keys live in `private`; seekers use `api.*` to start, save and submit; multiple choice is scored in SQL, written answers by the server through the AI interface | Answer keys never reach the browser; scores are never written by the seeker |
 | 2026-12-23 | One open attempt per assessment type; a new attempt 7 days after the last submit | Stops answer-fishing by retaking; easy to change in `api.start_assessment` |
+| 2026-12-23 | Front-end samples build runs on branch `frontend-samples` in its own worktree; screens degrade to empty states when a backend table is not applied yet | Backend steps 2-6 are pending on live; no migrations from the front-end branch |
+| 2026-12-23 | Seeker shell = Space `sidebar-01` sidebar + `sidebar-05` user row + `popover-03` bell + `badge-16` counts; phone bottom bar built in the same style | `sidebar-05` has no promo card in code; Space has no tab-bar block |
+| 2026-12-23 | Mint is used for the Chat with Bria button, active nav and match/progress; primary buttons stay ink | Keeps the style-guide rule (ink primary) while matching the samples' mint accents |
+| 2026-12-23 | Front-end server actions that are UI glue (mark notifications read, etc.) live in new files (`lib/portal/*`, route `actions.ts`), not in `lib/actions/*` | `lib/actions` belongs to the backend run; new files avoid merge conflicts |

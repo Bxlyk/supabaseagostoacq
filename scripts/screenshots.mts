@@ -57,6 +57,7 @@ async function capture(browser: Browser, screen: string) {
     await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"), { timeout: 60_000 });
     await page.goto(spec.path);
     await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await page.waitForTimeout(800);
     const file = join(dir, `${screen}-${size.name}.png`);
     await page.screenshot({ path: file, fullPage: true });
