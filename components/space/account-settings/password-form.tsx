@@ -23,15 +23,15 @@ export function PasswordForm({ email }: { email: string }) {
         <div className="flex flex-col gap-6 sm:flex-row">
           <div className="flex flex-1 flex-col gap-1.5">
             <Label htmlFor="password">New password</Label>
-            <Input id="password" name="password" type="password" autoComplete="new-password" minLength={6} required className="h-9" />
+            <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="h-9" />
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
             <Label htmlFor="confirm">Confirm new password</Label>
-            <Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={6} required className="h-9" />
+            <Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="h-9" />
           </div>
         </div>
       </div>
-      <TabFooter note="At least 6 characters.">
+      <TabFooter note="At least 8 characters.">
         <Button type="submit" disabled={pending} className="h-9 cursor-pointer rounded-lg px-4 hover:bg-primary/80">
           {pending ? "Updating…" : "Update password"}
         </Button>

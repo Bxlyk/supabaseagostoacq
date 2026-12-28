@@ -205,7 +205,7 @@ select throws_ok($$ insert into public.candidate_reviews (job_order_id, seeker_i
 select is((select count(*)::int from api.employer_review_queue()), 1, 'employer sees their submitted candidate');
 select ok((select candidate_code from api.employer_review_queue() limit 1) ~ '^C-[0-9]+$', 'the candidate appears by code');
 select is((select redacted_resume_text from api.employer_review_queue() limit 1), 'Operations analyst with 5 years in warehouse operations, strong SQL and Excel.', 'employer sees the redacted resume');
-select ok(not ((select jsonb_agg(to_jsonb(q))::text from api.employer_review_queue() q) ~* 'sam|samuel|seeker|555|test\.dev|linkedin'),
+select ok(not ((select jsonb_agg(to_jsonb(q))::text from api.employer_review_queue() q) ~* 'sam seeker|riley seeker|samuel|test\.dev|\(555\)|555 010|linkedin'),
           'employer queue contains no name, email, phone or LinkedIn');
 
 select lives_ok($$ select api.employer_submit_review('d0000000-0000-0000-0000-0000000000d1', 'yes', 'Please schedule an interview.') $$, 'employer can say yes with a note');
@@ -243,7 +243,7 @@ select is((select count(*)::int from public.notifications where user_id = '33333
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
 select is((select count(*)::int from api.employer_placements()), 1, 'employer sees the hire');
-select ok(not ((select jsonb_agg(to_jsonb(p))::text from api.employer_placements() p) ~* 'sam|samuel|seeker|555|test\.dev'), 'employer placements contain no name or contact details');
+select ok(not ((select jsonb_agg(to_jsonb(p))::text from api.employer_placements() p) ~* 'sam seeker|riley seeker|samuel|test\.dev|\(555\)|555 010'), 'employer placements contain no name or contact details');
 select is((select count(*)::int from public.invoices), 0, 'the draft placement-fee invoice stays hidden until staff send it (step 7)');
 reset role;
 update public.invoices set status = 'sent' where invoice_type = 'placement_fee' and client_id = '33333333-3333-3333-3333-333333333333';

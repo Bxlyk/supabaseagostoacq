@@ -1,36 +1,34 @@
 # Auth and operations settings (step 13)
 
-Checked 2026-12-28 with `supabase config diff` against project `atqucgseyjmyeudvaxlm`. Local `supabase/config.jsonc` matches the live project. Nothing was changed.
+Checked 2026-12-28 with `supabase config diff` against project `atqucgseyjmyeudvaxlm`. Local `supabase/config.jsonc` matches the live project for every setting the CLI compares.
 
-These are dashboard settings. Do not apply them until Rob approves, and until there is a production site URL and an email sender.
+Local Auth fixes that were approved are applied. Production URL, custom SMTP, and leaked-password protection are still open. Step 13 stays partial until those are done.
 
-## What live still has
+## What live has now
 
 | Setting | Live value | Why it matters |
 | --- | --- | --- |
-| Site URL | `http://localhost:3000` | Confirmation and password-reset emails link here. Local dev now runs on port 3100. |
-| Redirect allow list | `http://localhost:3000/auth/callback` | `/auth/callback` on any other host is rejected. |
+| Site URL | `http://localhost:3100` | Confirmation and password-reset emails link here. This is the local dev port, not a production host. |
+| Redirect allow list | `http://localhost:3000/auth/callback`, `http://localhost:3000/auth/callback?next=/reset-password`, `http://localhost:3100/auth/callback`, `http://localhost:3100/auth/callback?next=/reset-password` | `/auth/callback` on any other host is rejected. |
 | Email sender | Supabase default | About 2 emails per hour. Not enough for real sign-ups or resets. |
-| Minimum password length | 6 | Weak. The app also asks for 6. |
+| Minimum password length | 8 | Sign-up, reset, and settings use the same minimum. A 7-character sign-up is rejected with "Use at least 8 characters for your password." |
 | Required characters | none | |
-| Leaked-password check | off | Advisor warning `auth_leaked_password_protection`. |
+| Leaked-password check | off | Advisor warning `auth_leaked_password_protection`. The CLI config has no key for this setting. |
 | Email confirmation | required | Keep this. |
 | Secure email change | on | Keep this. |
 
-## Proposed changes, once approved
+## Still to change, once the host and sender exist
 
 1. Set Site URL to the production origin, for example `https://<production-host>`.
 2. Add redirect URLs:
    - `https://<production-host>/auth/callback`
-   - `http://localhost:3100/auth/callback` (local dev)
-   - keep `http://localhost:3000/auth/callback` only if something still uses port 3000
+   - `https://<production-host>/auth/callback?next=/reset-password`
+   - keep the localhost 3100 callbacks for local dev
 3. Turn on custom SMTP and set the sender name and address Bria wants users to see.
-4. Raise the minimum password length to 8, and raise the same check in sign-up, reset, and settings.
-5. Turn on leaked-password protection.
-6. Leave email confirmation required.
+4. Turn on leaked-password protection in the Auth dashboard.
+5. Leave email confirmation required.
 
 ## Also waiting, not Auth
 
-- Apply the pending migrations listed in [backend-progress.md](backend-progress.md), then `pnpm db:types` and `pnpm seed:demo`.
 - Set `CRON_SECRET` and schedule `/api/cron/reminders`.
 - Production host is not chosen yet, so the Site URL cannot be filled in.

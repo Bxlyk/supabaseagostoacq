@@ -40,7 +40,7 @@ export async function changePassword(_prev: AccountFormState, formData: FormData
 
   const password = text(formData, "password");
   const confirm = text(formData, "confirm");
-  if (password.length < 6) return { error: "Use at least 6 characters." };
+  if (password.length < 8) return { error: "Use at least 8 characters." };
   if (password !== confirm) return { error: "The passwords don't match." };
 
   const supabase = await createClient();

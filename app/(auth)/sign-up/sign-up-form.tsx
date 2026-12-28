@@ -102,7 +102,7 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password" className="text-sm font-normal">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={6} required className={inputClass} />
+        <Input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className={inputClass} />
       </div>
 
       <Button type="submit" disabled={pending} className="h-12 w-full cursor-pointer text-base hover:bg-primary/80">

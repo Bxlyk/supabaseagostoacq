@@ -19,7 +19,7 @@ function text(formData: FormData, key: string) {
 
 async function siteOrigin() {
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3100";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }
@@ -46,7 +46,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 
   if (!isSignupRole(role)) return { error: "Choose job seeker or employer.", email };
   if (!email || !password || !fullName) return { error: "Fill in every field.", email };
-  if (password.length < 6) return { error: "Use at least 6 characters for your password.", email };
+  if (password.length < 8) return { error: "Use at least 8 characters for your password.", email };
   if (role === "client" && !companyName) return { error: "Enter your company name.", email };
 
   const supabase = await createClient();
@@ -92,7 +92,7 @@ export async function setNewPassword(_prev: AuthFormState, formData: FormData): 
 
   const password = text(formData, "password");
   const confirm = text(formData, "confirm");
-  if (password.length < 6) return { error: "Use at least 6 characters." };
+  if (password.length < 8) return { error: "Use at least 8 characters." };
   if (password !== confirm) return { error: "The passwords don't match." };
 
   const supabase = await createClient();

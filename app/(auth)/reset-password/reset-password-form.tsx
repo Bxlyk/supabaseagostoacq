@@ -52,8 +52,8 @@ export function ResetPasswordForm({ email }: { email: string }) {
                   name="password"
                   type="password"
                   autoComplete="new-password"
-                  placeholder="At least 6 characters"
-                  minLength={6}
+                  placeholder="At least 8 characters"
+                  minLength={8}
                   onChange={() => react("type")}
                   required
                 />
@@ -70,7 +70,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
                   type="password"
                   autoComplete="new-password"
                   placeholder="Type it again"
-                  minLength={6}
+                  minLength={8}
                   onChange={() => react("type")}
                   required
                 />

@@ -93,7 +93,7 @@ Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md)
 - [x] 11. Admin reporting backend, plus closeout views for time to fill by client and monthly hiring conversion
 - [x] 12. Staff tools and user management
 - [ ] 13. Auth and operations settings
-- [ ] 14. Final backend sign-off
+- [x] 14. Final backend sign-off ([backend-signoff.md](backend-signoff.md))
 
 ### 1. Backend audit
 Fresh snapshot, test run, checklist results, proposed migrations. See the paste block.
@@ -149,6 +149,8 @@ Tasks linked to job orders, clients and seekers. Admin role assignment through `
 
 ### 13. Auth and operations settings
 Production site URL and redirect URLs, a real email sender for confirmation and password reset, password rules, and confirmation emails. These are dashboard settings, so list exactly what to change and ask before changing them.
+
+Local fixes are applied: site URL `http://localhost:3100`, port 3100 callbacks, and password length 8 in Auth and in the app. Still waiting: production site URL, custom SMTP, and leaked-password protection. See [auth-settings.md](auth-settings.md).
 
 ### 14. Final backend sign-off
 - Full pgTAP suite green, advisors reviewed, demo seed covers every table.

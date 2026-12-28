@@ -155,7 +155,7 @@ select is((select title || '/' || owner_first_name || '/' || allow_comments from
 select is((select count(*)::int from api.server_open_resume_share('not-a-token')), 0, 'unknown tokens open nothing');
 select lives_ok($$ select api.server_add_resume_share_comment((select v from t9 where k = 'token'), 'Mentor', 'Lead with numbers.') $$, 'a reviewer leaves a comment');
 reset role;
-select is((select view_count from public.resume_shares), 1, 'opening counts a view');
+select is((select view_count from public.resume_shares where id = 'a9000000-0000-0000-0000-0000000000f1'), 1, 'opening counts a view');
 select is((select count(*)::int from public.notifications where user_id = 'a9000000-0000-0000-0000-000000000001' and title = 'New resume comment'), 1, 'Jo is told about the comment');
 
 set local role authenticated;

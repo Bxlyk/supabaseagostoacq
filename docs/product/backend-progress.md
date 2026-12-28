@@ -6,7 +6,7 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 
 - `pnpm db:test:remote` replays every migration in `supabase/migrations/` that the live project has not applied yet, then runs all `supabase/tests/*.test.sql`, inside a PL/pgSQL block that is always rolled back. Live data is read, nothing is kept.
 - `pnpm db:types:pending` generates `lib/supabase/database.types.ts` the same way, so app code typechecks against pending tables.
-- **After Rob applies the pending migrations**, run `pnpm db:types` (official generator) and `pnpm seed:demo`.
+- After the pending migrations were applied, types were regenerated with the official generator and `pnpm seed:demo` was rebuilt.
 
 ## Done
 
@@ -24,28 +24,15 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 10. Plans, usage, rewrite lock | `3590703` | `subscriptions` (free on seeker sign-up), `plan_limits`, `ai_usage` + events, `api.server_consume_ai_usage`, `rewrite_purchases` with text in `private.rewrite_texts`, `api.get_rewrite` (paid or included only), `api.server_mark_rewrite_paid` for the future webhook, coaching packages and session requests. Existing AI actions count usage first. Actions in `lib/actions/plans.ts`. 538/538 pgTAP, 7/7 e2e |
 | 11. Admin reporting | `4cf925d` | Admin-only views for employers, seekers, AI usage, limit hits, resume score change, rewrites, subscriptions, coaching, invoices, revenue and chat, plus `reporting.kpis(from, to)`. Detail views are the click-through lists. MRR stays null until a price exists. Rewrite text is not in any report. 564/564 pgTAP |
 | 12. Staff tools and users | step 12 commit | Task assignee and link checks, done timestamp, assignment notification (`/staff/tasks/<id>`), `role_changes` audit log, last-admin protection on `api.admin_set_user_role`. Actions in `lib/actions/staff.ts`. 584/584 pgTAP |
-| Hiring report closeout | branch `backend-closeout` | `reporting.time_to_fill_by_client`, monthly funnel with submitted/interviewed/hired counts and conversion, plus submitted and interviewed click-through lists. Cancelled interviews are excluded. Admin only. 601/601 pgTAP in the rolled-back run |
+| Hiring report closeout | `cce5cd4` | `reporting.time_to_fill_by_client`, monthly funnel with submitted/interviewed/hired counts and conversion, plus submitted and interviewed click-through lists. Cancelled interviews are excluded. Admin only. |
+| Live apply and demo seed | `764fe5a` | All 24 migrations applied to `atqucgseyjmyeudvaxlm`. Types regenerated from live. Demo seed rebuilt. 17 demo users, 2 real users left in place. |
+| Local Auth and sign-off | branch `backend-closeout` | Site URL `http://localhost:3100`, port 3100 callbacks, password length 8. [Sign-off](backend-signoff.md): 601/601 pgTAP, 8/8 e2e. Step 13 stays partial. |
 
 ## Waiting for Rob
 
-### Migrations ready to apply (in order)
+### Migrations
 
-Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm db:types` and `pnpm seed:demo`.
-
-| Migration | Step | Risk |
-| --- | --- | --- |
-| `20261223000100_close_phase1_holes.sql` | 2 | Low: grants, one trigger, two storage policies. No data changes |
-| `20261223000200_resumes.sql` | 3 | Low: new tables; replaces `api.staff_set_redacted_resume` with a 3-argument version (old 2-argument calls still work) |
-| `20261223000300_job_matching.sql` | 4 | Low: new columns and constraints on `job_matches` / `applications`. Backfills `applications.source = 'agosto'` where a job order is set. Adds unique (seeker, job order) on matches and applications; if live data had duplicates the migration would fail (none found in the rolled-back run) |
-| `20261223000400_applications_interviews.sql` | 5 | Low-medium: replaces the `applications` and `candidate_reviews` status checks (adds `withdrawn`), backfills `status_changed_at` and one history row per existing application, narrows `interviews` insert/update to column grants, grants `api` schema usage to `service_role`. New triggers send notifications on status and interview changes |
-| `20261223000500_assessments.sql` | 6 | Low: no live assessment rows. Seekers lose direct insert/update on `assessments` (all through `api.*`); `type` becomes required; seeds 15 starter questions that Rob or Bria should review |
-| `20261223000600_employer_backend.sql` | 7 | Medium: employers stop seeing **draft** invoices (live has placement-fee drafts from Mark as hired; staff must send them); new invoice guard refuses any invoice text containing a linked candidate's name, email or phone; grants `invoice_number_seq` to `authenticated` (staff inserts were failing). New notification triggers on job orders, timesheets and invoices |
-| `20261223000700_messaging_notifications.sql` | 8 | Low: backfills `event` / `entity_id` on existing notifications and reply state on existing threads; replaces `handle_new_message` (same alerts plus reply tracking) |
-| `20261223000800_seeker_tools.sql` | 9 | Low: new tables only, plus two triggers that move a seeker's plan stage forward on resume insert and application status change (no effect until plans exist) |
-| `20261228001000_plans_usage_rewrites.sql` | 10 | Low: new tables; backfills a free subscription for every existing seeker. No Stripe. Rewrite text is stored only in `private` |
-| `20261228001100_reporting_full.sql` | 11 | Low: new admin-only views and `reporting.kpis`. No table changes |
-| `20261228001200_staff_tools_users.sql` | 12 | Low: task triggers, notification event `task`, role-change log, last-admin check. Existing tasks that already break the new link rules would block later updates of those rows |
-| `20261228201440_reporting_hiring.sql` | closeout | Low: new admin-only hiring views. No table changes |
+Every file in `supabase/migrations/` is applied on the live project, including `20261228201440_reporting_hiring.sql`. Employers no longer see draft invoices until staff send them.
 
 ### Scheduler to set up
 
@@ -53,7 +40,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 
 ### Dashboard / auth settings to change
 
-Listed in [auth-settings.md](auth-settings.md). Live still uses `http://localhost:3000`, the default email sender, password length 6, and leaked-password check off. Nothing was changed.
+Listed in [auth-settings.md](auth-settings.md). Local fixes are live: site URL `http://localhost:3100`, redirects for ports 3000 and 3100, password length 8. Still waiting: production site URL, custom SMTP, and leaked-password protection.
 
 ### Decisions needed
 
@@ -67,4 +54,4 @@ A public resume share page (for example `/r/<token>`) is not built. When it is, 
 
 ## Next
 
-Apply the approved local Auth fixes, then finish the backend sign-off on branch `backend-closeout`. Production site URL, custom SMTP, and the reminder schedule are still waiting.
+Backend sign-off is in [backend-signoff.md](backend-signoff.md). Production site URL, custom SMTP, leaked-password protection, and the reminder schedule are still waiting. Do not merge `backend-closeout` into `main` until that merge is asked for.
