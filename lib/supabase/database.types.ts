@@ -3046,6 +3046,120 @@ export type Database = {
       [_ in never]: never
     }
     Views: {
+      ai_limit_hits: {
+        Row: {
+          candidate_code: string | null
+          monthly_limit: number | null
+          period_start: string | null
+          seeker_id: string | null
+          tool: string | null
+          used_count: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      ai_usage_by_month: {
+        Row: {
+          period_start: string | null
+          tool: string | null
+          uses: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      ai_usage_detail: {
+        Row: {
+          candidate_code: string | null
+          created_at: string | null
+          event_id: string | null
+          period_start: string | null
+          seeker_id: string | null
+          tool: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      chat_detail: {
+        Row: {
+          assigned_staff_id: string | null
+          awaiting_reply: boolean | null
+          first_reply_minutes: number | null
+          kind: string | null
+          owner_id: string | null
+          started_on: string | null
+          thread_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_staff_id?: string | null
+          awaiting_reply?: boolean | null
+          first_reply_minutes?: number | null
+          kind?: string | null
+          owner_id?: string | null
+          started_on?: string | null
+          thread_id?: string | null
+        }
+        Update: {
+          assigned_staff_id?: string | null
+          awaiting_reply?: boolean | null
+          first_reply_minutes?: number | null
+          kind?: string | null
+          owner_id?: string | null
+          started_on?: string | null
+          thread_id?: string | null
+        }
+        Relationships: []
+      }
+      chat_summary: {
+        Row: {
+          avg_first_reply_minutes: number | null
+          employer_conversations: number | null
+          seeker_conversations: number | null
+          unanswered: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      coaching_detail: {
+        Row: {
+          candidate_code: string | null
+          package_slug: string | null
+          price_cents: number | null
+          requested_on: string | null
+          scheduled_at: string | null
+          seeker_id: string | null
+          session_id: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      employers_detail: {
+        Row: {
+          candidates_reviewed: number | null
+          client_id: string | null
+          company_name: string | null
+          employer_no: number | null
+          employer_yes: number | null
+          job_orders: number | null
+          open_job_orders: number | null
+          signed_up_on: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      employers_summary: {
+        Row: {
+          active_employers: number | null
+          employer_no: number | null
+          employer_yes: number | null
+          employers: number | null
+          employers_without_job_orders: number | null
+          yes_rate_pct: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       hires_by_month: {
         Row: {
           avg_days_to_fill: number | null
@@ -3069,6 +3183,21 @@ export type Database = {
           job_order_id: string | null
           submitted: number | null
           title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      invoices_detail: {
+        Row: {
+          amount: number | null
+          client_company: string | null
+          client_id: string | null
+          created_on: string | null
+          due_date: string | null
+          invoice_id: string | null
+          invoice_number: string | null
+          paid_at: string | null
+          status: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -3115,9 +3244,103 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      resume_score_changes: {
+        Row: {
+          candidate_code: string | null
+          first_score: number | null
+          latest_score: number | null
+          score_change: number | null
+          scores: number | null
+          seeker_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      revenue_summary: {
+        Row: {
+          coaching_requests: number | null
+          invoices_outstanding: number | null
+          invoices_overdue: number | null
+          invoices_paid: number | null
+          placement_fees: number | null
+          premium_active: number | null
+          premium_mrr_cents: number | null
+          rewrite_revenue_cents: number | null
+          rewrites_paid: number | null
+          rewrites_refunded: number | null
+          subscriptions_canceled: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      rewrites_detail: {
+        Row: {
+          amount_cents: number | null
+          candidate_code: string | null
+          created_on: string | null
+          purchase_id: string | null
+          seeker_id: string | null
+          status: string | null
+          unlocked_at: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      seekers_by_stage: {
+        Row: {
+          search_stage: string | null
+          seekers: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      seekers_detail: {
+        Row: {
+          applications: number | null
+          billing_plan: string | null
+          candidate_code: string | null
+          full_name: string | null
+          hired_internal: number | null
+          hired_outside: number | null
+          interviewing: number | null
+          interviews: number | null
+          search_stage: string | null
+          seeker_id: string | null
+          signed_up_on: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      subscriptions_detail: {
+        Row: {
+          canceled_on: string | null
+          candidate_code: string | null
+          current_period_end: string | null
+          plan: string | null
+          seeker_id: string | null
+          started_on: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      kpis: {
+        Args: {
+            p_from: string
+            p_to: string
+          }
+        Returns: {
+            ai_uses: number
+            hires: number
+            new_employers: number
+            new_seekers: number
+            rewrite_revenue_cents: number
+            rewrites_paid: number
+            unanswered_threads: number
+          }[]
+      }
     }
     Enums: {
       [_ in never]: never

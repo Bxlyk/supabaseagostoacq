@@ -63,3 +63,5 @@
 | 2026-12-28 | Free-plan AI limits live in `plan_limits` and are provisional (5 rewrites, matching the plans mockup) | Bria has not decided free rewrites or free-tier caps; changing a row changes the limit |
 | 2026-12-28 | A rewrite past the free allowance is still generated and stored, but stays `pending` and the action returns no text | The seeker can pay later without regenerating; the text never leaves the server while locked |
 | 2026-12-28 | AI usage is counted in America/Chicago calendar months, before the model runs (rewrites are counted inside `server_create_rewrite`) | Matches Agosto's business time; a failed model call still uses the allowance |
+| 2026-12-28 | New reports are `security_invoker` views in `reporting`, filtered with `private.is_admin()`, with a detail view behind each summary | Same pattern as Phase 1; staff and employers get no rows; each number can list its records |
+| 2026-12-28 | `reporting.revenue_summary.premium_mrr_cents` stays null until a subscription price is stored | No Stripe prices yet; counting active premium plans is still reported |

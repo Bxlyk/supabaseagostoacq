@@ -90,7 +90,7 @@ Progress and what is waiting for Rob: [backend-progress.md](backend-progress.md)
 - [x] 8. Messaging and notifications backend
 - [x] 9. Seeker tools tables
 - [x] 10. Plans, usage and the $1 rewrite lock
-- [ ] 11. Admin reporting backend
+- [x] 11. Admin reporting backend
 - [ ] 12. Staff tools and user management
 - [ ] 13. Auth and operations settings
 - [ ] 14. Final backend sign-off
