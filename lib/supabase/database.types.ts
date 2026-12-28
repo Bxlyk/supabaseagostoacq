@@ -3230,6 +3230,52 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      hiring_funnel_by_month: {
+        Row: {
+          hired: number | null
+          interviewed: number | null
+          interviewed_to_hired_pct: number | null
+          month: string | null
+          submitted: number | null
+          submitted_to_interviewed_pct: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      hiring_interviewed_detail: {
+        Row: {
+          application_id: string | null
+          candidate_code: string | null
+          candidate_name: string | null
+          client_company: string | null
+          client_id: string | null
+          interview_id: string | null
+          interviewed_month: string | null
+          interviewed_on: string | null
+          job_order_id: string | null
+          job_title: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      hiring_submitted_detail: {
+        Row: {
+          application_id: string | null
+          candidate_code: string | null
+          candidate_name: string | null
+          client_company: string | null
+          client_id: string | null
+          decision: string | null
+          job_order_id: string | null
+          job_title: string | null
+          review_id: string | null
+          submitted_month: string | null
+          submitted_on: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       invoices_detail: {
         Row: {
           amount: number | null
@@ -3363,6 +3409,18 @@ export type Database = {
           seeker_id: string | null
           started_on: string | null
           status: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      time_to_fill_by_client: {
+        Row: {
+          avg_days_to_fill: number | null
+          client_company: string | null
+          client_id: string | null
+          hires: number | null
+          max_days_to_fill: number | null
+          min_days_to_fill: number | null
         }
         ComputedFields: never
         Relationships: []

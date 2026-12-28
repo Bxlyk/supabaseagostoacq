@@ -24,6 +24,7 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 10. Plans, usage, rewrite lock | `3590703` | `subscriptions` (free on seeker sign-up), `plan_limits`, `ai_usage` + events, `api.server_consume_ai_usage`, `rewrite_purchases` with text in `private.rewrite_texts`, `api.get_rewrite` (paid or included only), `api.server_mark_rewrite_paid` for the future webhook, coaching packages and session requests. Existing AI actions count usage first. Actions in `lib/actions/plans.ts`. 538/538 pgTAP, 7/7 e2e |
 | 11. Admin reporting | `4cf925d` | Admin-only views for employers, seekers, AI usage, limit hits, resume score change, rewrites, subscriptions, coaching, invoices, revenue and chat, plus `reporting.kpis(from, to)`. Detail views are the click-through lists. MRR stays null until a price exists. Rewrite text is not in any report. 564/564 pgTAP |
 | 12. Staff tools and users | step 12 commit | Task assignee and link checks, done timestamp, assignment notification (`/staff/tasks/<id>`), `role_changes` audit log, last-admin protection on `api.admin_set_user_role`. Actions in `lib/actions/staff.ts`. 584/584 pgTAP |
+| Hiring report closeout | branch `backend-closeout` | `reporting.time_to_fill_by_client`, monthly funnel with submitted/interviewed/hired counts and conversion, plus submitted and interviewed click-through lists. Cancelled interviews are excluded. Admin only. 601/601 pgTAP in the rolled-back run |
 
 ## Waiting for Rob
 
@@ -44,6 +45,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | `20261228001000_plans_usage_rewrites.sql` | 10 | Low: new tables; backfills a free subscription for every existing seeker. No Stripe. Rewrite text is stored only in `private` |
 | `20261228001100_reporting_full.sql` | 11 | Low: new admin-only views and `reporting.kpis`. No table changes |
 | `20261228001200_staff_tools_users.sql` | 12 | Low: task triggers, notification event `task`, role-change log, last-admin check. Existing tasks that already break the new link rules would block later updates of those rows |
+| `20261228201440_reporting_hiring.sql` | closeout | Low: new admin-only hiring views. No table changes |
 
 ### Scheduler to set up
 
