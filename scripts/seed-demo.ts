@@ -103,6 +103,9 @@ async function reset() {
     check("delete applications", await db.from("applications").delete().in("seeker_id", demoIds));
     check("delete job matches", await db.from("job_matches").delete().in("seeker_id", demoIds));
     check("delete job orders", await db.from("job_orders").delete().in("client_id", demoIds));
+    check("delete tasks for demo seekers", await db.from("tasks").delete().in("related_seeker_id", demoIds));
+    check("delete tasks for demo employers", await db.from("tasks").delete().in("related_client_id", demoIds));
+    check("delete tasks assigned to demo staff", await db.from("tasks").delete().in("assigned_to", demoIds));
     for (const id of demoIds) check("delete user", await db.auth.admin.deleteUser(id));
   }
   check("delete learning content", await db.from("learning_content").delete().like("slug", "demo-%"));
@@ -628,20 +631,20 @@ async function seed() {
   );
   const contact = must(
     "networking contact",
-    await db.from("networking_contacts").insert({ seeker_id: seekers["priya-shah"], full_name: "Alex Rivera", company: "Northwind Co", role_title: "HR Director", relationship: "alumni", linkedin_url: "https://www.linkedin.com/in/demo-alex" }).select("id").single(),
+    await db.from("networking_contacts").insert({ seeker_id: seekers["priya-shah"], full_name: "Alex Rivera", company: "Northwind Co", role_title: "HR Director", relationship: "alumni", status: "to_contact", linkedin_url: "https://www.linkedin.com/in/demo-alex" }).select("id").single(),
   );
   check(
     "more contacts",
     await db.from("networking_contacts").insert([
       { seeker_id: seekers["priya-shah"], full_name: "Jamie Chen", company: "Globex Health", role_title: "Recruiter", relationship: "recruiter", status: "replied", last_contacted_at: ct(-6, 11) },
-      { seeker_id: seekers["daniel-kim"], full_name: "Morgan Lee", company: "Initech Finance", role_title: "Analytics Manager", relationship: "former_colleague" },
+      { seeker_id: seekers["daniel-kim"], full_name: "Morgan Lee", company: "Initech Finance", role_title: "Analytics Manager", relationship: "former_colleague", status: "to_contact" },
     ]),
   );
   check(
     "outreach",
     await db.from("outreach_messages").insert([
       { seeker_id: seekers["priya-shah"], contact_id: contact.id, goal: "referral", channel: "linkedin", source: "ai", status: "sent", body: "Hi Alex, fellow alum here. I'm applying for the People Operations role at Northwind and would value a quick chat." },
-      { seeker_id: seekers["priya-shah"], contact_id: contact.id, goal: "thank_you", channel: "email", source: "ai", subject: "Thank you", body: "Thanks again for your time, Alex." },
+      { seeker_id: seekers["priya-shah"], contact_id: contact.id, goal: "thank_you", channel: "email", source: "ai", status: "draft", subject: "Thank you", body: "Thanks again for your time, Alex." },
     ]),
   );
   const practice = must(
@@ -667,10 +670,10 @@ async function seed() {
   check(
     "learning content",
     await db.from("learning_content").insert([
-      { slug: "demo-resume-basics", kind: "lesson", title: "Resume basics", summary: "What recruiters look for in the first six seconds.", body: "Start with a summary, then results with numbers.", tags: ["resume"], audience: "seeker", is_published: true, position: 1, created_by: staffId },
-      { slug: "demo-star-answers", kind: "guide", title: "Answering with STAR", summary: "Situation, task, action, result.", body: "Use one story per answer.", tags: ["interview"], audience: "seeker", is_published: true, position: 2, created_by: staffId },
+      { slug: "demo-resume-basics", kind: "lesson", title: "Resume basics", summary: "What recruiters look for in the first six seconds.", body: "Start with a summary, then results with numbers.", tags: ["resume"], audience: "seeker", is_published: true, is_premium: false, position: 1, created_by: staffId },
+      { slug: "demo-star-answers", kind: "guide", title: "Answering with STAR", summary: "Situation, task, action, result.", body: "Use one story per answer.", tags: ["interview"], audience: "seeker", is_published: true, is_premium: false, position: 2, created_by: staffId },
       { slug: "demo-cover-letter-template", kind: "template", title: "Cover letter template", summary: "A short, editable letter.", body: "Dear [name], ...", tags: ["cover letter"], audience: "seeker", is_published: true, is_premium: true, position: 3, created_by: staffId },
-      { slug: "demo-writing-job-orders", kind: "guide", title: "Writing a clear job order", summary: "Get better candidates faster.", body: "List must-have skills separately.", tags: ["hiring"], audience: "client", is_published: true, position: 1, created_by: staffId },
+      { slug: "demo-writing-job-orders", kind: "guide", title: "Writing a clear job order", summary: "Get better candidates faster.", body: "List must-have skills separately.", tags: ["hiring"], audience: "client", is_published: true, is_premium: false, position: 1, created_by: staffId },
     ]),
   );
   const lesson = must("find lesson", await db.from("learning_content").select("id").eq("slug", "demo-resume-basics").single());
@@ -716,6 +719,36 @@ async function seed() {
       await db.from("rewrite_purchases").update({ status: "pending", amount_cents: 100, unlocked_at: null }).eq("id", pendingId),
     );
   }
+
+  check(
+    "demo tasks",
+    await db.from("tasks").insert([
+      {
+        created_by: staffId,
+        assigned_to: staffId,
+        related_seeker_id: seekers["priya-shah"],
+        related_client_id: clients.acme,
+        related_job_order_id: orders["wh-lead"].id,
+        title: "Prepare Priya Shah for the Warehouse Lead interview",
+        description: "Review the redacted resume and confirm the interview time with Acme.",
+        priority: "high",
+        status: "pending",
+        due_date: dateCt(2),
+      },
+      {
+        created_by: staffId,
+        assigned_to: staffId,
+        related_seeker_id: null,
+        related_client_id: clients.globex,
+        related_job_order_id: orders["hr-gen"].id,
+        title: "Send the next Globex candidate for review",
+        description: null,
+        priority: "normal",
+        status: "in_progress",
+        due_date: dateCt(1),
+      },
+    ]),
+  );
 
   check(
     "notification preferences",

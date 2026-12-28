@@ -109,7 +109,7 @@ export async function createResume(input: {
     .insert({
       seeker_id: who.user.id,
       title,
-      content: content as Json,
+      content: content as NonNullable<Json>,
       source: tailored ? "tailored" : "builder",
       tailored_for_job_match_id: input.tailoredForJobMatchId ?? null,
       tailored_for_application_id: input.tailoredForApplicationId ?? null,
@@ -125,7 +125,7 @@ export async function createResume(input: {
 export async function updateResume(resumeId: string, input: { title?: string; content?: unknown }): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
-  const patch: { title?: string; content?: Json } = {};
+  const patch: { title?: string; content?: NonNullable<Json> } = {};
   if (input.title !== undefined) {
     const title = input.title.trim().slice(0, 120);
     if (!title) return fail("Give this resume a name.");
@@ -134,7 +134,7 @@ export async function updateResume(resumeId: string, input: { title?: string; co
   if (input.content !== undefined) {
     const content = parseResumeContent(input.content);
     if (!content) return fail("That resume content isn't valid.");
-    patch.content = content as Json;
+    patch.content = content as NonNullable<Json>;
   }
   const supabase = await createClient();
   const { data, error } = await supabase.from("resumes").update(patch).eq("id", resumeId).select("id");

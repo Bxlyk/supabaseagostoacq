@@ -67,4 +67,4 @@ A public resume share page (for example `/r/<token>`) is not built. When it is, 
 
 ## Next
 
-Step 13: auth and operations settings. List the dashboard changes and ask before changing them.
+Apply the approved local Auth fixes, then finish the backend sign-off on branch `backend-closeout`. Production site URL, custom SMTP, and the reminder schedule are still waiting.

@@ -22,488 +22,388 @@ export type Database = {
     Functions: {
       admin_mark_as_hired: {
         Args: {
-            p_application_id: string
-            p_bill_rate?: number
-            p_fee_amount?: number
-            p_hire_date: string
-            p_note?: string
-            p_pay_period?: string
-            p_pay_rate?: number
-            p_start_date?: string
-          }
+          p_application_id: string
+          p_bill_rate?: number
+          p_fee_amount?: number
+          p_hire_date: string
+          p_note?: string
+          p_pay_period?: string
+          p_pay_rate?: number
+          p_start_date?: string
+        }
         Returns: string
       }
       admin_set_placement_status: {
         Args: {
-            p_note?: string
-            p_placement_id: string
-            p_status: string
-            p_status_date?: string
-          }
+          p_note?: string
+          p_placement_id: string
+          p_status: string
+          p_status_date?: string
+        }
         Returns: undefined
       }
       admin_set_user_role: {
-        Args: {
-            p_role: string
-            p_user_id: string
-          }
+        Args: { p_role: string; p_user_id: string }
         Returns: undefined
       }
       assessment_questions: {
-        Args: {
-            p_assessment_id: string
-          }
+        Args: { p_assessment_id: string }
         Returns: {
-            answer: Json
-            choices: string[]
-            kind: string
-            points: number
-            prompt: string
-            question_id: string
-            sort_order: number
-          }[]
+          answer: Json
+          choices: string[]
+          kind: string
+          points: number
+          prompt: string
+          question_id: string
+          sort_order: number
+        }[]
       }
       cron_send_reminders: {
-        Args: {
-            p_now?: string
-          }
+        Args: { p_now?: string }
         Returns: {
-            follow_ups: number
-            interviews: number
-          }[]
+          follow_ups: number
+          interviews: number
+        }[]
       }
       employer_cancel_job_order: {
-        Args: {
-            p_job_order_id: string
-            p_reason?: string
-          }
+        Args: { p_job_order_id: string; p_reason?: string }
         Returns: undefined
       }
       employer_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: {
-            active_placements: number
-            candidates_waiting: number
-            interviews_upcoming: number
-            next_invoice_amount: number
-            next_invoice_due: string
-            next_invoice_id: string
-            next_invoice_number: string
-            open_roles: number
-            openings_remaining: number
-            overdue_count: number
-            timesheets_to_approve: number
-            unpaid_total: number
-          }[]
+          active_placements: number
+          candidates_waiting: number
+          interviews_upcoming: number
+          next_invoice_amount: number
+          next_invoice_due: string
+          next_invoice_id: string
+          next_invoice_number: string
+          open_roles: number
+          openings_remaining: number
+          overdue_count: number
+          timesheets_to_approve: number
+          unpaid_total: number
+        }[]
       }
       employer_interviews: {
-        Args: {
-            p_from?: string
-          }
+        Args: { p_from?: string }
         Returns: {
-            candidate_code: string
-            duration_minutes: number
-            format: string
-            interview_id: string
-            job_order_id: string
-            job_title: string
-            location_or_link: string
-            scheduled_at: string
-            status: string
-          }[]
+          candidate_code: string
+          duration_minutes: number
+          format: string
+          interview_id: string
+          job_order_id: string
+          job_title: string
+          location_or_link: string
+          scheduled_at: string
+          status: string
+        }[]
       }
       employer_job_orders: {
         Args: Record<PropertyKey, never>
         Returns: {
-            candidates_approved: number
-            candidates_submitted: number
-            candidates_waiting: number
-            created_at: string
-            hires: number
-            interviews_upcoming: number
-            job_order_id: string
-            job_type: string
-            location: string
-            openings: number
-            openings_filled: number
-            pay_max: number
-            pay_min: number
-            pay_period: string
-            start_date: string
-            status: string
-            status_changed_at: string
-            title: string
-            urgency: string
-          }[]
+          candidates_approved: number
+          candidates_submitted: number
+          candidates_waiting: number
+          created_at: string
+          hires: number
+          interviews_upcoming: number
+          job_order_id: string
+          job_type: string
+          location: string
+          openings: number
+          openings_filled: number
+          pay_max: number
+          pay_min: number
+          pay_period: string
+          start_date: string
+          status: string
+          status_changed_at: string
+          title: string
+          urgency: string
+        }[]
       }
       employer_next_candidate: {
-        Args: {
-            p_job_order_id?: string
-          }
+        Args: { p_job_order_id?: string }
         Returns: {
-            candidate_code: string
-            has_redacted_file: boolean
-            job_order_id: string
-            job_title: string
-            match_percentage: number
-            matching_skills: string[]
-            qualification_tag: string
-            recruiter_note: string
-            redacted_resume_text: string
-            remaining: number
-            review_id: string
-            skill_gaps: string[]
-            submitted_at: string
-          }[]
+          candidate_code: string
+          has_redacted_file: boolean
+          job_order_id: string
+          job_title: string
+          match_percentage: number
+          matching_skills: string[]
+          qualification_tag: string
+          recruiter_note: string
+          redacted_resume_text: string
+          remaining: number
+          review_id: string
+          skill_gaps: string[]
+          submitted_at: string
+        }[]
       }
       employer_placements: {
         Args: Record<PropertyKey, never>
         Returns: {
-            candidate_code: string
-            hire_date: string
-            job_order_id: string
-            job_title: string
-            job_type: string
-            placement_id: string
-            start_date: string
-            status: string
-            status_date: string
-          }[]
+          candidate_code: string
+          hire_date: string
+          job_order_id: string
+          job_title: string
+          job_type: string
+          placement_id: string
+          start_date: string
+          status: string
+          status_date: string
+        }[]
       }
       employer_redacted_resume_path: {
-        Args: {
-            p_review_id: string
-          }
+        Args: { p_review_id: string }
         Returns: string
       }
       employer_review_queue: {
         Args: Record<PropertyKey, never>
         Returns: {
-            candidate_code: string
-            decision: string
-            job_order_id: string
-            job_title: string
-            match_percentage: number
-            matching_skills: string[]
-            qualification_tag: string
-            recruiter_note: string
-            redacted_resume_text: string
-            review_id: string
-            reviewed_at: string
-            skill_gaps: string[]
-            submitted_at: string
-          }[]
+          candidate_code: string
+          decision: string
+          job_order_id: string
+          job_title: string
+          match_percentage: number
+          matching_skills: string[]
+          qualification_tag: string
+          recruiter_note: string
+          redacted_resume_text: string
+          review_id: string
+          reviewed_at: string
+          skill_gaps: string[]
+          submitted_at: string
+        }[]
       }
       employer_review_timesheet: {
-        Args: {
-            p_decision: string
-            p_note?: string
-            p_timesheet_id: string
-          }
+        Args: { p_decision: string; p_note?: string; p_timesheet_id: string }
         Returns: undefined
       }
       employer_submit_review: {
-        Args: {
-            p_decision: string
-            p_note?: string
-            p_review_id: string
-          }
+        Args: { p_decision: string; p_note?: string; p_review_id: string }
         Returns: undefined
       }
       employer_timesheets: {
-        Args: {
-            p_status?: string
-          }
+        Args: { p_status?: string }
         Returns: {
-            approved_at: string
-            candidate_code: string
-            client_note: string
-            hours: number
-            invoice_id: string
-            job_order_id: string
-            job_title: string
-            notes: string
-            placement_id: string
-            status: string
-            submitted_at: string
-            timesheet_id: string
-            week_start: string
-          }[]
+          approved_at: string
+          candidate_code: string
+          client_note: string
+          hours: number
+          invoice_id: string
+          job_order_id: string
+          job_title: string
+          notes: string
+          placement_id: string
+          status: string
+          submitted_at: string
+          timesheet_id: string
+          week_start: string
+        }[]
       }
       ensure_my_search_plan: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      ensure_my_thread: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      ensure_my_thread: { Args: Record<PropertyKey, never>; Returns: string }
       get_rewrite: {
-        Args: {
-            p_purchase_id: string
-          }
+        Args: { p_purchase_id: string }
         Returns: {
-            purchase_id: string
-            rationale: string
-            rewrite_text: string
-            status: string
-          }[]
+          purchase_id: string
+          rationale: string
+          rewrite_text: string
+          status: string
+        }[]
       }
-      mark_notifications_read: {
-        Args: {
-            p_ids?: string[]
-          }
-        Returns: number
-      }
-      mark_thread_read: {
-        Args: {
-            p_thread_id: string
-          }
-        Returns: undefined
-      }
+      mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      mark_thread_read: { Args: { p_thread_id: string }; Returns: undefined }
       my_plan_usage: {
         Args: Record<PropertyKey, never>
         Returns: {
-            monthly_limit: number
-            plan: string
-            remaining: number
-            status: string
-            tool: string
-            used: number
-          }[]
+          monthly_limit: number
+          plan: string
+          remaining: number
+          status: string
+          tool: string
+          used: number
+        }[]
       }
       my_search_progress: {
         Args: Record<PropertyKey, never>
         Returns: {
-            active_applications: number
-            applications: number
-            contacts: number
-            cover_letters: number
-            has_target: boolean
-            interviews_upcoming: number
-            mock_interviews_completed: number
-            offers: number
-            outreach_sent: number
-            primary_resume_score: number
-            stage: string
-          }[]
+          active_applications: number
+          applications: number
+          contacts: number
+          cover_letters: number
+          has_target: boolean
+          interviews_upcoming: number
+          mock_interviews_completed: number
+          offers: number
+          outreach_sent: number
+          primary_resume_score: number
+          stage: string
+        }[]
       }
       my_unread_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
-            awaiting_reply: number
-            messages: number
-            notifications: number
-          }[]
+          awaiting_reply: number
+          messages: number
+          notifications: number
+        }[]
       }
       save_assessment_responses: {
-        Args: {
-            p_assessment_id: string
-            p_responses: Json
-          }
+        Args: { p_assessment_id: string; p_responses: Json }
         Returns: undefined
       }
       seeker_apply_to_match: {
-        Args: {
-            p_match_id: string
-            p_note?: string
-          }
+        Args: { p_match_id: string; p_note?: string }
         Returns: string
       }
       server_add_resume_share_comment: {
-        Args: {
-            p_author_name: string
-            p_body: string
-            p_token: string
-          }
+        Args: { p_author_name: string; p_body: string; p_token: string }
         Returns: string
       }
       server_assessment_open_answers: {
-        Args: {
-            p_assessment_id: string
-          }
+        Args: { p_assessment_id: string }
         Returns: {
-            answer: string
-            points: number
-            prompt: string
-            question_id: string
-            rubric: string
-          }[]
+          answer: string
+          points: number
+          prompt: string
+          question_id: string
+          rubric: string
+        }[]
       }
       server_consume_ai_usage: {
-        Args: {
-            p_seeker_id: string
-            p_tool: string
-          }
+        Args: { p_seeker_id: string; p_tool: string }
         Returns: {
-            monthly_limit: number
-            remaining: number
-            used: number
-          }[]
+          monthly_limit: number
+          remaining: number
+          used: number
+        }[]
       }
       server_create_rewrite: {
         Args: {
-            p_original_bullet: string
-            p_rationale: string
-            p_resume_id: string
-            p_rewrite_text: string
-            p_seeker_id: string
-            p_target_title: string
-          }
+          p_original_bullet: string
+          p_rationale: string
+          p_resume_id: string
+          p_rewrite_text: string
+          p_seeker_id: string
+          p_target_title: string
+        }
         Returns: {
-            locked: boolean
-            purchase_id: string
-            rationale: string
-            rewrite_text: string
-            status: string
-          }[]
+          locked: boolean
+          purchase_id: string
+          rationale: string
+          rewrite_text: string
+          status: string
+        }[]
       }
       server_mark_rewrite_paid: {
-        Args: {
-            p_payment_intent_id: string
-            p_purchase_id: string
-          }
+        Args: { p_payment_intent_id: string; p_purchase_id: string }
         Returns: string
       }
       server_mark_rewrite_refunded: {
-        Args: {
-            p_purchase_id: string
-          }
+        Args: { p_purchase_id: string }
         Returns: string
       }
       server_open_resume_share: {
-        Args: {
-            p_token: string
-          }
+        Args: { p_token: string }
         Returns: {
-            allow_comments: boolean
-            content: Json
-            expires_at: string
-            owner_first_name: string
-            resume_text: string
-            share_id: string
-            title: string
-          }[]
+          allow_comments: boolean
+          content: Json
+          expires_at: string
+          owner_first_name: string
+          resume_text: string
+          share_id: string
+          title: string
+        }[]
       }
       server_record_assessment_grades: {
-        Args: {
-            p_assessment_id: string
-            p_feedback: string
-            p_grades: Json
-          }
+        Args: { p_assessment_id: string; p_feedback: string; p_grades: Json }
         Returns: number
       }
-      set_primary_resume: {
-        Args: {
-            p_resume_id: string
-          }
-        Returns: undefined
-      }
+      set_primary_resume: { Args: { p_resume_id: string }; Returns: undefined }
       staff_assessment_detail: {
-        Args: {
-            p_assessment_id: string
-          }
+        Args: { p_assessment_id: string }
         Returns: {
-            answer: Json
-            choices: string[]
-            correct_choice: number
-            feedback: string
-            kind: string
-            max_points: number
-            points: number
-            prompt: string
-            question_id: string
-            sort_order: number
-          }[]
+          answer: Json
+          choices: string[]
+          correct_choice: number
+          feedback: string
+          kind: string
+          max_points: number
+          points: number
+          prompt: string
+          question_id: string
+          sort_order: number
+        }[]
       }
       staff_assessment_questions: {
-        Args: {
-            p_type?: string
-          }
+        Args: { p_type?: string }
         Returns: {
-            choices: string[]
-            correct_choice: number
-            is_active: boolean
-            kind: string
-            points: number
-            prompt: string
-            question_id: string
-            rubric: string
-            sort_order: number
-            type: string
-          }[]
+          choices: string[]
+          correct_choice: number
+          is_active: boolean
+          kind: string
+          points: number
+          prompt: string
+          question_id: string
+          rubric: string
+          sort_order: number
+          type: string
+        }[]
       }
       staff_bill_timesheets: {
-        Args: {
-            p_client_id: string
-            p_due_days?: number
-            p_through?: string
-          }
+        Args: { p_client_id: string; p_due_days?: number; p_through?: string }
         Returns: string
       }
       staff_inbox: {
-        Args: {
-            p_awaiting_only?: boolean
-            p_only_mine?: boolean
-          }
+        Args: { p_awaiting_only?: boolean; p_only_mine?: boolean }
         Returns: {
-            assigned_staff_id: string
-            assigned_staff_name: string
-            awaiting_reply: boolean
-            candidate_code: string
-            kind: string
-            last_message_at: string
-            last_message_from_owner: boolean
-            last_message_preview: string
-            owner_id: string
-            owner_label: string
-            owner_waiting_since: string
-            thread_id: string
-            unread_count: number
-          }[]
+          assigned_staff_id: string
+          assigned_staff_name: string
+          awaiting_reply: boolean
+          candidate_code: string
+          kind: string
+          last_message_at: string
+          last_message_from_owner: boolean
+          last_message_preview: string
+          owner_id: string
+          owner_label: string
+          owner_waiting_since: string
+          thread_id: string
+          unread_count: number
+        }[]
       }
       staff_save_assessment_question: {
         Args: {
-            p_choices: string[]
-            p_correct_choice?: number
-            p_is_active: boolean
-            p_kind: string
-            p_points: number
-            p_position: number
-            p_prompt: string
-            p_question_id?: string
-            p_rubric?: string
-            p_type: string
-          }
+          p_choices: string[]
+          p_correct_choice?: number
+          p_is_active: boolean
+          p_kind: string
+          p_points: number
+          p_position: number
+          p_prompt: string
+          p_question_id?: string
+          p_rubric?: string
+          p_type: string
+        }
         Returns: string
       }
       staff_set_redacted_resume: {
-        Args: {
-            p_file_path?: string
-            p_seeker_id: string
-            p_text: string
-          }
+        Args: { p_file_path?: string; p_seeker_id: string; p_text: string }
         Returns: undefined
       }
       staff_submit_candidate: {
-        Args: {
-            p_application_id: string
-            p_recruiter_note?: string
-          }
+        Args: { p_application_id: string; p_recruiter_note?: string }
         Returns: string
       }
-      start_assessment: {
-        Args: {
-            p_type: string
-          }
-        Returns: string
-      }
-      submit_assessment: {
-        Args: {
-            p_assessment_id: string
-          }
-        Returns: string
-      }
+      start_assessment: { Args: { p_type: string }; Returns: string }
+      submit_assessment: { Args: { p_assessment_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -2527,7 +2427,7 @@ export type Database = {
           ai_feedback: Json | null
           ai_grade: string | null
           ai_score: number | null
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           extraction_error: string | null
           extraction_status: string
@@ -2551,7 +2451,7 @@ export type Database = {
           ai_feedback?: Json | null
           ai_grade?: string | null
           ai_score?: number | null
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           extraction_error?: string | null
           extraction_status?: string
@@ -2574,7 +2474,7 @@ export type Database = {
           ai_feedback?: Json | null
           ai_grade?: string | null
           ai_score?: number | null
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           extraction_error?: string | null
           extraction_status?: string
@@ -2597,7 +2497,7 @@ export type Database = {
           {
             foreignKeyName: "resumes_seeker_id_fkey"
             columns: ["seeker_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2720,7 +2620,7 @@ export type Database = {
       }
       search_plans: {
         Row: {
-          checklist: Json
+          checklist: NonNullable<Json>
           created_at: string
           seeker_id: string
           stage: string
@@ -2733,7 +2633,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          checklist?: Json
+          checklist?: NonNullable<Json>
           created_at?: string
           seeker_id: string
           stage?: string
@@ -2745,7 +2645,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          checklist?: Json
+          checklist?: NonNullable<Json>
           created_at?: string
           seeker_id?: string
           stage?: string
@@ -3136,19 +3036,19 @@ export type Database = {
         Insert: {
           assigned_staff_id?: string | null
           awaiting_reply?: boolean | null
-          first_reply_minutes?: number | null
+          first_reply_minutes?: never
           kind?: string | null
           owner_id?: string | null
-          started_on?: string | null
+          started_on?: never
           thread_id?: string | null
         }
         Update: {
           assigned_staff_id?: string | null
           awaiting_reply?: boolean | null
-          first_reply_minutes?: number | null
+          first_reply_minutes?: never
           kind?: string | null
           owner_id?: string | null
-          started_on?: string | null
+          started_on?: never
           thread_id?: string | null
         }
         Relationships: []
@@ -3257,7 +3157,29 @@ export type Database = {
           status: string | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "interviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "hiring_funnel"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "interviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders_summary"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "interviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "placements_detail"
+            referencedColumns: ["job_order_id"]
+          },
+        ]
       }
       hiring_submitted_detail: {
         Row: {
@@ -3274,7 +3196,29 @@ export type Database = {
           submitted_on: string | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "candidate_reviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "hiring_funnel"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "candidate_reviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders_summary"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "candidate_reviews_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "placements_detail"
+            referencedColumns: ["job_order_id"]
+          },
+        ]
       }
       invoices_detail: {
         Row: {
@@ -3428,19 +3372,16 @@ export type Database = {
     }
     Functions: {
       kpis: {
-        Args: {
-            p_from: string
-            p_to: string
-          }
+        Args: { p_from: string; p_to: string }
         Returns: {
-            ai_uses: number
-            hires: number
-            new_employers: number
-            new_seekers: number
-            rewrite_revenue_cents: number
-            rewrites_paid: number
-            unanswered_threads: number
-          }[]
+          ai_uses: number
+          hires: number
+          new_employers: number
+          new_seekers: number
+          rewrite_revenue_cents: number
+          rewrites_paid: number
+          unanswered_threads: number
+        }[]
       }
     }
     Enums: {
