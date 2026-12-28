@@ -238,6 +238,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_rewrite: {
+        Args: {
+            p_purchase_id: string
+          }
+        Returns: {
+            purchase_id: string
+            rationale: string
+            rewrite_text: string
+            status: string
+          }[]
+      }
       mark_notifications_read: {
         Args: {
             p_ids?: string[]
@@ -249,6 +260,17 @@ export type Database = {
             p_thread_id: string
           }
         Returns: undefined
+      }
+      my_plan_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+            monthly_limit: number
+            plan: string
+            remaining: number
+            status: string
+            tool: string
+            used: number
+          }[]
       }
       my_search_progress: {
         Args: Record<PropertyKey, never>
@@ -307,6 +329,47 @@ export type Database = {
             question_id: string
             rubric: string
           }[]
+      }
+      server_consume_ai_usage: {
+        Args: {
+            p_seeker_id: string
+            p_tool: string
+          }
+        Returns: {
+            monthly_limit: number
+            remaining: number
+            used: number
+          }[]
+      }
+      server_create_rewrite: {
+        Args: {
+            p_original_bullet: string
+            p_rationale: string
+            p_resume_id: string
+            p_rewrite_text: string
+            p_seeker_id: string
+            p_target_title: string
+          }
+        Returns: {
+            locked: boolean
+            purchase_id: string
+            rationale: string
+            rewrite_text: string
+            status: string
+          }[]
+      }
+      server_mark_rewrite_paid: {
+        Args: {
+            p_payment_intent_id: string
+            p_purchase_id: string
+          }
+        Returns: string
+      }
+      server_mark_rewrite_refunded: {
+        Args: {
+            p_purchase_id: string
+          }
+        Returns: string
       }
       server_open_resume_share: {
         Args: {
@@ -451,6 +514,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          period_start: string
+          seeker_id: string
+          tool: string
+          updated_at: string
+          used_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          period_start: string
+          seeker_id: string
+          tool: string
+          updated_at?: string
+          used_count?: number
+        }
+        Update: {
+          period_start?: string
+          seeker_id?: string
+          tool?: string
+          updated_at?: string
+          used_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_usage_events: {
+        Row: {
+          created_at: string
+          id: string
+          period_start: string
+          seeker_id: string
+          tool: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          period_start: string
+          seeker_id: string
+          tool: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          period_start?: string
+          seeker_id?: string
+          tool?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_events_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       application_reminders: {
         Row: {
           application_id: string
@@ -861,6 +990,102 @@ export type Database = {
             foreignKeyName: "client_profiles_id_fkey"
             columns: ["id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaching_packages: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_published: boolean
+          price_cents: number
+          session_count: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          price_cents: number
+          session_count: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          price_cents?: number
+          session_count?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      coaching_sessions: {
+        Row: {
+          coach_id: string | null
+          created_at: string
+          id: string
+          package_id: string | null
+          scheduled_at: string | null
+          seeker_id: string
+          seeker_note: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id?: string | null
+          created_at?: string
+          id?: string
+          package_id?: string | null
+          scheduled_at?: string | null
+          seeker_id: string
+          seeker_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          coach_id?: string | null
+          created_at?: string
+          id?: string
+          package_id?: string | null
+          scheduled_at?: string | null
+          seeker_id?: string
+          seeker_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaching_sessions_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_sessions_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "coaching_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coaching_sessions_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2091,6 +2316,25 @@ export type Database = {
           },
         ]
       }
+      plan_limits: {
+        Row: {
+          monthly_limit: number | null
+          plan: string
+          tool: string
+        }
+        ComputedFields: never
+        Insert: {
+          monthly_limit?: number | null
+          plan: string
+          tool: string
+        }
+        Update: {
+          monthly_limit?: number | null
+          plan?: string
+          tool?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -2373,6 +2617,64 @@ export type Database = {
           },
         ]
       }
+      rewrite_purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          original_bullet: string
+          resume_id: string | null
+          seeker_id: string
+          status: string
+          stripe_payment_intent_id: string | null
+          target_title: string | null
+          unlocked_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          original_bullet: string
+          resume_id?: string | null
+          seeker_id: string
+          status?: string
+          stripe_payment_intent_id?: string | null
+          target_title?: string | null
+          unlocked_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          original_bullet?: string
+          resume_id?: string | null
+          seeker_id?: string
+          status?: string
+          stripe_payment_intent_id?: string | null
+          target_title?: string | null
+          unlocked_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rewrite_purchases_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rewrite_purchases_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       search_plans: {
         Row: {
           checklist: Json
@@ -2490,6 +2792,51 @@ export type Database = {
           {
             foreignKeyName: "seeker_profiles_id_fkey"
             columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          canceled_at: string | null
+          created_at: string
+          current_period_end: string | null
+          plan: string
+          seeker_id: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          plan?: string
+          seeker_id: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          plan?: string
+          seeker_id?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_seeker_id_fkey"
+            columns: ["seeker_id"]
             isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]

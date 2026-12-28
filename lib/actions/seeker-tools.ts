@@ -7,6 +7,7 @@ import { getAiProvider } from "@/lib/ai";
 import type { OutreachGoal } from "@/lib/ai/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { consumeAiUsage } from "@/lib/usage";
 import type { Json } from "@/lib/supabase/database.types";
 
 const STAGES = ["target", "resume", "applying", "interview", "offer", "hired"] as const;
@@ -142,6 +143,9 @@ export async function generateCoverLetter(input: {
   }
   if (!jobTitle || !company) return fail("Add the job title and company.");
 
+  const usage = await consumeAiUsage(who.user.id, "cover_letter");
+  if (!usage.ok) return usage;
+
   const letter = await getAiProvider().coverLetter({
     seekerName: who.user.fullName ?? "",
     resumeText: await primaryResumeText(who.user.id),
@@ -276,6 +280,9 @@ export async function generateOutreach(input: { contactId: string; goal: string;
   ]);
   if (!contact) return fail("Contact not found.");
 
+  const usage = await consumeAiUsage(who.user.id, "outreach");
+  if (!usage.ok) return usage;
+
   const draft = await getAiProvider().outreachMessage({
     seekerName: who.user.fullName ?? "",
     contactName: contact.full_name,
@@ -358,6 +365,8 @@ export async function startMockInterview(input: {
   const roleTitle = text(input.roleTitle, 200);
   if (!roleTitle || roleTitle.length < 2) return fail("Add the role you're practicing for.");
   const count = Math.min(Math.max(Math.round(input.questionCount ?? 5), 1), 10);
+  const usage = await consumeAiUsage(who.user.id, "mock_interview");
+  if (!usage.ok) return usage;
   const supabase = await createClient();
   const { data: session, error } = await supabase
     .from("interview_sessions")

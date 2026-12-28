@@ -22,8 +22,8 @@ Enforcement:
 (Built in Phase 4; designed now so earlier schema does not conflict.)
 
 - The unlocked rewrite text lives in a `private` schema table that the client API cannot reach.
-- `api.get_rewrite(id)` returns it only if the caller owns a `rewrite_purchases` row with `status = 'paid'`.
-- `status` becomes `paid` only from the Stripe **webhook** using the service role. The browser never triggers it.
+- `api.get_rewrite(id)` returns it only if the caller owns a `rewrite_purchases` row with `status` of `paid` or `included`. `included` means a free-plan allowance, premium, or coaching unlocked it without a charge. `pending` and `refunded` never return the text.
+- `status` becomes `paid` only from the Stripe **webhook** using the service role (`api.server_mark_rewrite_paid`). The browser never triggers it.
 - The UI never receives the text and blurs it; before payment it receives a placeholder only.
 
 ## Other rules

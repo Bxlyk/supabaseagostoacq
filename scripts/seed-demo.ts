@@ -106,6 +106,7 @@ async function reset() {
     for (const id of demoIds) check("delete user", await db.auth.admin.deleteUser(id));
   }
   check("delete learning content", await db.from("learning_content").delete().like("slug", "demo-%"));
+  check("delete coaching packages", await db.from("coaching_packages").delete().like("slug", "demo-%"));
   if (devAdmin) check("clear dev admin notifications", await db.from("notifications").delete().eq("user_id", devAdmin));
   console.log(`Removed ${demoIds.length} demo accounts.`);
 }
@@ -674,6 +675,47 @@ async function seed() {
   );
   const lesson = must("find lesson", await db.from("learning_content").select("id").eq("slug", "demo-resume-basics").single());
   check("learning progress", await db.from("learning_progress").insert({ user_id: seekers["priya-shah"], content_id: lesson.id, completed_at: ct(-2, 20) }));
+
+  // Plans: trigger gives every seeker the free plan. Priya is premium for demos.
+  check("premium plan", await db.from("subscriptions").update({ plan: "premium" }).eq("seeker_id", seekers["priya-shah"]));
+  const starter = must(
+    "coaching package",
+    await db
+      .from("coaching_packages")
+      .insert({ slug: "demo-interview-coaching", title: "Interview coaching", description: "One practice interview with feedback.", price_cents: 15000, session_count: 1, is_published: true })
+      .select("id")
+      .single(),
+  );
+  check(
+    "coaching request",
+    await db.from("coaching_sessions").insert({ seeker_id: seekers["daniel-kim"], package_id: starter.id, seeker_note: "Help me prepare for analyst interviews." }),
+  );
+  const danielRewrite = await db.schema("api").rpc("server_create_rewrite", {
+    p_seeker_id: seekers["daniel-kim"],
+    p_resume_id: resumeIds["daniel-kim"],
+    p_original_bullet: "Helped with weekly reports",
+    p_target_title: "Data Analyst",
+    p_rewrite_text: "Built the weekly reporting pack the leadership team used in Monday reviews.",
+    p_rationale: "Names the work and who used it.",
+  });
+  if (danielRewrite.error) throw new Error(`daniel rewrite: ${danielRewrite.error.message}`);
+  const lockedRewrite = await db.schema("api").rpc("server_create_rewrite", {
+    p_seeker_id: seekers["daniel-kim"],
+    p_resume_id: resumeIds["daniel-kim"],
+    p_original_bullet: "Worked on dashboards",
+    p_target_title: "Data Analyst",
+    p_rewrite_text: "Shipped three dashboards that replaced manual spreadsheet pulls.",
+    p_rationale: "States the output.",
+  });
+  if (lockedRewrite.error) throw new Error(`locked rewrite: ${lockedRewrite.error.message}`);
+  // Daniel is on the free plan with 5 included rewrites. Force one pending row so the lock is visible in demos.
+  const pendingId = lockedRewrite.data?.[0]?.purchase_id;
+  if (pendingId && !lockedRewrite.data?.[0]?.locked) {
+    check(
+      "lock demo rewrite",
+      await db.from("rewrite_purchases").update({ status: "pending", amount_cents: 100, unlocked_at: null }).eq("id", pendingId),
+    );
+  }
 
   check(
     "notification preferences",

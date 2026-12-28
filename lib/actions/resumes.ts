@@ -16,6 +16,7 @@ import {
 import { redactResumeDraft } from "@/lib/resume/redact";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { consumeAiUsage } from "@/lib/usage";
 import type { Json } from "@/lib/supabase/database.types";
 
 const SIGNED_URL_SECONDS = 300;
@@ -177,6 +178,9 @@ export async function scoreResume(resumeId: string): Promise<ActionResult<{ scor
   ]);
   if (!resume) return fail("Resume not found.");
   if (!resume.resume_text?.trim()) return fail("Add some content to this resume before scoring it.");
+
+  const usage = await consumeAiUsage(who.user.id, "resume_score");
+  if (!usage.ok) return usage;
 
   const result = await getAiProvider().scoreResume({
     resumeText: resume.resume_text,

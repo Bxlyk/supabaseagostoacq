@@ -7,6 +7,7 @@ import type { JobMatch } from "@/lib/ai/types";
 import { getJobsProvider, type OutsideJob } from "@/lib/jobs";
 import { generateMatchesForJobOrder, generateMatchesForSeeker, saveOutsideMatch, scoreOutsideJobs } from "@/lib/matching/generate";
 import { createClient } from "@/lib/supabase/server";
+import { consumeAiUsage } from "@/lib/usage";
 
 const JOB_ORDER_STATUSES = ["received", "sourcing", "interviewing", "filled", "closed", "cancelled"] as const;
 type JobOrderStatus = (typeof JOB_ORDER_STATUSES)[number];
@@ -28,6 +29,8 @@ function failed(e: unknown, fallback: string) {
 export async function refreshMyMatches(): Promise<ActionResult<{ matches: number }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  const usage = await consumeAiUsage(who.user.id, "job_match");
+  if (!usage.ok) return usage;
   try {
     const matches = await generateMatchesForSeeker(who.user.id);
     refreshBoard();
@@ -87,6 +90,10 @@ export async function searchOutsideJobs(input: {
       remoteOnly: Boolean(input.remoteOnly),
       limit: MAX_OUTSIDE_RESULTS,
     });
+    if (jobs.length) {
+      const usage = await consumeAiUsage(who.user.id, "job_match");
+      if (!usage.ok) return usage;
+    }
     const results = await scoreOutsideJobs(who.user.id, jobs.slice(0, MAX_OUTSIDE_RESULTS));
     return { ok: true, data: { provider: provider.name, results } };
   } catch {
