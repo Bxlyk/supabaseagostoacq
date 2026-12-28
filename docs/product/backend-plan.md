@@ -1,6 +1,6 @@
 # Agosto ACQ: finish the backend completely
 
-Repo: https://github.com/Bxlyk/supabaseagostoacq (latest `cde10ee`, Dec 23)
+Repo: https://github.com/Bxlyk/supabaseagostoacq
 Goal: a complete, tested backend (database, security rules, storage, server-side logic, reporting) for all four roles, so the front end can be wired to it screen by screen. Stripe and real payments stay deferred, but their tables are designed now so nothing earlier conflicts with them.
 
 ## Backend already built (from the repo)

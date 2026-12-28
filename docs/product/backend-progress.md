@@ -51,7 +51,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 
 ### Dashboard / auth settings to change
 
-See step 13 (to be written). Summary from the audit: production `site_url` and redirect URLs, custom SMTP sender, minimum password length, leaked-password check.
+Listed in [auth-settings.md](auth-settings.md). Live still uses `http://localhost:3000`, the default email sender, password length 6, and leaked-password check off. Nothing was changed.
 
 ### Decisions needed
 
