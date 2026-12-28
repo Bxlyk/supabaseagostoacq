@@ -2675,6 +2675,49 @@ export type Database = {
           },
         ]
       }
+      role_changes: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          new_role: string
+          old_role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_role: string
+          old_role: string
+          user_id: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_role?: string
+          old_role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_changes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       search_plans: {
         Row: {
           checklist: Json

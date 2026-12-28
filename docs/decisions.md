@@ -65,3 +65,5 @@
 | 2026-12-28 | AI usage is counted in America/Chicago calendar months, before the model runs (rewrites are counted inside `server_create_rewrite`) | Matches Agosto's business time; a failed model call still uses the allowance |
 | 2026-12-28 | New reports are `security_invoker` views in `reporting`, filtered with `private.is_admin()`, with a detail view behind each summary | Same pattern as Phase 1; staff and employers get no rows; each number can list its records |
 | 2026-12-28 | `reporting.revenue_summary.premium_mrr_cents` stays null until a subscription price is stored | No Stripe prices yet; counting active premium plans is still reported |
+| 2026-12-28 | Tasks must be assigned to staff or admin, and links must match the seeker, employer and job order | Stops tasks pointing at the wrong person or company |
+| 2026-12-28 | Every role change is logged in `role_changes` (admin read); the last admin cannot be demoted | Role changes stay attributable, and the project cannot lock itself out |

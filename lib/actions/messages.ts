@@ -19,6 +19,7 @@ const NOTIFICATION_EVENTS = [
   "invoice",
   "reminder",
   "assessment",
+  "task",
 ] as const;
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
 const MAX_MESSAGE_LENGTH = 5000;

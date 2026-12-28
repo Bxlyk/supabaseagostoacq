@@ -21,8 +21,9 @@ Running log for [backend-plan.md](backend-plan.md). Update after every step so t
 | 7. Employer backend | `c37623e` | New job order notifies the client's recruiter; status changes notify the employer; `api.employer_job_orders` (pipeline counts), `employer_dashboard`, `employer_next_candidate` (one at a time), `employer_cancel_job_order`, `employer_timesheets`, `employer_review_timesheet`; staff submit/approve timesheets, `api.staff_bill_timesheets` (one invoice per client); employers see invoices only once sent; invoice identity guard (no candidate name, email or phone). Actions in `lib/actions/employer.ts`. 369/369 pgTAP, 7/7 e2e |
 | 8. Messaging and notifications | `06ed481` | `notifications.event` / `entity_id` / `read_at` filled by one trigger for every source; `notification_preferences` (muted events are not stored; email choices saved for later); thread reply tracking (`awaiting_reply`, `owner_waiting_since`, `message_response_times`), staff reply auto-assigns, assignee must be staff; `api.staff_inbox`, `api.my_unread_counts`, `api.mark_notifications_read`; realtime publication tested. Actions in `lib/actions/messages.ts`. 413/413 pgTAP, 7/7 e2e |
 | 9. Seeker tools | step 9 commit | `search_plans` (one per seeker, default six-step checklist, stage moves forward on first resume and on application status; `api.ensure_my_search_plan`, `api.my_search_progress`), `cover_letters`, `networking_contacts`, `outreach_messages` (marking sent stamps the contact and sets a 7-day follow-up), `interview_sessions` + `interview_session_answers` (questions, scores and feedback server-only; answers lock once graded or finished), `resume_shares` (random 48-character token, 30-day default, 180-day max, revoke) + `resume_share_comments` (posted only through `api.server_add_resume_share_comment`, 50 per link per day), `learning_content` + `learning_progress`. Staff can read seeker tools; employers see none. Actions in `lib/actions/seeker-tools.ts` (AI through the placeholder), public share reader in `lib/resume/share.ts`. 490/490 pgTAP, 7/7 e2e |
-| 11. Admin reporting | step 11 commit | Admin-only views for employers, seekers, AI usage, limit hits, resume score change, rewrites, subscriptions, coaching, invoices, revenue and chat, plus `reporting.kpis(from, to)`. Detail views are the click-through lists. MRR stays null until a price exists. Rewrite text is not in any report. 564/564 pgTAP |
-| 10. Plans, usage, rewrite lock | step 10 commit | `subscriptions` (free on seeker sign-up), `plan_limits`, `ai_usage` + events, `api.server_consume_ai_usage`, `rewrite_purchases` with text in `private.rewrite_texts`, `api.get_rewrite` (paid or included only), `api.server_mark_rewrite_paid` for the future webhook, coaching packages and session requests. Existing AI actions count usage first. Actions in `lib/actions/plans.ts`. 538/538 pgTAP, 7/7 e2e |
+| 10. Plans, usage, rewrite lock | `3590703` | `subscriptions` (free on seeker sign-up), `plan_limits`, `ai_usage` + events, `api.server_consume_ai_usage`, `rewrite_purchases` with text in `private.rewrite_texts`, `api.get_rewrite` (paid or included only), `api.server_mark_rewrite_paid` for the future webhook, coaching packages and session requests. Existing AI actions count usage first. Actions in `lib/actions/plans.ts`. 538/538 pgTAP, 7/7 e2e |
+| 11. Admin reporting | `4cf925d` | Admin-only views for employers, seekers, AI usage, limit hits, resume score change, rewrites, subscriptions, coaching, invoices, revenue and chat, plus `reporting.kpis(from, to)`. Detail views are the click-through lists. MRR stays null until a price exists. Rewrite text is not in any report. 564/564 pgTAP |
+| 12. Staff tools and users | step 12 commit | Task assignee and link checks, done timestamp, assignment notification (`/staff/tasks/<id>`), `role_changes` audit log, last-admin protection on `api.admin_set_user_role`. Actions in `lib/actions/staff.ts`. 584/584 pgTAP |
 
 ## Waiting for Rob
 
@@ -42,6 +43,7 @@ Apply with `supabase db push` (or `supabase migration up --linked`), then `pnpm 
 | `20261223000800_seeker_tools.sql` | 9 | Low: new tables only, plus two triggers that move a seeker's plan stage forward on resume insert and application status change (no effect until plans exist) |
 | `20261228001000_plans_usage_rewrites.sql` | 10 | Low: new tables; backfills a free subscription for every existing seeker. No Stripe. Rewrite text is stored only in `private` |
 | `20261228001100_reporting_full.sql` | 11 | Low: new admin-only views and `reporting.kpis`. No table changes |
+| `20261228001200_staff_tools_users.sql` | 12 | Low: task triggers, notification event `task`, role-change log, last-admin check. Existing tasks that already break the new link rules would block later updates of those rows |
 
 ### Scheduler to set up
 
@@ -57,10 +59,10 @@ From the plan: AI provider and monthly cost cap; job listings API; free rewrites
 
 ## Notes for the front end
 
-Notification links point at these routes (most pages are still to be built): seeker `/app/applications`, `/app/chat`, `/app/assessments/<id>`; employer `/employer/candidates`, `/employer/jobs/<id>`, `/employer/interviews`, `/employer/timesheets`, `/employer/invoices`, `/employer/messages`; staff `/staff/job-orders/<id>`, `/staff/reviews/<id>`, `/staff/messages/<id>`, `/staff/timesheets`; admin `/admin/hires`. Each notification also carries `event` and `entity_id`, so a screen can route on those instead. Resume comment notices link to `/app/resumes`.
+Notification links point at these routes (most pages are still to be built): seeker `/app/applications`, `/app/chat`, `/app/assessments/<id>`; employer `/employer/candidates`, `/employer/jobs/<id>`, `/employer/interviews`, `/employer/timesheets`, `/employer/invoices`, `/employer/messages`; staff `/staff/job-orders/<id>`, `/staff/reviews/<id>`, `/staff/messages/<id>`, `/staff/timesheets`, `/staff/tasks/<id>`; admin `/admin/hires`. Each notification also carries `event` and `entity_id`, so a screen can route on those instead. Resume comment notices link to `/app/resumes`.
 
 A public resume share page (for example `/r/<token>`) is not built. When it is, add its prefix to `PUBLIC_PREFIXES` in `lib/supabase/proxy.ts`, read it with `openResumeShare` from `lib/resume/share.ts`, and post comments with `commentOnSharedResume`.
 
 ## Next
 
-Step 12: staff tools and user management.
+Step 13: auth and operations settings. List the dashboard changes and ask before changing them.
