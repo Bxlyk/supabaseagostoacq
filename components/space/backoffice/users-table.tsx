@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { setUserRole } from "@/lib/actions/staff";
 import { APP_ROLES, type AppRole } from "@/lib/auth/roles";
 import { formatDate } from "@/lib/format";
@@ -66,7 +67,7 @@ export function UsersTable({ users, me }: { users: UserRow[]; me: string }) {
           </>
         }
         columns={[
-          { id: "user", header: "User", cell: (u) => <PersonCell name={u.name} detail={u.email} /> },
+          { id: "user", header: "User", cell: (u) => <Link href={`/staff/people/${u.id}`} aria-label={`Open ${u.name}`} className="block hover:underline"><PersonCell name={u.name} detail={u.email} /></Link> },
           { id: "role", header: "Role", cell: (u) => <StatusBadge status={u.role} label={roleLabel(u.role)} tone={TONE[u.role]} /> },
           { id: "detail", header: "Code or company", cell: (u) => u.detail ?? "—" },
           { id: "joined", header: "Joined", cell: (u) => formatDate(u.joined) },
