@@ -140,6 +140,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"a5000000-0000-0000-0000-000000000005","role":"authenticated"}';
 select throws_ok($$ select api.cron_send_reminders() $$, '42501', null, 'staff cannot run the cron function');
 reset role;
+-- Ignore reminders that already exist on the live project.
+update public.application_reminders set sent_at = now() where sent_at is null and seeker_id::text not like 'a5000000-%';
 set local role service_role;
 select is((select follow_ups from api.cron_send_reminders(now() + interval '2 days 23 hours')), 1, 'cron sends the due follow-up');
 select is((select interviews from api.cron_send_reminders(now() + interval '2 days 23 hours')), 0, 'and nothing twice');

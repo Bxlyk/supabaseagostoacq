@@ -149,7 +149,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}';
 
 select ok((select count(*) from public.seeker_profiles) >= 3, 'staff can read seeker profiles');
-select is((select count(*)::int from public.application_staff_notes), 1, 'staff can read staff notes');
+select is((select count(*)::int from public.application_staff_notes where application_id = 'c0000000-0000-0000-0000-0000000000c1'), 1, 'staff can read staff notes');
 select ok((select count(*) from public.messages) >= 1, 'staff can read chat messages');
 select lives_ok($$ insert into public.messages (thread_id, sender_id, body)
                    select id, '55555555-5555-5555-5555-555555555555', 'Happy to help, sending notes today.'
