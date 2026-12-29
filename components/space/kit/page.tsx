@@ -98,7 +98,7 @@ const TONES: Record<string, string> = {
 
 const STATUS_TONE: Record<string, keyof typeof TONES> = {
   completed: "good", scored: "good", paid: "good", approved: "good", filled: "good", hired: "good", yes: "good", done: "good",
-  active: "good", sent: "info", replied: "good", referred: "good", meeting: "good", offer: "good", published: "good",
+  active: "good", started: "good", converted: "good", did_not_start: "bad", left_during_guarantee: "bad", sent: "info", replied: "good", referred: "good", meeting: "good", offer: "good", published: "good",
   in_progress: "info", sourcing: "info", interviewing: "info", interview: "info", scheduled: "info", reviewing: "info", contacted: "info",
   submitted: "warn", received: "warn", pending: "warn", applied: "warn", requested: "warn", to_contact: "warn", urgent: "bad", high: "warn",
   rejected: "bad", declined: "bad", no: "bad", overdue: "bad", no_show: "bad",

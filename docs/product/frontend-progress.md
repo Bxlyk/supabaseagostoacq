@@ -24,6 +24,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-031 Assessments | `/app/assessments` and `/app/assessments/<id>`: start, resume, save, submit, server score and breakdown. Questions come from `api.assessment_questions`, which has no answer keys. |
 | FE-032 Cover letters | `/app/cover-letters`: generate from a match, application or typed job; write, edit, copy and delete. Linked from the job board and tracker. |
 | FE-033 Networking | `/app/networking`: contacts CRUD, outreach drafts by goal and channel, edit, mark sent (sets follow-up), delete. |
+| FE-040 Employer dashboard | `/employer`: `api.employer_dashboard` KPIs, review shortcut, job order status, next invoice, placements by code, interviews. |
 
 ## Needs backend
 
@@ -33,4 +34,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-Wave 4: FE-040 employer dashboard.
+FE-041 Employer job orders.

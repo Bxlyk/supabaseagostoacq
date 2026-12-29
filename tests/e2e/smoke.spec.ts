@@ -59,7 +59,9 @@ test.describe("staff", () => {
 test.describe("employer", () => {
   test("sees anonymous candidates only and is kept out of other areas", async ({ page }) => {
     await signInAs(page, "client");
-    await expect(page).toHaveURL(/\/employer\/candidates$/);
+    await expect(page).toHaveURL(/\/employer$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Hiring overview" })).toBeVisible();
+    await page.goto("/employer/candidates");
     await expect(page.getByRole("heading", { name: "Candidates to review" })).toBeVisible();
     // Needs `pnpm seed:demo`: the Acme demo employer has candidates in its queue.
     await expect(page.getByText(/^C-\d+$/).first()).toBeVisible();
@@ -72,7 +74,7 @@ test.describe("employer", () => {
 
     for (const path of ["/admin", "/staff", "/app"]) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/employer\/candidates$/);
+      await expect(page).toHaveURL(/\/employer$/);
     }
   });
 });
