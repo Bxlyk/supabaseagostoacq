@@ -1,4 +1,4 @@
-import { GraduationCap, Users, FileChartColumn, ClipboardCheck, Clock, ListTodo, MessageSquare, CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
+import { BookOpen, GraduationCap, Users, FileChartColumn, ClipboardCheck, Clock, ListTodo, MessageSquare, CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
 import type { BackOfficeRole } from "@/components/space/dashboard-shell-13/types";
 
 export type NavItem = {
@@ -25,6 +25,7 @@ const STAFFING: NavItem[] = [
   { title: "Timesheets & invoices", icon: Clock, href: "/staff/timesheets" },
   { title: "Assessments", icon: ClipboardCheck, href: "/staff/assessments" },
   { title: "Coaching", icon: GraduationCap, href: "/staff/coaching" },
+  { title: "Learning content", icon: BookOpen, href: "/staff/learning" },
 ];
 
 /** Only screens that exist are listed. */

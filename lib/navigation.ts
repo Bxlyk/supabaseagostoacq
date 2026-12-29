@@ -18,7 +18,7 @@ export type NavItem = { href: string; label: string; icon: NavIcon; desktopOnly?
 
 /** Secondary routes that highlight a parent nav item. */
 export const NAV_ALIASES: Record<string, string[]> = {
-  "/app/practice": ["/app/assessments", "/app/cover-letters", "/app/networking"],
+  "/app/practice": ["/app/assessments", "/app/cover-letters", "/app/networking", "/app/learning"],
   "/employer/invoices": ["/employer/timesheets"],
   "/employer/candidates": ["/employer/interviews"],
 };

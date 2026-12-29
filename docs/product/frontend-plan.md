@@ -69,7 +69,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 
 - [x] FE-060 Plans and coaching, display only (`/app/plans`)
 - [x] FE-062 Public resume share (`/r/<token>`)
-- [ ] FE-063 Learning hub (`/app/learning`)
+- [x] FE-063 Learning hub (`/app/learning`)
 
 ## Deferred
 

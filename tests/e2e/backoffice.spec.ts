@@ -139,3 +139,11 @@ test("staff schedules coaching", async ({ page }) => {
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Coaching scheduled.")).toBeVisible();
 });
+
+test("staff edits learning content", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/learning", "Learning content");
+  await page.getByRole("button", { name: "Edit Answering with STAR" }).click();
+  await page.getByRole("button", { name: "Save content" }).click();
+  await expect(page.getByText("Content saved.")).toBeVisible();
+});

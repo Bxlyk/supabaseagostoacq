@@ -159,3 +159,19 @@ test("seeker shares a resume and receives feedback", async ({ page, browser }) =
   await expect(guest.getByText("This link isn't active").last()).toBeVisible();
   await guest.close();
 });
+
+test("seeker completes a learning hub lesson", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/learning", "Learning hub");
+  await visit(page, "/app/learning/demo-resume-basics", "Resume basics");
+  const undo = page.getByRole("button", { name: "Mark not done" });
+  if (await undo.count()) {
+    await undo.click();
+    await expect(page.getByText("Marked not done.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Mark complete" }).click();
+  await expect(page.getByText("Marked complete.")).toBeVisible();
+  await visit(page, "/app/learning/demo-cover-letter-template", "Cover letter template");
+  await expect(page.getByText("Premium content")).toBeVisible();
+  await expect(page.getByText("Dear [name]")).toHaveCount(0);
+});

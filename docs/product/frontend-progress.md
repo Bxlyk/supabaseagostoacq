@@ -38,6 +38,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-056 User management | `/admin/users` lists accounts, changes roles through `setUserRole` and shows the role change log. |
 | FE-060 Plans and coaching | `/app/plans` shows usage, plan limits with placeholder prices and coaching requests. `/staff/coaching` schedules requests. No payments. |
 | FE-062 Public resume share | `/r/[token]` public resume with feedback form and a clear inactive-link message. Share link manager on `/app/resumes`. |
+| FE-063 Learning hub | `/app/learning` and `/app/learning/[slug]` with progress and premium gating on the server. `/staff/learning` edits and publishes content. |
 
 ## Needs backend
 
@@ -50,7 +51,8 @@ All backend migrations are applied on the live project and demo data is seeded. 
 - FE-056: no server action to invite staff or deactivate an account.
 - FE-060: no server action to mark a coaching session completed or to manage coaching packages.
 - FE-062: the public page can't list earlier comments, because no reader exists for them.
+- FE-063: premium learning content is only gated by the page; the database still lets any signed-in seeker read it.
 
 ## Next
 
-FE-063 Learning hub.
+All planned frontend slices are done. FE-024 and FE-061 wait for Phase 4.

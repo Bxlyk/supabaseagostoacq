@@ -12,6 +12,7 @@ export const SPACE_ART = {
   bag: `${CDN}/widgets/icon-office-bag.svg`,
   bank: `${CDN}/widgets/icon-bank.svg`,
   chart: `${CDN}/widgets/icon-pie-chart.svg`,
+  course: `${CDN}/blog/blog-img12.jpg`,
 } as const;
 
 export type SpaceArt = keyof typeof SPACE_ART;
