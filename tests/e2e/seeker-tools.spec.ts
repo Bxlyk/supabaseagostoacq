@@ -71,3 +71,21 @@ test("seeker takes an assessment", async ({ page }) => {
   await expect(heading).toHaveText("Problem solving");
   await expect(page.getByText("Your answers")).toBeVisible();
 });
+
+test("seeker creates, edits and deletes a cover letter", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/cover-letters", "Cover letters");
+  await page.getByRole("button", { name: "New letter" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Job", { exact: true }).selectOption("");
+  await dialog.getByLabel("Job title").fill("E2E Analyst");
+  await dialog.getByLabel("Company").fill("Test Co");
+  await dialog.getByRole("button", { name: "Write my own" }).click();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("E2E Analyst at Test Co");
+  await page.getByLabel("Letter", { exact: true }).fill("Dear hiring team, I would love to join.");
+  await page.getByRole("button", { name: "Save letter" }).click();
+  await expect(page.getByText("Letter saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Letter deleted.")).toBeVisible();
+});

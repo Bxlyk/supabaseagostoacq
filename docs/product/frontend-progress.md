@@ -22,11 +22,13 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-025 PDF export | Export PDF on `/app/resumes` saves pending edits and downloads a server-rendered PDF from `/app/resumes/<id>/pdf` (owner only). |
 | FE-030 Mock interview | `/app/practice` hub and `/app/practice/interviews/<id>`: start, save answers, browser voice dictation, finish, server feedback, past sessions. Answers lock after finishing. |
 | FE-031 Assessments | `/app/assessments` and `/app/assessments/<id>`: start, resume, save, submit, server score and breakdown. Questions come from `api.assessment_questions`, which has no answer keys. |
+| FE-032 Cover letters | `/app/cover-letters`: generate from a match, application or typed job; write, edit, copy and delete. Linked from the job board and tracker. |
 
 ## Needs backend
 
 - Mock interview feedback is only produced when the session finishes. Per-question feedback before finishing (mockup 5) needs a server action that grades one answer.
+- Hand-written cover letters can't be linked to a match or application; only `generateCoverLetter` sets that link.
 
 ## Next
 
-FE-032 cover letters.
+FE-033 networking.

@@ -621,7 +621,11 @@ function ApplicationDetailDialog({
             {application.reminder.note ? ` · ${application.reminder.note}` : ""}
           </p>
         )}
-        <DialogFooter className="flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-3 text-sm font-medium text-brand">
+          <Link href={`/app/cover-letters?job=app:${application.id}`}>Cover letter</Link>
+          <Link href={`/app/practice?job=app:${application.id}`}>Practice interview</Link>
+        </div>
+        <DialogFooter className="flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
             variant="outline"

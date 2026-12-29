@@ -41,6 +41,7 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | `forms-06` (Pro` | Mock interview and assessment question flow | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/forms-06/` |
 | `empty-state-03` (Pro` | Empty states across new screens | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/empty-state-03/` |
 | `dialog-block-08` (Pro` | Delete confirmations | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/dialog-block-08/` |
+| `note-application-01` (Pro` | Cover letters and networking list + editor | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/note-application-01/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 

@@ -370,9 +370,14 @@ export function JobBoard({
                       </Button>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <Button type="button" variant="ghost" size="sm" onClick={() => tailor(role)} disabled={pending} className="cursor-pointer">
-                        Tailor resume
-                      </Button>
+                      <div className="flex flex-wrap items-center">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => tailor(role)} disabled={pending} className="cursor-pointer">
+                          Tailor resume
+                        </Button>
+                        <Button type="button" variant="ghost" size="sm" onClick={() => router.push(`/app/cover-letters?job=match:${role.id}`)} className="cursor-pointer">
+                          Cover letter
+                        </Button>
+                      </div>
                       <div className="flex items-center gap-1">
                         <Button
                           type="button"
