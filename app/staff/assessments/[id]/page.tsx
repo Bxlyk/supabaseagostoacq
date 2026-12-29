@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { assessmentLabel } from "@/lib/assessments";
 import { requireRole } from "@/lib/auth/session";
-import { loadPeople, personName } from "@/lib/backoffice/people";
-import { formatDateTime, isUuid } from "@/lib/format";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
+import { nameOf } from "@/lib/backoffice/people";
+import { loadStaffAssessment } from "@/lib/data/admin";
+import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RegradeButton } from "@/components/space/backoffice/assessment-bank";
 import { BackOfficePage } from "@/components/space/backoffice/page";
@@ -16,28 +15,21 @@ export const metadata: Metadata = { title: "Assessment attempt" };
 export default async function StaffAssessmentPage({ params }: PageProps<"/staff/assessments/[id]">) {
   await requireRole(["staff", "admin"]);
   const { id } = await params;
-  if (!isUuid(id)) notFound();
-  const supabase = await createClient();
-  const [attempt, detail] = await Promise.all([
-    supabase.from("assessments").select("id, seeker_id, type, status, score, points, max_points, ai_feedback, started_at, submitted_at").eq("id", id).maybeSingle(),
-    supabase.schema("api").rpc("staff_assessment_detail", { p_assessment_id: id }),
-  ]);
-  const a = attempt.data;
-  if (!a) {
-    if (attempt.error) return <div className="p-6"><LoadError message={loadError(attempt.error, "Could not load this assessment.")} /></div>;
-    notFound();
+  const result = await loadStaffAssessment(id);
+  if (!result.ok) {
+    if (result.error === "Assessment not found.") notFound();
+    return <div className="p-6"><LoadError message={result.error} /></div>;
   }
-  const { people } = await loadPeople([a.seeker_id]);
-  const questions = [...(detail.data ?? [])].sort((x, y) => x.sort_order - y.sort_order);
+  const { assessment: a, candidate } = result.data;
+  const questions = [...result.data.questions].sort((x, y) => x.sort_order - y.sort_order);
   return (
     <BackOfficePage
-      title={personName(people, a.seeker_id)}
-      description={`${assessmentLabel(a.type)} assessment · ${people.get(a.seeker_id)?.code ?? ""}`}
+      title={nameOf(candidate)}
+      description={`${assessmentLabel(a.type)} assessment · ${candidate?.candidateCode ?? ""}`}
       back={{ href: "/staff/assessments", label: "Assessments" }}
       eyebrow={<StatusBadge status={a.status} />}
       actions={a.status === "submitted" ? <RegradeButton id={a.id} /> : undefined}
     >
-      <LoadError message={loadError(detail.error, "Could not load the answers.")} />
       <Panel title="Result">
         <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <Detail label="Score">{a.score ?? "—"}</Detail>

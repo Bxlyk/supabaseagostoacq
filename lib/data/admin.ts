@@ -115,15 +115,18 @@ export async function loadUser(userId: string) {
 export async function loadAssessmentBank(type?: string | null) {
   return loader(STAFF, "Could not load the question bank.", async (db) => {
     if (type && !oneOf(ASSESSMENT_TYPES, type)) stop("Pick an assessment.");
-    const [questions, waiting] = await Promise.all([
+    const [questions, waiting, recentRes] = await Promise.all([
       db.schema("api").rpc("staff_assessment_questions", { p_type: type || undefined }),
       db.from("assessments").select("id, seeker_id, type, status, submitted_at").eq("status", "submitted").order("submitted_at").limit(100),
+      db.from("assessments").select("id, seeker_id, type, status, score, started_at, submitted_at").order("started_at", { ascending: false }).limit(100),
     ]);
     const pending = rows(waiting);
-    const map = await people(db, pending.map((a) => a.seeker_id));
+    const recent = rows(recentRes);
+    const map = await people(db, [...pending, ...recent].map((a) => a.seeker_id));
     return {
       questions: rows(questions) ?? [],
       awaitingGrading: pending.map((a) => ({ ...a, candidate: person(map, a.seeker_id) })),
+      recent: recent.map((a) => ({ ...a, candidate: person(map, a.seeker_id) })),
     };
   });
 }

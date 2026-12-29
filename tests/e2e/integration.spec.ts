@@ -172,3 +172,24 @@ test("admin manages an invoice and placement rates", async ({ page }) => {
   await page.getByRole("button", { name: "Save rates" }).click();
   await expect(page.getByText("Rates saved.")).toBeVisible();
 });
+
+test("admin manages coaching packages and learning content", async ({ page }) => {
+  await signInAs(page, "admin");
+  await visit(page, "/staff/coaching", "Coaching");
+  const name = `Test package ${Date.now()}`;
+  await page.getByRole("button", { name: "New package" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Title").fill(name);
+  await dialog.getByLabel("Price ($)").fill("99");
+  await dialog.getByRole("button", { name: "Save package" }).click();
+  await expect(page.getByText("Package saved.")).toBeVisible();
+  await page.getByRole("button", { name: `Delete ${name}` }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Package deleted.")).toBeVisible();
+
+  await visit(page, "/staff/learning", "Learning content");
+  await page.getByRole("button", { name: "Unpublish Answering with STAR" }).click();
+  await expect(page.getByText("Content unpublished.")).toBeVisible();
+  await page.getByRole("button", { name: "Publish Answering with STAR", exact: true }).click();
+  await expect(page.getByText("Content published.")).toBeVisible();
+});

@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { BookOpen, Plus } from "lucide-react";
+import { deleteLearningContent, setLearningPublished } from "@/lib/actions/programs";
 import { saveLearningContent } from "@/lib/actions/seeker-tools";
 import { safeHttpUrl } from "@/lib/format";
 import { kindLabel, LEARNING_KINDS } from "@/lib/learning";
+import { Button } from "@/components/ui/button";
 import { DataTable, TitleCell } from "@/components/space/datatable-10/data-table";
+import { ConfirmDialog } from "@/components/space/dialog-block-08/confirm-dialog";
 import { ActionButton, AreaField, SelectField, TextField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 import { StatusBadge } from "@/components/space/kit/page";
@@ -19,7 +22,8 @@ const AUDIENCES = [
   { value: "all", label: "Everyone" },
 ];
 
-export function LearningEditor({ items }: { items: LearningItem[] }) {
+export function LearningEditor({ items, isAdmin }: { items: LearningItem[]; isAdmin: boolean }) {
+  const { pending, run, call } = useAction();
   const [editing, setEditing] = useState<LearningItem | "new" | null>(null);
   return (
     <>
@@ -44,9 +48,32 @@ export function LearningEditor({ items }: { items: LearningItem[] }) {
             id: "action",
             header: "Action",
             cell: (i) => (
-              <ActionButton size="sm" variant="outline" aria-label={`Edit ${i.title}`} onClick={() => setEditing(i)}>
-                Edit
-              </ActionButton>
+              <div className="flex gap-1">
+                <ActionButton size="sm" variant="outline" aria-label={`Edit ${i.title}`} onClick={() => setEditing(i)}>
+                  Edit
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  disabled={pending}
+                  aria-label={`${i.published ? "Unpublish" : "Publish"} ${i.title}`}
+                  onClick={() => run(() => setLearningPublished(i.id, !i.published), { success: i.published ? "Content unpublished." : "Content published." })}
+                >
+                  {i.published ? "Unpublish" : "Publish"}
+                </ActionButton>
+                {isAdmin && (
+                  <ConfirmDialog
+                    title="Delete this content?"
+                    name={i.title}
+                    trigger={
+                      <Button variant="ghost" size="sm" className="cursor-pointer rounded-full text-destructive" aria-label={`Delete ${i.title}`}>
+                        Delete
+                      </Button>
+                    }
+                    onConfirm={async () => Boolean(await call(() => deleteLearningContent(i.id), "Content deleted."))}
+                  />
+                )}
+              </div>
             ),
           },
         ]}
