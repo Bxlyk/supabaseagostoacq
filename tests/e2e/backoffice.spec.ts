@@ -100,3 +100,18 @@ test("staff manages timesheets, invoices, tasks and assessments", async ({ page 
   const attempt = page.locator('a[href^="/staff/assessments/"]').first();
   if (await attempt.count()) await visit(page, (await attempt.getAttribute("href"))!, /.+/);
 });
+
+test("admin browses reports and exports CSV", async ({ page }) => {
+  await signInAs(page, "admin");
+  await visit(page, "/admin/reports", "Reports");
+  for (const area of ["job-orders", "employers", "seekers", "ai", "revenue", "chat"]) await visit(page, `/admin/reports?area=${area}`, "Reports");
+  await page.getByRole("button", { name: "All time" }).click();
+  await expect(page).toHaveURL(/from=all/);
+  await page.getByRole("link", { name: /New seekers/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Job seekers" })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export Job seekers CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("seekers_detail_all.csv");
+  const res = await page.request.get("/admin/reports/csv?report=placements_detail");
+  expect(await res.text()).toMatch(/^Hired,Candidate,Code/);
+});

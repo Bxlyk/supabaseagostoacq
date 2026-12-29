@@ -62,7 +62,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 - [x] FE-052 Interviews calendar (`/staff/interviews`)
 - [x] FE-053 Staff inbox (`/staff/messages`)
 - [x] FE-054 Timesheets, invoices, tasks and assessment bank
-- [ ] FE-055 Admin reports with CSV (`/admin/reports`)
+- [x] FE-055 Admin reports with CSV (`/admin/reports`)
 - [ ] FE-056 User management (`/admin/users`)
 
 ## Wave 6 tickets
