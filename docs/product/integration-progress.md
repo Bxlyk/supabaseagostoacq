@@ -16,19 +16,10 @@ Log of merging `backend-support` into `integration` (from `frontend-build`) and 
 
 Left unused on purpose: `getReport`, `listReports`, `getNextCandidate`, `loadEmployerInvoice` and `loadCoverLetter` duplicate loaders the pages already use, and `loadMyRewrites` belongs to Phase 4.
 
-## Waiting for Rob
+## Live status
 
-These migrations are not applied to the live project. They were checked with `pnpm db:test:remote` and `pnpm db:types:pending`.
+On 2026-12-29, after Rob approved, `20261229180000_account_access.sql`, `20261229180100_report_date_ranges.sql` and `20261229180200_share_comments_and_premium_learning.sql` were applied to the live project. Types were regenerated and `pnpm db:test:remote` passed 744/744. `/auth/invite` on localhost ports 3000 and 3100 was added to the Supabase Auth redirect list.
 
-| Migration | pgTAP test | Until it is applied |
-| --- | --- | --- |
-| `20261229180000_account_access.sql` | `step16_account_access.test.sql` | Invite staff and Deactivate show "This feature is not available yet." No invite email is sent. |
-| `20261229180100_report_date_ranges.sql` | `step17_report_date_ranges.test.sql` | Summary reports show all-time numbers and say that date filtering starts with the next database update. |
-| `20261229180200_share_comments_and_premium_learning.sql` | `step18_share_comments_learning.test.sql` | Share comments stay private to the owner, and the learning hub keeps its server-side premium check. |
-
-After applying them, run `pnpm db:types`.
-
-- Staff invites redirect to `/auth/invite`. That URL must be allowed in the Supabase Auth redirect list; Supabase settings were not changed.
 - FE-024 and FE-061 stay for Phase 4. No payments or unlocked rewrite path were added.
 
 ## Checks

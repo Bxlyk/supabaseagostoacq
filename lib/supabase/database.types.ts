@@ -401,10 +401,7 @@ export type Database = {
         Args: { p_client_id: string; p_due_days?: number; p_through?: string }
         Returns: string
       }
-      staff_ensure_thread: {
-        Args: { p_owner_id: string }
-        Returns: string
-      }
+      staff_ensure_thread: { Args: { p_owner_id: string }; Returns: string }
       staff_inbox: {
         Args: { p_awaiting_only?: boolean; p_only_mine?: boolean }
         Returns: {
@@ -3485,7 +3482,36 @@ export type Database = {
           week_start: string | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "placements_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "hiring_funnel"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "placements_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "job_orders_summary"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "placements_job_order_id_fkey"
+            columns: ["job_order_id"]
+            isOneToOne: false
+            referencedRelation: "placements_detail"
+            referencedColumns: ["job_order_id"]
+          },
+          {
+            foreignKeyName: "timesheets_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices_detail"
+            referencedColumns: ["invoice_id"]
+          },
+        ]
       }
     }
     Functions: {
@@ -3497,6 +3523,12 @@ export type Database = {
           seeker_conversations: number | null
           unanswered: number | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "chat_summary"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       employers_summary_between: {
         Args: { p_from: string; p_to: string }
@@ -3508,6 +3540,12 @@ export type Database = {
           employers_without_job_orders: number | null
           yes_rate_pct: number | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "employers_summary"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       hiring_funnel_between: {
         Args: { p_from: string; p_to: string }
@@ -3521,6 +3559,12 @@ export type Database = {
           submitted: number | null
           title: string | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "hiring_funnel"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       kpis: {
         Args: { p_from: string; p_to: string }
@@ -3544,6 +3588,12 @@ export type Database = {
           scores: number | null
           seeker_id: string | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "resume_score_changes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       revenue_summary_between: {
         Args: { p_from: string; p_to: string }
@@ -3561,6 +3611,12 @@ export type Database = {
           subscriptions_canceled: number | null
           timesheet_billing: number | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "revenue_summary"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       seekers_by_stage_between: {
         Args: { p_from: string; p_to: string }
@@ -3568,6 +3624,12 @@ export type Database = {
           search_stage: string | null
           seekers: number | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "seekers_by_stage"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       time_to_fill_by_client_between: {
         Args: { p_from: string; p_to: string }
@@ -3579,6 +3641,12 @@ export type Database = {
           max_days_to_fill: number | null
           min_days_to_fill: number | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "time_to_fill_by_client"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
     }
     Enums: {

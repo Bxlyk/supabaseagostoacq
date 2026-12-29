@@ -194,7 +194,9 @@
       "http://localhost:3000/auth/callback",
       "http://localhost:3000/auth/callback?next=/reset-password",
       "http://localhost:3100/auth/callback",
-      "http://localhost:3100/auth/callback?next=/reset-password"
+      "http://localhost:3100/auth/callback?next=/reset-password",
+      "http://localhost:3000/auth/invite",
+      "http://localhost:3100/auth/invite"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,

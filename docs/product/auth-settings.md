@@ -9,7 +9,7 @@ Local Auth fixes that were approved are applied. Production URL, custom SMTP, an
 | Setting | Live value | Why it matters |
 | --- | --- | --- |
 | Site URL | `http://localhost:3100` | Confirmation and password-reset emails link here. This is the local dev port, not a production host. |
-| Redirect allow list | `http://localhost:3000/auth/callback`, `http://localhost:3000/auth/callback?next=/reset-password`, `http://localhost:3100/auth/callback`, `http://localhost:3100/auth/callback?next=/reset-password` | `/auth/callback` on any other host is rejected. |
+| Redirect allow list | `http://localhost:3000/auth/callback`, `http://localhost:3000/auth/callback?next=/reset-password`, `http://localhost:3100/auth/callback`, `http://localhost:3100/auth/callback?next=/reset-password`, `http://localhost:3000/auth/invite`, `http://localhost:3100/auth/invite` | `/auth/callback` on any other host is rejected. |
 | Email sender | Supabase default | About 2 emails per hour. Not enough for real sign-ups or resets. |
 | Minimum password length | 8 | Sign-up, reset, and settings use the same minimum. A 7-character sign-up is rejected with "Use at least 8 characters for your password." |
 | Required characters | none | |
@@ -23,6 +23,7 @@ Local Auth fixes that were approved are applied. Production URL, custom SMTP, an
 2. Add redirect URLs:
    - `https://<production-host>/auth/callback`
    - `https://<production-host>/auth/callback?next=/reset-password`
+   - `https://<production-host>/auth/invite`
    - keep the localhost 3100 callbacks for local dev
 3. Turn on custom SMTP and set the sender name and address Bria wants users to see.
 4. Turn on leaked-password protection in the Auth dashboard.
