@@ -56,8 +56,60 @@ Other back-office work named in the spec and work plan:
 - Invoices start as drafts, link only to the same employer's job order or placement, keep their amounts once sent, and only an admin can mark one paid. Cancelling or deleting a timesheet invoice returns its weeks to approved.
 - `reporting.employers_detail` counts each job order and review once. `reporting.invoices_detail` adds `invoice_type`, `reporting.revenue_summary` adds `timesheet_billing`, and `reporting.timesheets_detail` is new.
 
+## How the frontend calls the new code
+
+Every new server action returns `ActionResult<T>` from `lib/actions/result.ts`: `{ ok: true, data }` or `{ ok: false, error }`. Actions that return nothing give `{ ok: true }`. Show `error` to the user as is. Dates are `YYYY-MM-DD`; times are ISO timestamps. Pass `null` to clear an optional field.
+
+### Staff pipeline, job orders, interviews, inbox, tasks: `lib/actions/backoffice.ts`
+
+Staff and admin only.
+
+| Ticket | Call | Returns |
+| --- | --- | --- |
+| FE-050 | `createStaffJobOrder({ ...JobOrderInput, clientId, assignedStaffId?, status?: "received" \| "sourcing" })` | `{ jobOrderId, matches }` |
+| FE-050 | `updateStaffJobOrder(jobOrderId, JobOrderInput)` | |
+| FE-050 | `assignJobOrder(jobOrderId, staffId \| null)` | |
+| FE-050 | `cancelStaffJobOrder(jobOrderId, reason)` | |
+| FE-056 | `assignClientRecruiter(clientId, staffId \| null)` | |
+| FE-051 | `addCandidateToJobOrder(jobOrderId, seekerId)` | `{ applicationId }` |
+| FE-051 | `submitCandidate(applicationId, recruiterNote?)`, also resubmits a withdrawn review | `{ reviewId }` |
+| FE-051 | `updateRecruiterNote(reviewId, note \| null)` | |
+| FE-051 | `withdrawReview(reviewId)` | |
+| FE-052 | `scheduleStaffInterview(applicationId, { scheduledAt, durationMinutes, format, locationOrLink?, notes? })` | `{ interviewId }` |
+| FE-052 | `updateInterview(interviewId, same input)` | |
+| FE-052 | `saveInterviewNotes(interviewId, notes \| null)` | |
+| FE-053 | `startConversation(ownerId, body?)` | `{ threadId }` |
+| Tasks | `updateTask(taskId, { title?, description?, assignedTo?, relatedSeekerId?, relatedClientId?, relatedJobOrderId?, priority?, dueDate? })` | |
+| Tasks | `deleteTask(taskId)` | |
+
+`JobOrderInput` is the same shape employers use in `lib/actions/employer.ts`. Interview `locationOrLink` is visible to the employer; interview `notes` are visible to the candidate. Keep private notes in `saveStaffNote`.
+
+### Timesheets, invoices and placements: `lib/actions/billing.ts`
+
+| Ticket | Call | Who |
+| --- | --- | --- |
+| FE-054 | `setTimesheetDecision(timesheetId, "approve" \| "reject", note?)` | staff, admin |
+| FE-054 | `reopenTimesheet(timesheetId)` | staff, admin |
+| FE-054 | `createInvoice({ clientId, invoiceType?: "placement_fee" \| "other", description, dueDate, lines: [{ description, quantity, unitPrice, candidateCode? }], jobOrderId?, placementId? })` returns `{ invoiceId, invoiceNumber }` | staff, admin |
+| FE-054 | `updateInvoice(invoiceId, { description, dueDate, lines, jobOrderId?, placementId? })` | staff, admin |
+| FE-054 | `setInvoiceDueDate(invoiceId, dueDate)` | staff, admin |
+| FE-054 | `setInvoiceStatus(invoiceId, "overdue" \| "sent" \| "cancelled" \| "paid")` | `paid` admin only |
+| FE-054 | `deleteInvoice(invoiceId)` | admin |
+| Hires | `hireCandidate({ applicationId, hireDate, startDate?, payRate?, payPeriod?, feeAmount?, billRate?, note? })` returns `{ placementId }` | admin |
+| Hires | `changePlacementStatus(placementId, { status, statusDate?, note? })` | admin |
+| FE-054 | `setPlacementRates(placementId, { billRate?, payRate?, payPeriod? })` | admin |
+
+<!-- calls -->
+
+## Tests
+
+Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harness.cjs` loads the server modules with Supabase, auth and Next stubbed, so it needs no network or secrets.
+
 ## Decisions
 
 - Only the new types from `pnpm db:types:pending` were kept in `lib/supabase/database.types.ts`, because that script reformats the whole file and would collide with frontend edits.
 - Only admins record invoice payments. Staff can create, edit drafts, send, mark overdue and cancel.
 - Changing placement rates is admin-only, matching the other placement actions.
+- `app/staff/actions.ts` and `app/admin/hires/actions.ts` were left alone because they live under `app/`. New screens should use `submitCandidate`, `setApplicationStatus`, `scheduleStaffInterview`, `markNotificationsRead` from `lib/actions/messages.ts`, `hireCandidate` and `changePlacementStatus`.
+- Invoice totals are computed on the server from the lines. Timesheet invoices keep the lines `billTimesheets` created.
+- `setInvoiceStatus(id, "paid")` records a payment received outside the app. No payment provider is involved.
