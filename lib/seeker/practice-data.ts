@@ -1,7 +1,7 @@
 import "server-only";
+import { loadMockInterview, loadMockInterviews } from "@/lib/data/seeker";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
-import { loadError } from "@/lib/seeker/unavailable";
 
 export type PracticeSession = {
   id: string;
@@ -27,8 +27,6 @@ export type PracticeAnswer = {
 
 export type JobOption = { value: string; label: string; title: string; company: string };
 
-const SESSION_COLUMNS = "id, role_title, mode, status, overall_score, overall_feedback, started_at, completed_at, interview_session_answers(count)";
-
 type SessionRow = {
   id: string;
   role_title: string;
@@ -38,7 +36,7 @@ type SessionRow = {
   overall_feedback: string | null;
   started_at: string;
   completed_at: string | null;
-  interview_session_answers: { count: number }[];
+  questionCount: number;
 };
 
 function toSession(row: SessionRow): PracticeSession {
@@ -51,35 +49,37 @@ function toSession(row: SessionRow): PracticeSession {
     feedback: row.overall_feedback,
     startedAt: row.started_at,
     completedAt: row.completed_at,
-    questionCount: row.interview_session_answers[0]?.count ?? 0,
+    questionCount: row.questionCount,
   };
 }
 
+type JobRow = { id: string; job_title: string; company: string };
+
 /** Matches and applications a seeker can link a tool to. Values are `match:<id>` or `app:<id>`. */
-export async function loadJobOptions(): Promise<JobOption[]> {
+export function toJobOptions(apps: JobRow[], matches: JobRow[]): JobOption[] {
+  return [
+    ...apps.map((a) => ({ value: `app:${a.id}`, label: `Application · ${a.job_title} at ${a.company}`, title: a.job_title, company: a.company })),
+    ...matches.map((m) => ({ value: `match:${m.id}`, label: `Match · ${m.job_title} at ${m.company}`, title: m.job_title, company: m.company })),
+  ];
+}
+
+async function loadJobOptions(): Promise<JobOption[]> {
   const supabase = await createClient();
   const [apps, matches] = await Promise.all([
     supabase.from("applications").select("id, job_title, company").not("status", "in", "(withdrawn,declined)").order("status_changed_at", { ascending: false }).limit(50),
     supabase.from("job_matches").select("id, job_title, company").eq("is_hidden", false).eq("listing_status", "open").order("match_percentage", { ascending: false }).limit(50),
   ]);
-  return [
-    ...(apps.data ?? []).map((a) => ({ value: `app:${a.id}`, label: `Application · ${a.job_title} at ${a.company}`, title: a.job_title, company: a.company })),
-    ...(matches.data ?? []).map((m) => ({ value: `match:${m.id}`, label: `Match · ${m.job_title} at ${m.company}`, title: m.job_title, company: m.company })),
-  ];
+  return toJobOptions(apps.data ?? [], matches.data ?? []);
 }
 
 export async function loadPractice() {
   const supabase = await createClient();
-  const [sessions, plan, jobs, usage] = await Promise.all([
-    supabase.from("interview_sessions").select(SESSION_COLUMNS).order("started_at", { ascending: false }).limit(50),
-    supabase.from("search_plans").select("target_title").maybeSingle(),
-    loadJobOptions(),
-    supabase.schema("api").rpc("my_plan_usage"),
-  ]);
-  const allowance = usage.data?.find((row) => row.tool === "mock_interview");
+  const [hub, plan, jobs] = await Promise.all([loadMockInterviews(), supabase.from("search_plans").select("target_title").maybeSingle(), loadJobOptions()]);
+  const allowance = hub.ok ? hub.data.usage : null;
+  const sessions = hub.ok ? [...hub.data.inProgress, ...hub.data.past].sort((a, b) => b.started_at.localeCompare(a.started_at)) : [];
   return {
-    error: loadError(sessions.error, "Could not load your practice sessions."),
-    sessions: (sessions.data ?? []).map(toSession),
+    error: hub.ok ? null : hub.error,
+    sessions: sessions.map(toSession),
     targetTitle: plan.data?.target_title ?? "",
     jobs,
     remaining: allowance?.monthly_limit != null ? (allowance.remaining ?? 0) : null,
@@ -87,16 +87,15 @@ export async function loadPractice() {
 }
 
 export async function loadPracticeSession(id: string) {
-  const supabase = await createClient();
-  const [session, answers, past] = await Promise.all([
-    supabase.from("interview_sessions").select(SESSION_COLUMNS).eq("id", id).maybeSingle(),
-    supabase.from("interview_session_answers").select("id, position, question, answer, score, feedback, graded_at").eq("session_id", id).order("position"),
-    supabase.from("interview_sessions").select(SESSION_COLUMNS).eq("status", "completed").neq("id", id).order("completed_at", { ascending: false }).limit(5),
-  ]);
+  const [detail, hub] = await Promise.all([loadMockInterview(id), loadMockInterviews()]);
+  if (!detail.ok) {
+    return { error: detail.error === "Practice session not found." ? null : detail.error, session: null, answers: [], past: [] };
+  }
+  const { session, answers } = detail.data;
   return {
-    error: loadError(session.error ?? answers.error, "Could not load this practice session."),
-    session: session.data ? toSession(session.data) : null,
-    answers: (answers.data ?? []).map<PracticeAnswer>((row) => ({
+    error: null,
+    session: toSession({ ...session, questionCount: answers.length }),
+    answers: answers.map<PracticeAnswer>((row) => ({
       id: row.id,
       position: row.position,
       question: row.question,
@@ -105,7 +104,7 @@ export async function loadPracticeSession(id: string) {
       graded: Boolean(row.graded_at),
       feedback: parseFeedback(row.feedback),
     })),
-    past: (past.data ?? []).map(toSession),
+    past: (hub.ok ? hub.data.past : []).filter((p) => p.id !== id).slice(0, 5).map(toSession),
   };
 }
 

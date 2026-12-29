@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { getMyPlanUsage } from "@/lib/actions/plans";
 import { requireRole } from "@/lib/auth/session";
+import { loadPlans } from "@/lib/data/seeker";
 import { humanize } from "@/lib/format";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -26,18 +24,13 @@ const ORDER = Object.keys(TOOLS);
 const toolName = (t: string, n = 2) => (TOOLS[t] ?? [humanize(t), humanize(t)])[n === 1 ? 0 : 1];
 
 export default async function PlansPage() {
-  const user = await requireRole(["seeker"]);
-  const supabase = await createClient();
-  const [usage, limits, packages, sessions] = await Promise.all([
-    getMyPlanUsage(),
-    supabase.from("plan_limits").select("plan, tool, monthly_limit"),
-    supabase.from("coaching_packages").select("id, title, description, price_cents, session_count").eq("is_published", true).order("price_cents"),
-    supabase.from("coaching_sessions").select("id, package_id, status, scheduled_at, created_at, seeker_note, coaching_packages(title)").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(20),
-  ]);
-  const rows = usage.ok ? [...usage.data].sort((a, b) => ORDER.indexOf(a.tool) - ORDER.indexOf(b.tool)) : [];
-  const plan = rows[0]?.plan ?? "free";
+  await requireRole(["seeker"]);
+  const result = await loadPlans();
+  const data = result.ok ? result.data : { plan: "free", usage: [], limits: [], packages: [], sessions: [] };
+  const rows = data.usage.map((r) => ({ ...r, monthlyLimit: r.monthly_limit })).sort((a, b) => ORDER.indexOf(a.tool) - ORDER.indexOf(b.tool));
+  const plan = data.plan;
   const features = (p: string) =>
-    (limits.data ?? [])
+    data.limits
       .filter((l) => l.plan === p)
       .sort((a, b) => ORDER.indexOf(a.tool) - ORDER.indexOf(b.tool))
       .map((l) => (l.monthly_limit == null ? `Unlimited ${toolName(l.tool)}` : `${l.monthly_limit} ${toolName(l.tool, l.monthly_limit)} a month`));
@@ -56,7 +49,7 @@ export default async function PlansPage() {
           </span>
         }
       />
-      <LoadError message={!usage.ok ? usage.error : loadError(limits.error ?? packages.error ?? sessions.error, "Could not load your plan.")} />
+      <LoadError message={result.ok ? null : result.error} />
       {rows.length > 0 && (
         <Panel title="This month" eyebrow={`${humanize(plan)} plan usage`}>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -122,8 +115,8 @@ export default async function PlansPage() {
         ]}
       />
       <Coaching
-        packages={(packages.data ?? []).map((p) => ({ id: p.id, title: p.title, description: p.description, priceCents: p.price_cents, sessions: p.session_count }))}
-        sessions={(sessions.data ?? []).map((s) => ({
+        packages={data.packages.map((p) => ({ id: p.id, title: p.title, description: p.description, priceCents: p.price_cents, sessions: p.session_count }))}
+        sessions={data.sessions.map((s) => ({
           id: s.id,
           packageId: s.package_id,
           title: s.coaching_packages?.title ?? "Coaching session",

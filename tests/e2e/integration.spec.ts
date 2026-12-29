@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+import { signInAs, visit } from "./helpers";
+
+test("seeker links a hand-written letter and writes outreach", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/cover-letters", "Cover letters");
+  await page.getByRole("button", { name: "New letter" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Job", { exact: true }).selectOption({ index: 0 });
+  await dialog.getByRole("button", { name: "Write my own" }).click();
+  await expect(page.getByText("Letter created.")).toBeVisible();
+  await expect(page.getByText(/Linked to an? /)).toBeVisible();
+  await page.getByLabel("Linked job").selectOption("");
+  await expect(page.getByText("Letter unlinked.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Letter deleted.")).toBeVisible();
+
+  await visit(page, "/app/networking", "Networking");
+  await page.getByRole("button", { name: "Write my own" }).click();
+  await page.getByRole("dialog").getByLabel("Message").fill("Hello from the integration test.");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Draft saved.")).toBeVisible();
+  const card = page.getByTestId("outreach").filter({ has: page.locator("textarea", { hasText: "Hello from the integration test." }) });
+  await card.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Message deleted.")).toBeVisible();
+});
+
+test("seeker scores one mock interview answer", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/practice", "Practice");
+  const links = await page.locator('a[href^="/app/practice/interviews/"]').evaluateAll((all) => [...new Set(all.map((a) => a.getAttribute("href")!))]);
+  for (const href of links) {
+    await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const score = page.getByRole("button", { name: "Score this answer" });
+    if (!(await score.count())) continue;
+    await page.getByLabel("Your answer").fill("I trained four new pickers and cut errors by 15% in two months.");
+    await score.click();
+    await expect(page.getByText(/Answer scored \d+%/)).toBeVisible();
+    await expect(page.getByLabel("Your answer")).toBeDisabled();
+    await expect(page.getByText("Answer locked")).toBeVisible();
+    return;
+  }
+  test.skip(true, "No open practice answer left.");
+});
+
+test("seeker opens application history and manages a share link", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await page.goto("/app/applications");
+  await expect(page.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
+  await page.locator('[data-slot="card"][role="button"]').first().click();
+  await page.getByRole("link", { name: "History and reminders" }).click();
+  await expect(page.getByRole("heading", { name: "Status history" })).toBeVisible();
+  await visit(page, new URL(page.url()).pathname, /.+/);
+
+  await visit(page, "/app/resumes", "Resume");
+  const links = page.locator('a[href^="/r/"]');
+  const before = await links.count();
+  await page.getByRole("button", { name: "New share link" }).click();
+  await page.getByRole("button", { name: "Create link" }).click();
+  await expect(links).toHaveCount(before + 1);
+  await page.getByRole("button", { name: "Change expiry" }).first().click();
+  await page.getByLabel("Keep active for").selectOption("90");
+  await page.getByRole("button", { name: "Save expiry" }).click();
+  await expect(page.getByText(/Link now expires/)).toBeVisible();
+  await page.getByRole("button", { name: "Delete link" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete link" }).click();
+  await expect(page.getByText("Link deleted.")).toBeVisible();
+});

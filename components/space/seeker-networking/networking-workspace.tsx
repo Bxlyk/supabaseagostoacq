@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarClock, ExternalLink, Mail, Pencil, Plus, Send, Sparkles } from "lucide-react";
 import { deleteContact, deleteOutreach, generateOutreach, markOutreachSent, saveContact, updateOutreach } from "@/lib/actions/seeker-tools";
+import { createOutreach, setContactStatus } from "@/lib/actions/seeker-workspace";
 import { zonedDateKey } from "@/lib/backoffice/time";
 import { formatDate, humanize, safeHttpUrl } from "@/lib/format";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -13,7 +14,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/space/dialog-block-08/confirm-dialog";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { ActionButton, AreaField, CopyButton, FormError, SelectField, TextField, useAction } from "@/components/space/kit/actions";
-import { AiNote, StatusBadge } from "@/components/space/kit/page";
+import { FormDialog } from "@/components/space/kit/form-dialog";
+import { AiNote, Panel, StatusBadge } from "@/components/space/kit/page";
 import { SplitWorkspace, toneClasses, type Tone } from "@/components/space/note-application-01/split-workspace";
 import { initialsOf } from "@/components/space/portal-shell/nav-icons";
 import { cn } from "@/lib/utils";
@@ -85,6 +87,13 @@ export function NetworkingWorkspace({ contacts, messages }: { contacts: Contact[
       ) : (
         <EmptyState title="No contacts yet" description="Add people who can refer you or share advice, then draft outreach." action={{ label: "Add contact", onClick: () => setEditing("new") }} />
       )}
+      {messages.some((m) => !m.contactId) && (
+        <Panel title="Other messages" eyebrow="No contact">
+          {messages.filter((m) => !m.contactId).map((m) => (
+            <OutreachCard key={`${m.id}-${m.status}`} message={m} />
+          ))}
+        </Panel>
+      )}
       {editing && (
         <ContactDialog
           contact={editing === "new" ? null : editing}
@@ -103,6 +112,7 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
   const { pending, error, run, call } = useAction();
   const [goal, setGoal] = useState("referral");
   const [channel, setChannel] = useState(contact.email && !contact.linkedinUrl ? "email" : "linkedin");
+  const [writing, setWriting] = useState(false);
   const linkedin = safeHttpUrl(contact.linkedinUrl);
 
   return (
@@ -138,6 +148,18 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
         </div>
       </div>
 
+      <SelectField
+        label="Status"
+        className="sm:max-w-xs"
+        value={contact.status}
+        disabled={pending}
+        options={STATUSES}
+        onChange={(e) => {
+          const next = e.target.value;
+          run(() => setContactStatus(contact.id, next), { success: "Status updated." });
+        }}
+      />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-muted p-3 text-sm">
           <p className="text-xs text-muted-foreground">Last contacted</p>
@@ -163,9 +185,14 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <SelectField label="Goal" value={goal} onChange={(e) => setGoal(e.target.value)} options={GOALS} />
           <SelectField label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)} options={CHANNELS} />
-          <ActionButton type="submit" pending={pending} className="h-10">
-            {!pending && <Sparkles />} Generate
-          </ActionButton>
+          <div className="flex flex-wrap gap-2">
+            <ActionButton variant="outline" disabled={pending} className="h-10" onClick={() => setWriting(true)}>
+              <Pencil /> Write my own
+            </ActionButton>
+            <ActionButton type="submit" pending={pending} className="h-10">
+              {!pending && <Sparkles />} Generate
+            </ActionButton>
+          </div>
         </div>
         <FormError message={error} />
         <AiNote />
@@ -178,7 +205,29 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
           <OutreachCard key={`${m.id}-${m.status}`} message={m} />
         ))}
       </div>
+      {writing && <WriteOutreach contact={contact} goal={goal} channel={channel} onClose={() => setWriting(false)} />}
     </div>
+  );
+}
+
+function WriteOutreach({ contact, goal, channel, onClose }: { contact: Contact; goal: string; channel: string; onClose: () => void }) {
+  const { pending, error, run } = useAction();
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  return (
+    <FormDialog
+      title={`Write to ${contact.fullName}`}
+      description={`${humanize(goal)} · ${channel === "linkedin" ? "LinkedIn" : "Email"}`}
+      onClose={onClose}
+      submitLabel="Save draft"
+      pending={pending}
+      error={error}
+      disabled={!body.trim()}
+      onSubmit={() => run(() => createOutreach({ contactId: contact.id, goal, channel, subject, body }), { success: "Draft saved.", then: onClose })}
+    >
+      {channel === "email" && <TextField label="Subject" maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} />}
+      <AreaField label="Message" rows={7} maxLength={5000} value={body} onChange={(e) => setBody(e.target.value)} />
+    </FormDialog>
   );
 }
 
@@ -190,7 +239,7 @@ function OutreachCard({ message }: { message: Outreach }) {
   const save = () => updateOutreach(message.id, { body, ...(message.channel === "email" && { subject }) });
 
   return (
-    <div className={cn("flex flex-col gap-3 rounded-xl p-4", toneClasses[sent ? "teal" : "primary"])}>
+    <div data-testid="outreach" className={cn("flex flex-col gap-3 rounded-xl p-4", toneClasses[sent ? "teal" : "primary"])}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="font-medium">
           {humanize(message.goal)} · {message.channel === "linkedin" ? "LinkedIn" : "Email"}

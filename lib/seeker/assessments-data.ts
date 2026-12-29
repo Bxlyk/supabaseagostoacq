@@ -1,8 +1,6 @@
 import "server-only";
 import { RETAKE_DAYS } from "@/lib/assessments";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/lib/supabase/database.types";
+import { loadAssessment as readAssessment, loadAssessments as readAssessments } from "@/lib/data/seeker";
 
 export type AssessmentAttempt = {
   id: string;
@@ -26,8 +24,6 @@ export type AssessmentQuestion = {
   answer: number | string | null;
   result: { points: number; maxPoints: number; feedback: string | null } | null;
 };
-
-const COLUMNS = "id, type, status, score, points, max_points, ai_feedback, started_at, submitted_at";
 
 type Row = {
   id: string;
@@ -58,39 +54,26 @@ function toAttempt(row: Row): AssessmentAttempt {
 }
 
 export async function loadAssessments() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("assessments").select(COLUMNS).order("started_at", { ascending: false }).limit(100);
-  return { error: loadError(error, "Could not load your assessments."), attempts: (data ?? []).map(toAttempt) };
+  const result = await readAssessments();
+  if (!result.ok) return { error: result.error, attempts: [] };
+  const attempts = result.data.flatMap((t) => [...(t.open ? [t.open] : []), ...t.attempts]).sort((a, b) => b.started_at.localeCompare(a.started_at));
+  return { error: null, attempts: attempts.map(toAttempt) };
 }
 
 export async function loadAssessment(id: string) {
-  const supabase = await createClient();
-  const [attempt, questions] = await Promise.all([
-    supabase.from("assessments").select(`${COLUMNS}, question_results`).eq("id", id).maybeSingle(),
-    supabase.schema("api").rpc("assessment_questions", { p_assessment_id: id }),
-  ]);
-  const results = asObject(attempt.data?.question_results ?? null);
+  const result = await readAssessment(id);
+  if (!result.ok) return { error: result.error === "Assessment not found." ? null : result.error, attempt: null, questions: [] };
   return {
-    error: loadError(attempt.error ?? questions.error, "Could not load this assessment."),
-    attempt: attempt.data ? toAttempt(attempt.data) : null,
-    questions: (questions.data ?? []).map<AssessmentQuestion>((q) => {
-      const r = asObject(results[q.question_id] ?? null);
-      return {
-        id: q.question_id,
-        kind: q.kind,
-        prompt: q.prompt,
-        choices: q.choices ?? [],
-        points: q.points,
-        answer: typeof q.answer === "number" || typeof q.answer === "string" ? q.answer : null,
-        result:
-          typeof r.points === "number"
-            ? { points: r.points, maxPoints: typeof r.max_points === "number" ? r.max_points : q.points, feedback: typeof r.feedback === "string" && r.feedback ? r.feedback : null }
-            : null,
-      };
-    }),
+    error: null,
+    attempt: toAttempt(result.data.assessment),
+    questions: result.data.questions.map<AssessmentQuestion>((q) => ({
+      id: q.question_id,
+      kind: q.kind,
+      prompt: q.prompt,
+      choices: q.choices ?? [],
+      points: q.points,
+      answer: typeof q.answer === "number" || typeof q.answer === "string" ? q.answer : null,
+      result: q.result && { ...q.result, feedback: q.result.feedback || null },
+    })),
   };
-}
-
-function asObject(value: Json | null): Record<string, Json | undefined> {
-  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }

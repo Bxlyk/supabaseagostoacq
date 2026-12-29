@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Check, ExternalLink, Link2, RotateCcw } from "lucide-react";
+import { CalendarClock, Check, ExternalLink, Link2, RotateCcw } from "lucide-react";
 import { createResumeShare, deleteShareComment, resolveShareComment, revokeResumeShare, setResumeShareComments } from "@/lib/actions/seeker-tools";
+import { deleteResumeShare, setResumeShareExpiry } from "@/lib/actions/seeker-workspace";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,9 @@ const noop = () => () => {};
 export function ShareManager({ shares, resumes }: { shares: ShareLink[]; resumes: { id: string; title: string; hasFile: boolean }[] }) {
   const { pending, run, call } = useAction();
   const [creating, setCreating] = useState(false);
+  const [extending, setExtending] = useState<ShareLink | null>(null);
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
-  const visible = shares.filter((s) => s.state === "active" || s.comments.length > 0);
+  const visible = shares.filter((s) => s.state !== "revoked" || s.comments.length > 0);
   return (
     <Panel
       title="Share links"
@@ -85,6 +87,26 @@ export function ShareManager({ shares, resumes }: { shares: ShareLink[]; resumes
                   />
                 </div>
               )}
+              <div className="flex flex-wrap items-center gap-2">
+                {s.state !== "revoked" && (
+                  <ActionButton size="sm" variant="outline" onClick={() => setExtending(s)}>
+                    <CalendarClock /> {active ? "Change expiry" : "Extend link"}
+                  </ActionButton>
+                )}
+                <ConfirmDialog
+                  title="Delete this link?"
+                  name={s.resumeTitle}
+                  description="The link stops working and its comments are removed."
+                  confirmLabel="Delete link"
+                  impact={s.comments.length ? [{ label: "Comments", count: s.comments.length }] : undefined}
+                  trigger={
+                    <Button variant="ghost" size="sm" className="cursor-pointer rounded-full text-destructive">
+                      Delete link
+                    </Button>
+                  }
+                  onConfirm={async () => Boolean(await call(() => deleteResumeShare(s.id), "Link deleted."))}
+                />
+              </div>
               {s.comments.length > 0 && (
                 <ul className="flex flex-col gap-2 border-t pt-3">
                   {s.comments.map((c) => (
@@ -110,6 +132,7 @@ export function ShareManager({ shares, resumes }: { shares: ShareLink[]; resumes
         })}
       </ul>
       {creating && <NewShare resumes={resumes} onClose={() => setCreating(false)} />}
+      {extending && <ShareExpiry share={extending} onClose={() => setExtending(null)} />}
     </Panel>
   );
 }
@@ -134,6 +157,24 @@ function NewShare({ resumes, onClose }: { resumes: { id: string; title: string; 
       {resume?.hasFile && <p className="rounded-lg bg-chart-3/10 p-3 text-sm">The text from your uploaded file will be visible, including any phone number or email in it.</p>}
       <SelectField label="Link lasts" value={days} onChange={(e) => setDays(e.target.value)} options={["7", "30", "90"].map((d) => ({ value: d, label: `${d} days` }))} />
       <ToggleRow title="Allow comments" description="Reviewers can leave feedback only you can see." checked={comments} onCheckedChange={setComments} />
+    </FormDialog>
+  );
+}
+
+function ShareExpiry({ share, onClose }: { share: ShareLink; onClose: () => void }) {
+  const { pending, error, run } = useAction();
+  const [days, setDays] = useState("30");
+  return (
+    <FormDialog
+      title="Change link expiry"
+      description={share.resumeTitle}
+      onClose={onClose}
+      submitLabel="Save expiry"
+      pending={pending}
+      error={error}
+      onSubmit={() => run(() => setResumeShareExpiry(share.id, Number(days)), { success: (r) => `Link now expires ${formatDate(r.data.expiresAt)}.`, then: onClose })}
+    >
+      <SelectField label="Keep active for" value={days} onChange={(e) => setDays(e.target.value)} options={["7", "30", "90", "180"].map((d) => ({ value: d, label: `${d} days from today` }))} />
     </FormDialog>
   );
 }

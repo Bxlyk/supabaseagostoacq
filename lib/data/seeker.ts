@@ -1,10 +1,10 @@
 import "server-only";
 import { isId, isObject, oneOf } from "@/lib/actions/validate";
+import { RETAKE_DAYS } from "@/lib/assessments";
 import { PAGE_LIMIT, loader, one, rows, stop } from "@/lib/data/shared";
 
 const SEEKER = ["seeker"] as const;
 const ASSESSMENT_TYPES = ["skills", "problem_solving", "critical_thinking"] as const;
-const RETAKE_DAYS = 7;
 const LEARNING_KINDS = ["lesson", "template", "guide", "video"] as const;
 
 function needId(id: unknown, missing: string): string {
@@ -38,10 +38,10 @@ export async function loadApplicationDetail(applicationId: string) {
 export async function loadMockInterviews() {
   return loader(SEEKER, "Could not load your practice sessions.", async (db, user) => {
     const [sessions, usage] = await Promise.all([
-      db.from("interview_sessions").select("id, role_title, mode, status, overall_score, overall_feedback, started_at, completed_at, job_match_id, application_id").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
+      db.from("interview_sessions").select("id, role_title, mode, status, overall_score, overall_feedback, started_at, completed_at, job_match_id, application_id, interview_session_answers(count)").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
       db.schema("api").rpc("my_plan_usage"),
     ]);
-    const list = rows(sessions);
+    const list = rows(sessions).map(({ interview_session_answers: answers, ...s }) => ({ ...s, questionCount: answers?.[0]?.count ?? 0 }));
     return {
       inProgress: list.filter((s) => s.status === "in_progress"),
       past: list.filter((s) => s.status === "completed"),
@@ -66,7 +66,7 @@ export async function loadMockInterview(sessionId: string) {
 export async function loadAssessments() {
   return loader(SEEKER, "Could not load your assessments.", async (db, user) => {
     const attempts = rows(
-      await db.from("assessments").select("id, type, status, score, started_at, submitted_at, scored_at").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
+      await db.from("assessments").select("id, type, status, score, points, max_points, ai_feedback, started_at, submitted_at, scored_at").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
     );
     const now = Date.now();
     return ASSESSMENT_TYPES.map((type) => {
@@ -79,6 +79,7 @@ export async function loadAssessments() {
       return {
         type,
         openAttemptId: open?.id ?? null,
+        open,
         latest: last,
         bestScore: done.reduce<number | null>((best, a) => (a.score != null && (best == null || a.score > best) ? a.score : best), null),
         retakeAt: waiting ? new Date(retakeAt).toISOString() : null,
@@ -117,9 +118,9 @@ export async function loadAssessment(assessmentId: string) {
 export async function loadCoverLetters() {
   return loader(SEEKER, "Could not load your cover letters.", async (db, user) => {
     const [letters, matches, applications] = await Promise.all([
-      db.from("cover_letters").select("id, title, job_title, company, tone, source, job_match_id, application_id, updated_at").eq("seeker_id", user.id).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
-      db.from("job_matches").select("id, job_title, company").eq("seeker_id", user.id).eq("listing_status", "open").order("match_percentage", { ascending: false }).limit(50),
-      db.from("applications").select("id, job_title, company").eq("seeker_id", user.id).order("status_changed_at", { ascending: false }).limit(50),
+      db.from("cover_letters").select("id, title, body, job_title, company, tone, source, job_match_id, application_id, updated_at").eq("seeker_id", user.id).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
+      db.from("job_matches").select("id, job_title, company").eq("seeker_id", user.id).eq("is_hidden", false).eq("listing_status", "open").order("match_percentage", { ascending: false }).limit(50),
+      db.from("applications").select("id, job_title, company").eq("seeker_id", user.id).not("status", "in", "(withdrawn,declined)").order("status_changed_at", { ascending: false }).limit(50),
     ]);
     return { letters: rows(letters), matches: rows(matches), applications: rows(applications) };
   });
@@ -135,7 +136,7 @@ export async function loadCoverLetter(coverLetterId: string) {
 export async function loadNetworking() {
   return loader(SEEKER, "Could not load your network.", async (db, user) => {
     const [contacts, messages] = await Promise.all([
-      db.from("networking_contacts").select("*").eq("seeker_id", user.id).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
+      db.from("networking_contacts").select("*").eq("seeker_id", user.id).order("next_follow_up_at", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(PAGE_LIMIT),
       db.from("outreach_messages").select("*").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(PAGE_LIMIT),
     ]);
     const outreach = rows(messages);
@@ -154,7 +155,7 @@ export async function loadPlans() {
       db.from("plan_limits").select("plan, tool, monthly_limit").order("plan").order("tool"),
       db.from("subscriptions").select("plan, status, current_period_end, canceled_at").eq("seeker_id", user.id).maybeSingle(),
       db.from("coaching_packages").select("id, slug, title, description, price_cents, session_count").eq("is_published", true).order("price_cents"),
-      db.from("coaching_sessions").select("id, package_id, status, scheduled_at, seeker_note, created_at").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(50),
+      db.from("coaching_sessions").select("id, package_id, status, scheduled_at, seeker_note, created_at, coaching_packages(title)").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(50),
     ]);
     const usageRows = rows(usage) ?? [];
     return {

@@ -622,6 +622,7 @@ function ApplicationDetailDialog({
           </p>
         )}
         <div className="flex flex-wrap gap-3 text-sm font-medium text-brand">
+          <Link href={`/app/applications/${application.id}`}>History and reminders</Link>
           <Link href={`/app/cover-letters?job=app:${application.id}`}>Cover letter</Link>
           <Link href={`/app/practice?job=app:${application.id}`}>Practice interview</Link>
         </div>

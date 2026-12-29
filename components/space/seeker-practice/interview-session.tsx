@@ -3,8 +3,9 @@
 import { LinkButton } from "@/components/space/kit/link-button";
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, Mic, Minus, Plus, RotateCcw, Square } from "lucide-react";
+import { Lock, Mic, Minus, Plus, RotateCcw, Sparkles, Square } from "lucide-react";
 import { deleteMockInterview, finishMockInterview, saveInterviewAnswer } from "@/lib/actions/seeker-tools";
+import { gradeInterviewAnswer, type AnswerFeedbackResult } from "@/lib/actions/seeker-workspace";
 import { formatDate } from "@/lib/format";
 import type { PracticeAnswer, PracticeSession } from "@/lib/seeker/practice-data";
 import { useDictation } from "@/hooks/use-dictation";
@@ -18,8 +19,34 @@ import { ActionButton, FormError, useAction } from "@/components/space/kit/actio
 import { AiNote, PageHeading, Panel } from "@/components/space/kit/page";
 import { ScoreRing } from "@/components/space/seeker-practice/score-ring";
 
-export function InterviewSession({ session, answers, past }: { session: PracticeSession; answers: PracticeAnswer[]; past: PracticeSession[] }) {
+function AnswerFeedback({ feedback }: { feedback: NonNullable<PracticeAnswer["feedback"]> }) {
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      {feedback.feedback && <p>{feedback.feedback}</p>}
+      {feedback.strengths.map((s) => (
+        <p key={s} className="flex gap-2">
+          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint" />
+          {s}
+        </p>
+      ))}
+      {feedback.improvements.map((s) => (
+        <p key={s} className="flex gap-2">
+          <Minus className="mt-0.5 size-4 shrink-0 rounded-full bg-chart-3/20 p-0.5 text-[#9a6200]" />
+          {s}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function ScoreChip({ score }: { score: number }) {
+  return <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm text-[#04855f]">{score} / 100</span>;
+}
+
+export function InterviewSession({ session, answers: loaded, past }: { session: PracticeSession; answers: PracticeAnswer[]; past: PracticeSession[] }) {
   const { pending, error, run, call, router } = useAction();
+  const [graded, setGraded] = useState<Record<string, AnswerFeedbackResult>>({});
+  const answers = loaded.map((a) => (graded[a.id] ? { ...a, graded: true, score: graded[a.id].score, feedback: graded[a.id] } : a));
   const finished = session.status !== "in_progress";
   const firstOpen = Math.max(0, answers.findIndex((a) => !a.answer.trim()));
   const [index, setIndex] = useState(firstOpen);
@@ -51,6 +78,19 @@ export function InterviewSession({ session, answers, past }: { session: Practice
       then: () => {
         setDirection(next > index ? 1 : -1);
         setIndex(next);
+      },
+    });
+  };
+
+  const grade = () => {
+    if (!current) return;
+    dictation.stop();
+    const value = drafts[current.id] ?? "";
+    run(() => gradeInterviewAnswer(current.id, value), {
+      success: (result) => `Answer scored ${result.data.score}%.`,
+      then: (result) => {
+        setSaved((s) => ({ ...s, [current.id]: value }));
+        setGraded((g) => ({ ...g, [current.id]: result.data }));
       },
     });
   };
@@ -121,28 +161,12 @@ export function InterviewSession({ session, answers, past }: { session: Practice
               </StepDone>
               <AiNote>Feedback is generated on the server by the placeholder model for now.</AiNote>
               {answers.map((a) => (
-                <Panel key={a.id} eyebrow={`Question ${a.position}`} title={a.question} action={a.score != null ? <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm text-[#04855f]">{a.score} / 100</span> : null}>
+                <Panel key={a.id} eyebrow={`Question ${a.position}`} title={a.question} action={a.score != null ? <ScoreChip score={a.score} /> : null}>
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Lock className="size-3" /> Answer locked
                   </p>
                   <p className="rounded-2xl bg-muted p-3 text-sm whitespace-pre-wrap">{a.answer || "No answer."}</p>
-                  {a.feedback && (
-                    <div className="flex flex-col gap-2 text-sm">
-                      {a.feedback.feedback && <p>{a.feedback.feedback}</p>}
-                      {a.feedback.strengths.map((s) => (
-                        <p key={s} className="flex gap-2">
-                          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint" />
-                          {s}
-                        </p>
-                      ))}
-                      {a.feedback.improvements.map((s) => (
-                        <p key={s} className="flex gap-2">
-                          <Minus className="mt-0.5 size-4 shrink-0 rounded-full bg-chart-3/20 p-0.5 text-[#9a6200]" />
-                          {s}
-                        </p>
-                      ))}
-                    </div>
-                  )}
+                  {a.feedback && <AnswerFeedback feedback={a.feedback} />}
                 </Panel>
               ))}
             </>
@@ -172,20 +196,39 @@ export function InterviewSession({ session, answers, past }: { session: Practice
                   placeholder="Tell the story in a few sentences."
                   className="min-h-36 rounded-lg border-border bg-transparent shadow-none focus-visible:ring-1"
                 />
-                {dictation.supported ? (
-                  <Button
-                    type="button"
-                    variant={dictation.listening ? "destructive" : "outline"}
-                    onClick={dictation.listening ? dictation.stop : dictation.start}
-                    className="h-10 w-fit cursor-pointer rounded-full px-5"
-                  >
-                    <Mic />
-                    {dictation.listening ? "Stop listening" : "Answer by voice"}
-                  </Button>
+                {current.graded ? (
+                  <div className="flex flex-col gap-3 rounded-2xl border border-border p-4" aria-live="polite">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Lock className="size-3" /> Answer locked
+                      </p>
+                      {current.score != null && <ScoreChip score={current.score} />}
+                    </div>
+                    {current.feedback && <AnswerFeedback feedback={current.feedback} />}
+                    <AiNote>Feedback is generated on the server by the placeholder model for now.</AiNote>
+                  </div>
                 ) : (
-                  session.mode === "voice" && <p className="text-xs text-muted-foreground">Voice input isn&apos;t supported in this browser. Type your answer instead.</p>
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {dictation.supported && (
+                        <Button
+                          type="button"
+                          variant={dictation.listening ? "destructive" : "outline"}
+                          onClick={dictation.listening ? dictation.stop : dictation.start}
+                          className="h-10 w-fit cursor-pointer rounded-full px-5"
+                        >
+                          <Mic />
+                          {dictation.listening ? "Stop listening" : "Answer by voice"}
+                        </Button>
+                      )}
+                      <ActionButton variant="outline" className="h-10" disabled={pending || !answered[index]} onClick={grade}>
+                        <Sparkles /> Score this answer
+                      </ActionButton>
+                    </div>
+                    {!dictation.supported && session.mode === "voice" && <p className="text-xs text-muted-foreground">Voice input isn&apos;t supported in this browser. Type your answer instead.</p>}
+                    <p className="text-xs text-muted-foreground">Scoring an answer locks it. Answers you skip are scored when you finish.</p>
+                  </>
                 )}
-                <p className="text-xs text-muted-foreground">Answers save as you move between questions. Feedback arrives when you finish.</p>
               </div>
             </StepCard>
           ) : (

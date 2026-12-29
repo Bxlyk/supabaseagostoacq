@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Link2, Plus, Sparkles } from "lucide-react";
 import { deleteCoverLetter, generateCoverLetter, saveCoverLetter } from "@/lib/actions/seeker-tools";
+import { createCoverLetter, linkCoverLetter } from "@/lib/actions/seeker-workspace";
 import { formatDate } from "@/lib/format";
 import type { JobOption } from "@/lib/seeker/practice-data";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,8 @@ export type CoverLetter = {
   jobTitle: string | null;
   company: string | null;
   source: string;
-  linkedTo: "match" | "application" | null;
+  /** `match:<id>`, `app:<id>` or empty. */
+  link: string;
   updatedAt: string;
 };
 
@@ -32,6 +34,11 @@ const TONES: { id: string; label: string; color: Tone }[] = [
   { id: "warm", label: "Warm", color: "amber" },
   { id: "concise", label: "Concise", color: "teal" },
 ];
+function linkOf(value: string) {
+  const [kind, id] = value.split(":");
+  return { jobMatchId: kind === "match" ? id : undefined, applicationId: kind === "app" ? id : undefined };
+}
+
 const colorOf = (tone: string) => TONES.find((t) => t.id === tone)?.color ?? "primary";
 
 function TonePicker({ value, onChange }: { value: string; onChange: (tone: string) => void }) {
@@ -80,7 +87,7 @@ export function CoverLetterWorkspace({ letters, jobs, initialJob }: { letters: C
           title="Edit letter"
           actions={addButton}
         >
-          <LetterEditor key={selected.id} letter={selected} onDeleted={() => setSelectedId(null)} />
+          <LetterEditor key={selected.id} letter={selected} jobs={jobs} onDeleted={() => setSelectedId(null)} />
         </SplitWorkspace>
       ) : (
         <EmptyState title="No cover letters yet" description="Draft one for a job match or application, or write your own." action={{ label: "New letter", onClick: () => setAdding(true) }} />
@@ -99,7 +106,7 @@ export function CoverLetterWorkspace({ letters, jobs, initialJob }: { letters: C
   );
 }
 
-function LetterEditor({ letter, onDeleted }: { letter: CoverLetter; onDeleted: () => void }) {
+function LetterEditor({ letter, jobs, onDeleted }: { letter: CoverLetter; jobs: JobOption[]; onDeleted: () => void }) {
   const { pending, error, run, call } = useAction();
   const [title, setTitle] = useState(letter.title);
   const [body, setBody] = useState(letter.body);
@@ -117,12 +124,33 @@ function LetterEditor({ letter, onDeleted }: { letter: CoverLetter; onDeleted: (
     >
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={letter.source} label={letter.source === "ai" ? "AI draft" : "Written by you"} tone={letter.source === "ai" ? "info" : "muted"} />
-        {letter.linkedTo && (
+        {letter.link && (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Link2 className="size-3.5" /> Linked to {letter.linkedTo === "match" ? "a job match" : "an application"}
+            <Link2 className="size-3.5" /> Linked to {letter.link.startsWith("match:") ? "a job match" : "an application"}
           </span>
         )}
       </div>
+      <SelectField
+        label="Linked job"
+        value={letter.link}
+        disabled={pending}
+        options={[
+          { value: "", label: "Not linked" },
+          ...(letter.link && !jobs.some((j) => j.value === letter.link) ? [{ value: letter.link, label: "Current job" }] : []),
+          ...jobs,
+        ]}
+        onChange={(e) => {
+          const next = e.target.value;
+          const picked = jobs.find((j) => j.value === next);
+          run(() => linkCoverLetter(letter.id, linkOf(next)), {
+            success: next ? "Letter linked." : "Letter unlinked.",
+            then: () => {
+              if (picked && !jobTitle.trim()) setJobTitle(picked.title);
+              if (picked && !company.trim()) setCompany(picked.company);
+            },
+          });
+        }}
+      />
       <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Job title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={200} />
@@ -173,12 +201,10 @@ function NewLetterDialog({
   const picked = jobs.find((j) => j.value === job);
 
   const generate = () => {
-    const [kind, id] = job.split(":");
     run(
       () =>
         generateCoverLetter({
-          jobMatchId: kind === "match" ? id : undefined,
-          applicationId: kind === "app" ? id : undefined,
+          ...linkOf(job),
           jobTitle,
           company,
           jobDescription: description,
@@ -190,7 +216,7 @@ function NewLetterDialog({
   const blank = () => {
     const t = picked?.title ?? jobTitle;
     const c = picked?.company ?? company;
-    run(() => saveCoverLetter({ title: [t, c].filter(Boolean).join(" at ") || "New cover letter", body: "", tone, jobTitle: t, company: c }), {
+    run(() => createCoverLetter({ title: [t, c].filter(Boolean).join(" at ") || "New cover letter", body: "", tone, jobTitle: t, company: c, ...linkOf(job) }), {
       success: "Letter created.",
       then: (r) => onCreated(r.data.coverLetterId),
     });
