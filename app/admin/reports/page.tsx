@@ -45,8 +45,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
       views.map(async (v) => {
         const r = await loadReport(v, dates, filters);
         return r.ok
-          ? { report: REPORTS[v], rows: r.data.rows as ReportRow[], dated: Boolean(r.data.dateColumn), monthly: r.data.monthly, error: null }
-          : { report: REPORTS[v], rows: [], dated: false, monthly: false, error: r.error };
+          ? { report: REPORTS[v], rows: r.data.rows as ReportRow[], dated: r.data.dated, rangePending: r.data.rangePending, monthly: r.data.monthly, error: null }
+          : { report: REPORTS[v], rows: [], dated: false, rangePending: false, monthly: false, error: r.error };
       }),
     ),
   ]);
@@ -113,14 +113,17 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
           data={points}
         />
       )}
-      {loaded.map(({ report, rows, dated, monthly, error: e }) => {
+      {loaded.map(({ report, rows, dated, rangePending, monthly, error: e }) => {
         if (e) return null;
-        const scope = dated ? (monthly && range.from !== "all" ? `${rangeLabel} (whole months)` : rangeLabel) : "All time";
+        const scope = dated
+          ? monthly && range.from !== "all" ? `${rangeLabel} (whole months)` : rangeLabel
+          : rangePending ? "All time. Date filtering for this summary starts with the next database update" : "All time";
         const keepRange = dated && !monthly;
         if (report.summary) {
           const row = rows[0] ?? {};
           return (
             <Panel key={report.view} title={report.title} eyebrow={report.description} action={<CsvLink href={csv(report)} label={report.title} />}>
+              <p className="-mt-2 text-sm text-muted-foreground">{scope}.</p>
               <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
                 {report.columns.map((col) => {
                   const href = drillHref(keepRange, col, row, range);

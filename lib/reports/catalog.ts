@@ -53,7 +53,7 @@ const LIST: Report[] = [
     ],
   },
   {
-    view: "hiring_funnel", title: "Funnel by job order", description: "All-time funnel for each job order.",
+    view: "hiring_funnel", title: "Funnel by job order", description: "Submissions, interviews and hires for each job order.",
     columns: [
       c("title", "Job order", "text", link("/staff/job-orders/", "job_order_id")), c("client_company", "Client"),
       c("submitted", "Submitted", "number", drill("hiring_submitted_detail", { job_order_id: "job_order_id" })),
@@ -63,7 +63,7 @@ const LIST: Report[] = [
     ],
   },
   {
-    view: "time_to_fill_by_client", title: "Time to fill by client", description: "All-time days from job order to hire.",
+    view: "time_to_fill_by_client", title: "Time to fill by client", description: "Days from job order to hire.",
     columns: [
       c("client_company", "Client"), c("hires", "Hires", "number", drill("placements_detail", { client_id: "client_id" })),
       c("avg_days_to_fill", "Average days", "number"), c("min_days_to_fill", "Fastest", "number"), c("max_days_to_fill", "Slowest", "number"),
@@ -105,7 +105,7 @@ const LIST: Report[] = [
     ],
   },
   {
-    view: "employers_summary", title: "Employer summary", description: "All-time employer totals.", summary: true,
+    view: "employers_summary", title: "Employer summary", description: "Employers by sign-up date.", summary: true,
     columns: [
       c("employers", "Employers", "number", drill("employers_detail")), c("active_employers", "With job orders", "number", drill("employers_detail")),
       c("employers_without_job_orders", "No job orders yet", "number", drill("employers_detail", { job_orders: "=0" })),
@@ -122,7 +122,7 @@ const LIST: Report[] = [
     ],
   },
   {
-    view: "seekers_by_stage", title: "Seekers by stage", description: "All seekers by search plan stage.",
+    view: "seekers_by_stage", title: "Seekers by stage", description: "Seekers by search plan stage, using their sign-up date.",
     columns: [c("search_stage", "Stage", "label"), c("seekers", "Seekers", "number", drill("seekers_detail", { search_stage: "search_stage" }))],
   },
   {
@@ -152,7 +152,7 @@ const LIST: Report[] = [
     columns: [c("created_at", "When", "datetime"), c("candidate_code", "Code"), c("tool", "Tool", "label")],
   },
   {
-    view: "revenue_summary", title: "Revenue summary", description: "All-time revenue. Subscription MRR arrives with payments.", summary: true,
+    view: "revenue_summary", title: "Revenue summary", description: "Revenue by the date of each record. Subscription MRR arrives with payments.", summary: true,
     columns: [
       c("placement_fees", "Placement fees", "money", drill("placements_detail")),
       c("timesheet_billing", "Timesheet billing", "money", drill("invoices_detail", { invoice_type: "=timesheet" })),
@@ -192,7 +192,7 @@ const LIST: Report[] = [
     columns: [c("requested_on", "Requested", "date"), c("candidate_code", "Code"), c("package_slug", "Package", "label"), c("price_cents", "Price", "cents"), c("status", "Status", "label"), c("scheduled_at", "Scheduled", "datetime")],
   },
   {
-    view: "chat_summary", title: "Chat summary", description: "All-time conversation totals.", summary: true,
+    view: "chat_summary", title: "Chat summary", description: "Conversations by start date.", summary: true,
     columns: [
       c("seeker_conversations", "Seeker conversations", "number", drill("chat_detail", { kind: "=seeker_bria" })),
       c("employer_conversations", "Employer conversations", "number", drill("chat_detail", { kind: "=client_bria" })),

@@ -76,3 +76,25 @@ test("account access refuses self-deactivation and reports a pending migration",
   assert.match((await accounts.setAccountActive(ids.a, false, " left ")).error, /not available yet/);
   assert.deepEqual(db.calls[0].args, { p_user_id: ids.a, p_active: false, p_reason: "left" });
 });
+
+const reports = load("lib/data/reports.ts");
+
+test("summary reports use the date-range function and fall back while it is pending", async () => {
+  let db = setup("admin", { rpcs: { hiring_funnel_between: [{ job_order_id: "b" }, { job_order_id: "a" }] } });
+  let r = await reports.loadReport("hiring_funnel", { from: "2027-01-01", to: "2027-01-31" });
+  assert.equal(r.data.dated, true);
+  assert.equal(r.data.from, "2027-01-01");
+  assert.deepEqual(r.data.rows.map((x) => x.job_order_id), ["a", "b"]);
+  assert.deepEqual(db.calls[0].args, { p_from: "2027-01-01", p_to: "2027-01-31" });
+
+  db = setup("admin", { tables: { hiring_funnel: [{ job_order_id: "a" }] } });
+  r = await reports.loadReport("hiring_funnel");
+  assert.equal(r.data.dated, false);
+  assert.equal(db.calls[0].table, "hiring_funnel");
+
+  setup("admin", { rpcs: { hiring_funnel_between: missingFn }, tables: { hiring_funnel: [{ job_order_id: "a" }] } });
+  r = await reports.loadReport("hiring_funnel", { from: "2027-01-01" });
+  assert.equal(r.data.rangePending, true);
+  assert.equal(r.data.from, null);
+  assert.equal(r.data.rows.length, 1);
+});
