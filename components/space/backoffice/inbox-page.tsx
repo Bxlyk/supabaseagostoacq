@@ -1,31 +1,29 @@
 import { notFound } from "next/navigation";
 import { markThreadRead } from "@/lib/actions/messages";
-import { loadPeople, loadStaff, personName } from "@/lib/backoffice/people";
+import { loadStaff } from "@/lib/backoffice/people";
+import { loadEmployerOptions, loadStaffInbox, loadStaffThread } from "@/lib/data/backoffice";
 import { formatDateTime } from "@/lib/format";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { NewConversation } from "@/components/space/backoffice/conversation-button";
 import { InboxList, ThreadAssignee } from "@/components/space/backoffice/inbox-list";
 import { BackOfficePage } from "@/components/space/backoffice/page";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
+import { LinkButton } from "@/components/space/kit/link-button";
 import { LoadError } from "@/components/space/kit/page";
 import { ChatThread } from "@/components/space/seeker-chat/chat-thread";
 
 export async function InboxPage({ me, threadId }: { me: string; threadId?: string }) {
-  const supabase = await createClient();
   if (threadId) await markThreadRead(threadId);
-  const [inbox, staff, messages] = await Promise.all([
-    supabase.schema("api").rpc("staff_inbox"),
+  const [inbox, employers, staff, thread] = await Promise.all([
+    loadStaffInbox(),
+    loadEmployerOptions(),
     threadId ? loadStaff() : Promise.resolve({ staff: [], error: null }),
-    threadId
-      ? supabase.from("messages").select("id, body, sender_id, created_at").eq("thread_id", threadId).order("created_at", { ascending: false }).limit(200)
-      : Promise.resolve({ data: [], error: null }),
+    threadId ? loadStaffThread(threadId, { limit: 200 }) : Promise.resolve(null),
   ]);
-  const rows = inbox.data ?? [];
+  const rows = inbox.ok ? inbox.data : [];
   const active = threadId ? rows.find((r) => r.thread_id === threadId) : undefined;
-  if (threadId && !inbox.error && !active) notFound();
-  const lines = [...(messages.data ?? [])].reverse();
-  const senders = await loadPeople(lines.map((m) => m.sender_id));
+  if (threadId && inbox.ok && !active) notFound();
+  const lines = thread?.ok ? thread.data.messages : [];
   const waiting = rows.filter((r) => r.awaiting_reply).length;
 
   return (
@@ -33,9 +31,10 @@ export async function InboxPage({ me, threadId }: { me: string; threadId?: strin
       title="Messages"
       description={waiting ? `${waiting} ${waiting === 1 ? "conversation is" : "conversations are"} waiting for a reply.` : "Conversations with seekers and employers."}
       back={threadId ? { href: "/staff/messages", label: "All conversations" } : undefined}
+      actions={<NewConversation employers={employers.ok ? employers.data.map(({ id, company }) => ({ id, company })) : []} />}
     >
-      <LoadError message={loadError(inbox.error ?? messages.error ?? staff.error ?? senders.error, "Could not load messages.")} />
-      {!inbox.error &&
+      <LoadError message={!inbox.ok ? inbox.error : thread && !thread.ok ? thread.error : !employers.ok ? employers.error : staff.error?.message} />
+      {inbox.ok &&
         (rows.length === 0 ? (
           <EmptyState title="No conversations yet" description="Messages from seekers and employers will arrive here." />
         ) : (
@@ -67,13 +66,18 @@ export async function InboxPage({ me, threadId }: { me: string; threadId?: strin
                 title={active.owner_label}
                 subtitle={[active.candidate_code ?? "Employer", active.awaiting_reply && active.owner_waiting_since ? `Waiting since ${formatDateTime(active.owner_waiting_since)}` : null].filter(Boolean).join(" · ")}
                 emptyHint="No messages yet. Say hello."
-                headerAction={<ThreadAssignee threadId={active.thread_id} value={active.assigned_staff_id} staff={staff.staff} />}
+                headerAction={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <LinkButton href={`/staff/people/${active.owner_id}`} variant="ghost" size="sm">Profile</LinkButton>
+                    <ThreadAssignee threadId={active.thread_id} value={active.assigned_staff_id} staff={staff.staff} />
+                  </div>
+                }
                 initialMessages={lines.map((m) => ({
                   id: m.id,
                   body: m.body,
-                  mine: m.sender_id !== active.owner_id,
+                  mine: !m.fromOwner,
                   createdAt: m.created_at,
-                  author: m.sender_id !== active.owner_id && m.sender_id !== me ? personName(senders.people, m.sender_id, "Agosto") : undefined,
+                  author: !m.fromOwner && m.sender_id !== me ? m.senderName : undefined,
                 }))}
               />
             ) : (

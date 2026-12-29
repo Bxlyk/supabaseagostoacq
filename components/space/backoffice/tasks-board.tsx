@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Circle, CircleCheck, CircleDot, Plus } from "lucide-react";
+import { Circle, CircleCheck, CircleDot, Pencil, Plus } from "lucide-react";
+import { deleteTask, updateTask } from "@/lib/actions/backoffice";
 import { createTask, updateTaskStatus } from "@/lib/actions/staff";
 import { formatDate, humanize } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Kanban, type KanbanColumnDef } from "@/components/space/backoffice/kanban";
+import { SeekerPicker, type SeekerChoice } from "@/components/space/backoffice/seeker-picker";
 import { AssigneePicker, type Teammate } from "@/components/space/combobox-11/assignee-picker";
+import { ConfirmDialog } from "@/components/space/dialog-block-08/confirm-dialog";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { ActionButton, AreaField, SelectField, TextField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
@@ -27,13 +31,15 @@ export type TaskItem = {
   createdAt: string | null;
   completedAt: string | null;
   seeker: string | null;
+  seekerId: string | null;
+  seekerCode: string | null;
   client: string | null;
+  clientId: string | null;
   jobOrder: { id: string; title: string } | null;
 };
 
 export type TaskOptions = {
   staff: Teammate[];
-  seekers: { value: string; label: string }[];
   clients: { value: string; label: string }[];
   jobs: { value: string; label: string; clientId: string }[];
 };
@@ -130,47 +136,74 @@ export function TasksBoard({ tasks, options, me, today }: { tasks: TaskItem[]; o
           }}
         />
       )}
-      {creating && <NewTask options={options} me={me} onClose={() => setCreating(false)} />}
+      {creating && <TaskDialog options={options} me={me} onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
 const NONE = { value: "", label: "None" };
 
-function NewTask({ options, me, onClose }: { options: TaskOptions; me: string; onClose: () => void }) {
+export function TaskActions({ task, options }: { task: TaskItem; options: TaskOptions }) {
+  const { call, router } = useAction();
+  const [editing, setEditing] = useState(false);
+  return (
+    <>
+      <ActionButton variant="outline" onClick={() => setEditing(true)}>
+        <Pencil /> Edit task
+      </ActionButton>
+      <ConfirmDialog
+        title="Delete this task?"
+        name={task.title}
+        trigger={
+          <Button variant="ghost" className="cursor-pointer rounded-full text-destructive">
+            Delete task
+          </Button>
+        }
+        onConfirm={async () => {
+          const done = await call(() => deleteTask(task.id), "Task deleted.");
+          if (done) router.push("/staff/tasks");
+          return Boolean(done);
+        }}
+      />
+      {editing && <TaskDialog task={task} options={options} me={null} onClose={() => setEditing(false)} />}
+    </>
+  );
+}
+
+function TaskDialog({ task, options, me, onClose }: { task?: TaskItem; options: TaskOptions; me: string | null; onClose: () => void }) {
   const { pending, error, run } = useAction();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [assignee, setAssignee] = useState<string | null>(me);
-  const [priority, setPriority] = useState("normal");
-  const [due, setDue] = useState("");
-  const [seeker, setSeeker] = useState("");
-  const [client, setClient] = useState("");
-  const [job, setJob] = useState("");
-  const jobs = options.jobs.filter((j) => !client || j.clientId === client);
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [assignee, setAssignee] = useState<string | null>(task ? task.assigneeId : me);
+  const [priority, setPriority] = useState(task?.priority ?? "normal");
+  const [due, setDue] = useState(task?.dueDate ?? "");
+  const [seeker, setSeeker] = useState<SeekerChoice | null>(task?.seekerId ? { id: task.seekerId, name: task.seeker ?? "Seeker", candidateCode: task.seekerCode } : null);
+  const [picking, setPicking] = useState(false);
+  const [client, setClient] = useState(task?.clientId ?? "");
+  const [job, setJob] = useState(task?.jobOrder?.id ?? "");
+  const jobs = options.jobs.filter((j) => !client || j.clientId === client || j.value === job);
+  const input = () => ({
+    title,
+    description,
+    assignedTo: assignee,
+    priority,
+    dueDate: due || null,
+    relatedSeekerId: seeker?.id ?? null,
+    relatedClientId: client || null,
+    relatedJobOrderId: job || null,
+  });
   return (
     <FormDialog
-      title="New task"
+      title={task ? "Edit task" : "New task"}
       onClose={onClose}
-      submitLabel="Create task"
+      submitLabel={task ? "Save task" : "Create task"}
       pending={pending}
       error={error}
       disabled={!title.trim()}
       onSubmit={() =>
-        run(
-          () =>
-            createTask({
-              title,
-              description,
-              assignedTo: assignee,
-              priority,
-              dueDate: due || null,
-              relatedSeekerId: seeker || null,
-              relatedClientId: client || null,
-              relatedJobOrderId: job || null,
-            }),
-          { success: "Task created.", then: onClose },
-        )
+        task
+          ? run(() => updateTask(task.id, input()), { success: "Task saved.", then: onClose })
+          : run(() => createTask(input()), { success: "Task created.", then: onClose })
       }
     >
       <TextField label="Title" maxLength={200} required value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -179,7 +212,6 @@ function NewTask({ options, me, onClose }: { options: TaskOptions; me: string; o
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} options={["low", "normal", "high", "urgent"].map((v) => ({ value: v, label: humanize(v) }))} />
         <TextField label="Due date" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-        <SelectField label="Seeker" value={seeker} onChange={(e) => setSeeker(e.target.value)} options={[NONE, ...options.seekers]} />
         <SelectField
           label="Employer"
           value={client}
@@ -189,8 +221,24 @@ function NewTask({ options, me, onClose }: { options: TaskOptions; me: string; o
           }}
           options={[NONE, ...options.clients]}
         />
+        <SelectField label="Job order" value={job} onChange={(e) => setJob(e.target.value)} options={[NONE, ...jobs]} />
       </div>
-      <SelectField label="Job order" value={job} onChange={(e) => setJob(e.target.value)} options={[NONE, ...jobs]} />
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">Seeker:</span>
+        <span className="text-muted-foreground">{seeker?.name ?? "None"}</span>
+        <ActionButton size="sm" variant="outline" onClick={() => setPicking((v) => !v)}>{picking ? "Done choosing" : "Choose seeker"}</ActionButton>
+        {seeker && <ActionButton size="sm" variant="ghost" onClick={() => setSeeker(null)}>Clear</ActionButton>}
+      </div>
+      {picking && (
+        <SeekerPicker
+          label="Seeker"
+          value={seeker}
+          onChange={(s) => {
+            setSeeker(s);
+            setPicking(false);
+          }}
+        />
+      )}
     </FormDialog>
   );
 }

@@ -112,3 +112,29 @@ test("staff edits a job order and opens an employer profile", async ({ page }) =
   await page.getByRole("button", { name: /(Open|Start) conversation/ }).click();
   await expect(page).toHaveURL(/\/staff\/messages\/[0-9a-f-]{36}$/);
 });
+
+test("staff starts a conversation and edits a task", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/messages", "Messages");
+  await page.getByRole("button", { name: "New conversation" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("listbox", { name: "Job seeker" }).getByRole("option").first().click();
+  await dialog.getByRole("button", { name: "Open conversation" }).click();
+  await expect(page).toHaveURL(/\/staff\/messages\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
+
+  await visit(page, "/staff/tasks", "Tasks");
+  const title = `Edit me ${Date.now()}`;
+  await page.getByRole("button", { name: "New task" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Create task" }).click();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await page.getByRole("button", { name: "Edit task" }).click();
+  await page.getByLabel("Title").fill(`${title} again`);
+  await page.getByLabel("Priority").selectOption("high");
+  await page.getByRole("button", { name: "Save task" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `${title} again` })).toBeVisible();
+  await page.getByRole("button", { name: "Delete task" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/staff\/tasks$/);
+});

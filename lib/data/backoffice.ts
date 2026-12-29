@@ -71,6 +71,18 @@ export async function loadEmployerOptions() {
   });
 }
 
+/** Job orders for task and invoice pickers. */
+export async function loadJobOrderOptions() {
+  return loader(STAFF, "Could not load job orders.", async (db) => {
+    const jobs = await allRows((a, b) => db.from("job_orders").select("id, title, client_id, status").order("created_at", { ascending: false }).order("id").range(a, b), 1000);
+    const map = await people(db, jobs.map((j) => j.client_id));
+    return jobs.map((j) => {
+      const employer = person(map, j.client_id);
+      return { id: j.id, title: j.title, clientId: j.client_id, status: j.status, company: employer?.company || employer?.name || "Client" };
+    });
+  });
+}
+
 /** Seekers matching a name, email or candidate code, for pickers. */
 export async function searchSeekers(query: string) {
   return loader(STAFF, "Could not search candidates.", async (db) => {
