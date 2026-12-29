@@ -194,6 +194,25 @@ Files come back as `{ fileName, mimeType, base64 }`. Decode with `Uint8Array.fro
 
 `/r` is now a public prefix in `lib/supabase/proxy.ts`. The page at `/r/<token>` calls `openResumeShare(token)` from `lib/resume/share.ts` and `commentOnSharedResume` from `lib/actions/seeker-tools.ts`.
 
+## Hardening of existing actions
+
+Existing action signatures are unchanged. Behavior the frontend may notice:
+
+- Every id argument must be a UUID, and malformed payloads return an error instead of throwing.
+- `dbError` passes through the messages our database functions raise and replaces internal Postgres errors with the action's fallback.
+- AI provider failures return "The AI assistant is unavailable right now. Try again shortly." Scores are clamped to 0 to 100.
+- `refreshMyMatches` turns on `onboarding_complete` for a seeker who has a resume, skills or a target title. With none of those it asks for one and uses no AI allowance.
+- `saveCoverLetter`, `saveContact`, `saveLearningContent` and `saveTimesheet` keep optional fields that are left out. Pass `null` to clear one.
+- `updateSearchPlan` creates the plan when it is missing. Seeker-tool updates and deletes report a missing record.
+- `startMockInterview` checks its linked job before using AI allowance and removes the session if questions cannot be made.
+- `saveTimesheet` refuses approved and billed weeks. Use `reopenTimesheet` first for an approved week.
+- `saveRedactedResume` refuses a file whose text, PDF properties, links or form fields contain the candidate's identity. `getRedactedResumeUrl` now returns a data URL.
+- `markNotificationsRead([])` marks nothing. Call it with no argument to mark all.
+- `scheduleCoachingSession` needs a future time and an open session.
+- `saveAssessmentQuestion` keeps the chosen correct answer when blank choices are removed. Written assessment answers are limited to 5,000 characters.
+- `next.config.ts` raises the server action and proxy body limits to 11 MB so 10 MB resume uploads work.
+- `lib/account/actions.ts` limits field lengths and no longer shows raw database or auth errors.
+
 <!-- calls -->
 
 ## Tests
@@ -217,3 +236,8 @@ Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harn
 - Assessment results per question are shown only once the attempt is scored.
 - FE-061 stays blocked on Phase 4. `loadMyRewrites` returns purchase metadata only.
 - `completeOnboarding` only sets the flag. Matching still runs through `refreshMyMatches` so usage is counted.
+- `refreshMyMatches` sets `onboarding_complete` itself, so the existing job board works for new seekers without a frontend change.
+- `saveOutsideJob` does not charge a second AI use, because the search that produced the listing was already counted. Its fields are sanitized and the score is computed on the server.
+- A failed AI call still counts against usage. Refunding would need a new database function and was left for when an AI vendor is chosen.
+- `createResumeShare` still accepts `expiresInDays: null` for a link without expiry, as the database allows. The default stays 30 days.
+- The redacted-file check reads text only. Staff remain responsible for images inside a PDF.

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
-import { getAiProvider } from "@/lib/ai";
+import { isId, isNumberIn, isObject, isOptionalId, text } from "@/lib/actions/validate";
+import { clampScore, tryAi } from "@/lib/ai/safe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
@@ -35,10 +36,24 @@ export async function startAssessment(type: string): Promise<ActionResult<{ asse
 export async function saveAssessmentAnswers(assessmentId: string, answers: Record<string, number | string | null>): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(assessmentId)) return fail("Assessment not found.");
+  if (!isObject(answers)) return fail("Those answers are not valid.");
+  const entries = Object.entries(answers);
+  if (entries.length > 50) return fail("Too many answers.");
+  const clean: Record<string, number | string | null> = {};
+  for (const [questionId, value] of entries) {
+    if (!isId(questionId)) return fail("Those answers are not valid.");
+    if (value === null || (typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 10)) clean[questionId] = value;
+    else if (typeof value === "string") {
+      if (value.length > 5000) return fail("Written answers can be up to 5,000 characters.");
+      clean[questionId] = value;
+    }
+    else return fail("Those answers are not valid.");
+  }
   const supabase = await createClient();
   const { error } = await supabase.schema("api").rpc("save_assessment_responses", {
     p_assessment_id: assessmentId,
-    p_responses: answers as Json,
+    p_responses: clean as Json,
   });
   if (error) return dbError(error, "Could not save your answers.");
   return { ok: true };
@@ -48,6 +63,7 @@ export async function saveAssessmentAnswers(assessmentId: string, answers: Recor
 export async function submitAssessment(assessmentId: string): Promise<ActionResult<{ score: number | null }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(assessmentId)) return fail("Assessment not found.");
   const supabase = await createClient();
   const { data: status, error } = await supabase.schema("api").rpc("submit_assessment", { p_assessment_id: assessmentId });
   if (error || !status) return dbError(error, "Could not submit the assessment.");
@@ -74,13 +90,13 @@ async function gradeOpenAnswers(assessmentId: string): Promise<{ ok: true; score
   const { data: answers, error } = await admin.schema("api").rpc("server_assessment_open_answers", { p_assessment_id: assessmentId });
   if (error || !answers) return { ok: false };
 
-  const ai = getAiProvider();
   const grades: Record<string, { points: number; feedback: string }> = {};
   const notes: string[] = [];
   for (const a of answers) {
-    const result = await ai.gradeOpenAnswer({ prompt: a.prompt, answer: a.answer ?? "", rubric: a.rubric });
+    const result = await tryAi((ai) => ai.gradeOpenAnswer({ prompt: a.prompt, answer: a.answer ?? "", rubric: a.rubric }));
+    if (!result) return { ok: false };
     grades[a.question_id] = {
-      points: Math.round((result.score / 100) * a.points),
+      points: Math.round((clampScore(result.score) / 100) * a.points),
       feedback: [result.feedback, ...result.improvements].join(" "),
     };
     notes.push(...result.strengths);
@@ -99,6 +115,7 @@ async function gradeOpenAnswers(assessmentId: string): Promise<{ ok: true; score
 export async function regradeAssessment(assessmentId: string): Promise<ActionResult<{ score: number }>> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(assessmentId)) return fail("Assessment not found.");
   const graded = await gradeOpenAnswers(assessmentId);
   if (!graded.ok) return fail("This assessment is not waiting for grading, or grading failed.");
   revalidatePath("/staff", "layout");
@@ -122,25 +139,35 @@ export type AssessmentQuestionInput = {
 export async function saveAssessmentQuestion(input: AssessmentQuestionInput): Promise<ActionResult<{ questionId: string }>> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
-  if (!isAssessmentType(input.type)) return fail("Pick an assessment.");
-  const prompt = input.prompt.trim();
-  if (prompt.length < 5) return fail("Write the question.");
-  const choices = input.kind === "multiple_choice" ? (input.choices ?? []).map((c) => c.trim()).filter(Boolean) : [];
-  if (input.kind === "multiple_choice" && (choices.length < 2 || choices.length > 6)) return fail("Give 2 to 6 answer choices.");
-  if (input.kind === "multiple_choice" && (input.correctChoice == null || input.correctChoice < 0 || input.correctChoice >= choices.length)) {
-    return fail("Mark the correct answer.");
+  if (!isObject(input) || !isAssessmentType(input.type)) return fail("Pick an assessment.");
+  if (!isOptionalId(input.questionId)) return fail("Question not found.");
+  if (input.kind !== "multiple_choice" && input.kind !== "open") return fail("Pick multiple choice or written.");
+  const prompt = text(input.prompt, 2000);
+  if (!prompt || prompt.length < 5) return fail("Write the question.");
+  if (!Number.isInteger(input.points) || !isNumberIn(input.points, 1, 10)) return fail("Points must be 1 to 10.");
+  if (!Number.isInteger(input.position) || !isNumberIn(input.position, 0, 1000)) return fail("Pick a position.");
+  if (typeof input.isActive !== "boolean") return fail("Choose whether the question is active.");
+  const multiple = input.kind === "multiple_choice";
+  const raw = multiple && Array.isArray(input.choices) ? input.choices.map((c) => text(c, 500)) : [];
+  const choices = raw.filter((c): c is string => c !== null);
+  let correct: number | undefined;
+  if (multiple) {
+    if (choices.length < 2 || choices.length > 6) return fail("Give 2 to 6 answer choices.");
+    const picked = input.correctChoice;
+    if (picked == null || !Number.isInteger(picked) || !raw[picked]) return fail("Mark the correct answer.");
+    correct = raw.slice(0, picked).filter((c) => c !== null).length;
   }
   const supabase = await createClient();
   const { data, error } = await supabase.schema("api").rpc("staff_save_assessment_question", {
-    p_question_id: input.questionId ?? undefined,
+    p_question_id: input.questionId || undefined,
     p_type: input.type,
-    p_position: Math.round(input.position),
+    p_position: input.position,
     p_kind: input.kind,
     p_prompt: prompt,
     p_choices: choices,
-    p_correct_choice: input.kind === "multiple_choice" ? (input.correctChoice ?? undefined) : undefined,
-    p_rubric: input.rubric?.trim() || undefined,
-    p_points: Math.round(input.points),
+    p_correct_choice: correct,
+    p_rubric: text(input.rubric, 2000) ?? undefined,
+    p_points: input.points,
     p_is_active: input.isActive,
   });
   if (error || !data) return dbError(error, "Could not save the question.");

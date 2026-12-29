@@ -22,3 +22,21 @@ export function redactResumeDraft(
 
   return out.replace(/(\[Candidate\]\s*){2,}/g, "[Candidate] ");
 }
+
+/** True when text still carries the candidate's full name, email, phone or LinkedIn. */
+export function containsIdentity(
+  text: string,
+  identity: { fullName: string | null; email: string | null; phone: string | null; linkedinUrl: string | null },
+): boolean {
+  const hay = text.toLowerCase().replace(/\s+/g, " ");
+  const name = (identity.fullName ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  const email = (identity.email ?? "").trim().toLowerCase();
+  const phone = (identity.phone ?? "").replace(/\D/g, "");
+  const linkedin = (identity.linkedinUrl ?? "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "");
+  return (
+    (name.length >= 3 && hay.includes(name)) ||
+    (email.length >= 5 && hay.includes(email)) ||
+    (phone.length >= 7 && hay.replace(/\D/g, "").includes(phone)) ||
+    (linkedin.length >= 12 && hay.includes(linkedin))
+  );
+}

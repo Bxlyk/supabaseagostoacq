@@ -1,5 +1,5 @@
 import "server-only";
-import { fail, type ActionResult } from "@/lib/actions/result";
+import { dbError, fail, type ActionResult } from "@/lib/actions/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const AI_TOOLS = ["resume_score", "job_match", "rewrite", "cover_letter", "outreach", "mock_interview"] as const;
@@ -19,5 +19,5 @@ export async function consumeAiUsage(seekerId: string, tool: AiTool): Promise<Ac
   });
   if (!error) return { ok: true };
   if (error.message.includes("Monthly limit reached")) return fail(LIMIT_MESSAGE);
-  return fail(error.message || "Could not check your plan.");
+  return dbError(error, "Could not check your plan.");
 }

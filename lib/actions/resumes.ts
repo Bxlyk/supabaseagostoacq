@@ -2,18 +2,21 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { getAiProvider } from "@/lib/ai";
+import { AI_UNAVAILABLE, clampScore, tryAi } from "@/lib/ai/safe";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
+import { isId, isObject, isOptionalId, text as clean } from "@/lib/actions/validate";
 import { parseResumeContent } from "@/lib/resume/content";
 import {
   ExtractionError,
   RESUME_MAX_BYTES,
   RESUME_MIME_TYPES,
+  extractFileForReview,
   extractResumeText,
   isResumeMime,
 } from "@/lib/resume/extract";
-import { redactResumeDraft } from "@/lib/resume/redact";
+import { containsIdentity, redactResumeDraft } from "@/lib/resume/redact";
+import { readRedactedResumeFile } from "@/lib/resume/redacted-file";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { consumeAiUsage } from "@/lib/usage";
@@ -33,6 +36,7 @@ export async function uploadResume(formData: FormData): Promise<ActionResult<{ r
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
 
+  if (!(formData instanceof FormData)) return fail("Choose a file to upload.");
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return fail("Choose a file to upload.");
   if (file.size > RESUME_MAX_BYTES) return fail("Resumes must be 10 MB or smaller.");
@@ -97,10 +101,12 @@ export async function createResume(input: {
 }): Promise<ActionResult<{ resumeId: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isObject(input)) return fail("That resume content isn't valid.");
   const content = parseResumeContent(input.content ?? {});
   if (!content) return fail("That resume content isn't valid.");
-  const title = input.title.trim().slice(0, 120);
+  const title = clean(input.title, 120);
   if (!title) return fail("Give this resume a name.");
+  if (!isOptionalId(input.tailoredForJobMatchId) || !isOptionalId(input.tailoredForApplicationId)) return fail("That job is not valid.");
   const tailored = Boolean(input.tailoredForJobMatchId || input.tailoredForApplicationId);
 
   const supabase = await createClient();
@@ -111,9 +117,9 @@ export async function createResume(input: {
       title,
       content: content as NonNullable<Json>,
       source: tailored ? "tailored" : "builder",
-      tailored_for_job_match_id: input.tailoredForJobMatchId ?? null,
-      tailored_for_application_id: input.tailoredForApplicationId ?? null,
-      tailored_for_title: input.tailoredForTitle?.trim().slice(0, 200) || null,
+      tailored_for_job_match_id: input.tailoredForJobMatchId || null,
+      tailored_for_application_id: input.tailoredForApplicationId || null,
+      tailored_for_title: clean(input.tailoredForTitle, 200),
     })
     .select("id")
     .single();
@@ -125,9 +131,11 @@ export async function createResume(input: {
 export async function updateResume(resumeId: string, input: { title?: string; content?: unknown }): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(resumeId)) return fail("Resume not found.");
+  if (!isObject(input)) return fail("Nothing to update.");
   const patch: { title?: string; content?: NonNullable<Json> } = {};
   if (input.title !== undefined) {
-    const title = input.title.trim().slice(0, 120);
+    const title = clean(input.title, 120);
     if (!title) return fail("Give this resume a name.");
     patch.title = title;
   }
@@ -136,6 +144,7 @@ export async function updateResume(resumeId: string, input: { title?: string; co
     if (!content) return fail("That resume content isn't valid.");
     patch.content = content as NonNullable<Json>;
   }
+  if (!Object.keys(patch).length) return fail("Nothing to update.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("resumes").update(patch).eq("id", resumeId).select("id");
   if (error) return dbError(error);
@@ -147,6 +156,7 @@ export async function updateResume(resumeId: string, input: { title?: string; co
 export async function setPrimaryResume(resumeId: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(resumeId)) return fail("Resume not found.");
   const supabase = await createClient();
   const { error } = await supabase.schema("api").rpc("set_primary_resume", { p_resume_id: resumeId });
   if (error) return dbError(error);
@@ -157,6 +167,7 @@ export async function setPrimaryResume(resumeId: string): Promise<ActionResult> 
 export async function deleteResume(resumeId: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(resumeId)) return fail("Resume not found.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("resumes").delete().eq("id", resumeId).select("file_path");
   if (error) return dbError(error);
@@ -171,6 +182,7 @@ export async function deleteResume(resumeId: string): Promise<ActionResult> {
 export async function scoreResume(resumeId: string): Promise<ActionResult<{ score: number; grade: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(resumeId)) return fail("Resume not found.");
   const supabase = await createClient();
   const [{ data: resume }, { data: seeker }] = await Promise.all([
     supabase.from("resumes").select("id, resume_text, tailored_for_title").eq("id", resumeId).maybeSingle(),
@@ -182,24 +194,25 @@ export async function scoreResume(resumeId: string): Promise<ActionResult<{ scor
   const usage = await consumeAiUsage(who.user.id, "resume_score");
   if (!usage.ok) return usage;
 
-  const result = await getAiProvider().scoreResume({
-    resumeText: resume.resume_text,
-    targetTitle: resume.tailored_for_title ?? seeker?.desired_title ?? null,
-  });
+  const resumeText = resume.resume_text;
+  const result = await tryAi((ai) => ai.scoreResume({ resumeText, targetTitle: resume.tailored_for_title ?? seeker?.desired_title ?? null }));
+  if (!result) return fail(AI_UNAVAILABLE);
+  const score = clampScore(result.score);
   const { error } = await createAdminClient()
     .from("resumes")
-    .update({ ai_score: result.score, ai_grade: result.grade, ai_feedback: result.feedback as Json, scored_at: new Date().toISOString() })
+    .update({ ai_score: score, ai_grade: result.grade, ai_feedback: result.feedback as Json, scored_at: new Date().toISOString() })
     .eq("id", resume.id)
     .eq("seeker_id", who.user.id);
   if (error) return dbError(error, "Could not save the score.");
   refreshSeeker();
-  return { ok: true, data: { score: result.score, grade: result.grade } };
+  return { ok: true, data: { score, grade: result.grade } };
 }
 
 /** Short-lived link to the seeker's own uploaded file. */
 export async function getResumeFileUrl(resumeId: string): Promise<ActionResult<{ url: string }>> {
   const who = await actor(["seeker", "staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(resumeId)) return fail("Resume not found.");
   const supabase = await createClient();
   const { data: resume } = await supabase.from("resumes").select("file_path").eq("id", resumeId).maybeSingle();
   if (!resume?.file_path) return fail("This resume has no uploaded file.");
@@ -212,6 +225,7 @@ export async function getResumeFileUrl(resumeId: string): Promise<ActionResult<{
 export async function draftRedactedResume(seekerId: string): Promise<ActionResult<{ draft: string }>> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(seekerId)) return fail("Seeker not found.");
   const supabase = await createClient();
   const [{ data: profile }, { data: seeker }] = await Promise.all([
     supabase.from("profiles").select("full_name, email, phone").eq("id", seekerId).maybeSingle(),
@@ -236,10 +250,12 @@ export async function draftRedactedResume(seekerId: string): Promise<ActionResul
 export async function saveRedactedResume(formData: FormData): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!(formData instanceof FormData)) return fail("Choose a candidate.");
   const seekerId = formData.get("seeker_id")?.toString() ?? "";
   const text = formData.get("text")?.toString().trim() ?? "";
-  if (!seekerId) return fail("Choose a candidate.");
+  if (!isId(seekerId)) return fail("Choose a candidate.");
   if (!text) return fail("Redacted text is required.");
+  if (text.length > 60000) return fail("The redacted text is too long.");
 
   const supabase = await createClient();
   let filePath: string | undefined;
@@ -247,10 +263,23 @@ export async function saveRedactedResume(formData: FormData): Promise<ActionResu
   if (file instanceof File && file.size > 0) {
     if (!["application/pdf", "text/plain"].includes(file.type)) return fail("The redacted file must be a PDF or text file.");
     if (file.size > RESUME_MAX_BYTES) return fail("Files must be 10 MB or smaller.");
-    filePath = `${seekerId}/redacted-${randomUUID()}.${file.type === "application/pdf" ? "pdf" : "txt"}`;
-    const { error } = await supabase.storage
-      .from("resumes-redacted")
-      .upload(filePath, new Uint8Array(await file.arrayBuffer()), { contentType: file.type });
+    const mime = file.type === "application/pdf" ? "application/pdf" : "text/plain";
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let fileText: string;
+    try {
+      fileText = await extractFileForReview(bytes, mime);
+    } catch {
+      return fail("We couldn't read that file to check it. Upload a text PDF or a text file.");
+    }
+    const [{ data: profile }, { data: seeker }] = await Promise.all([
+      supabase.from("profiles").select("full_name, email, phone").eq("id", seekerId).maybeSingle(),
+      supabase.from("seeker_profiles").select("linkedin_url").eq("id", seekerId).maybeSingle(),
+    ]);
+    if (!profile || !seeker) return fail("Seeker not found.");
+    const identity = { fullName: profile.full_name, email: profile.email, phone: profile.phone, linkedinUrl: seeker.linkedin_url };
+    if (containsIdentity(fileText, identity)) return fail("The redacted file still contains the candidate's name or contact details.");
+    filePath = `${seekerId}/redacted-${randomUUID()}.${mime === "application/pdf" ? "pdf" : "txt"}`;
+    const { error } = await supabase.storage.from("resumes-redacted").upload(filePath, bytes, { contentType: mime });
     if (error) return fail("Upload failed. Try again.");
   }
 
@@ -267,17 +296,15 @@ export async function saveRedactedResume(formData: FormData): Promise<ActionResu
   return { ok: true };
 }
 
-/** Employer: signed link to the redacted file for a candidate on one of their own job orders. */
+/**
+ * Employer: the redacted file as a data URL. A storage link would reveal the seeker's
+ * account id, so prefer `getRedactedResumeFile` in `lib/actions/employer-portal.ts`.
+ */
 export async function getRedactedResumeUrl(reviewId: string): Promise<ActionResult<{ url: string }>> {
   const who = await actor(["client"]);
   if ("error" in who) return fail(who.error);
-  const supabase = await createClient();
-  const { data: path, error } = await supabase.schema("api").rpc("employer_redacted_resume_path", { p_review_id: reviewId });
-  if (error) return dbError(error);
-  if (!path) return fail("No redacted resume file for this candidate yet.");
-  const { data, error: signError } = await createAdminClient()
-    .storage.from("resumes-redacted")
-    .createSignedUrl(path, SIGNED_URL_SECONDS);
-  if (signError || !data) return fail("Could not open the file.");
-  return { ok: true, data: { url: data.signedUrl } };
+  if (!isId(reviewId)) return fail("Candidate not found.");
+  const file = await readRedactedResumeFile(reviewId);
+  if (!file.ok) return file;
+  return { ok: true, data: { url: `data:${file.data.mimeType};base64,${file.data.base64}` } };
 }
