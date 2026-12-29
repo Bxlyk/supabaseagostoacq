@@ -67,3 +67,8 @@
 | 2026-12-28 | `reporting.revenue_summary.premium_mrr_cents` stays null until a subscription price is stored | No Stripe prices yet; counting active premium plans is still reported |
 | 2026-12-28 | Tasks must be assigned to staff or admin, and links must match the seeker, employer and job order | Stops tasks pointing at the wrong person or company |
 | 2026-12-28 | Every role change is logged in `role_changes` (admin read); the last admin cannot be demoted | Role changes stay attributable, and the project cannot lock itself out |
+| 2026-12-28 | Frontend starts now, seeker first; employer then staff/admin | User direction after backend steps 1–12 |
+| 2026-12-28 | Seeker/employer chrome is a Homely portal shell: `sidebar-04` frame, `sidebar-05` user row, `badge-16` counts, `popover-03` bell, phone bottom bar | Mockups need labeled nav + five tabs; Apple Dock 05 is icon-only so it does not fit |
+| 2026-12-28 | Tracker lives at `/app/applications` and resume at `/app/resumes`; `/app/tracker` and `/app/resume` redirect | Matches notification links from the backend |
+| 2026-12-28 | Wave 2 screens use Space `careers-page-01` positions, `dropdown-menu-09` filters, `badge-07` Qualified, `empty-state-05`, `kanban-application-03`, `empty-state-07`, `file-upload-09` and `progress-05` | No resume-builder or job-board application block exists; careers marketing chrome stays off the portal |
+| 2026-12-28 | Resume builder ships without the $1 rewrite lock; locked rewrite text is never requested from the browser | Lock UI waits for Phase 4 / Wave 6 |

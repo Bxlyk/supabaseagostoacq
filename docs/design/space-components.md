@@ -24,6 +24,20 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | `user-profile-02` | Seeker Settings: page layout, identity sidebar, chip input | Installed 2026-12-21, in `components/space/user-profile-02/` |
 | `login-11` (Pro) | Sign in and sign up frame: ribbon background, showcase panel with mascot, form panel | Installed and promoted 2026-12-22, in `components/space/login-11/` |
 | `dashboard-shell-13` (Pro) | Staff and admin back office: sidebar, header, home bento on `/staff` and `/admin` | Installed and promoted 2026-12-21, in `components/space/dashboard-shell-13/` |
+| `sidebar-04` (Pro) | Seeker/employer desktop sidebar chrome | Installed 2026-12-28; donor in `components/space/sidebar-04/`, promoted into `portal-shell` |
+| `sidebar-05` (Pro) | User footer row pattern | Installed 2026-12-28; donor in `components/space/sidebar-05/` |
+| `badge-16` | Unread counts on bell and Chat with Bria | Installed 2026-12-28; donor in `components/space/badge-16/` |
+| `popover-03` | Notifications popover | Installed 2026-12-28; donor in `components/space/popover-03/` |
+| `accordion-10` | Seeker home next-steps checklist | Installed 2026-12-28; donor in `components/space/accordion-10/` |
+| `chat-application-01` | Chat with Bria thread and composer | Installed 2026-12-28; donor in `components/space/chat-application-01/` |
+| `careers-page-01` (Pro) | Seeker job board role cards, search, department pills, detail and apply dialogs | Installed 2026-12-28; positions promoted into `components/space/seeker-jobs/` |
+| `dropdown-menu-09` | Job board Filters | Installed 2026-12-28; donor in `components/space/dropdown-menu-09/` |
+| `badge-07` | Qualified tag on the job board | Installed 2026-12-28; donor in `components/space/badge-07/` |
+| `empty-state-05` (Pro) | Job board search with no matches | Installed 2026-12-28; donor in `components/space/empty-state-05/` |
+| `empty-state-07` | First resume upload dropzone | Installed 2026-12-28; donor in `components/space/empty-state-07/` |
+| `file-upload-09` | Compact resume upload row | Installed 2026-12-28; donor in `components/space/file-upload-09/` |
+| `progress-05` | Match % and resume score rings | Installed 2026-12-28; donor in `components/space/progress-05/` |
+| `kanban-application-03` (Pro) | Application tracker board, search, filters, add dialog | Installed 2026-12-28; donor in `components/space/kanban-application-03/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 
@@ -33,7 +47,7 @@ The license was sourced from the IW Capital secrets file for the install only; i
 
 ## Back office (`dashboard-shell-13`)
 
-Only staff and admin use this frame (`BackOfficeShell` in `app/staff/layout.tsx` and `app/admin/layout.tsx`). Seekers and employers keep the mobile-first `AppShell`.
+Only staff and admin use this frame (`BackOfficeShell` in `app/staff/layout.tsx` and `app/admin/layout.tsx`). Seekers and employers use the Homely portal shell in `components/space/portal-shell/`.
 
 The block is promoted in place: markup, classes, animations and the `--hr-accent` teal theme are the donor's; demo data is replaced with props loaded by `lib/backoffice/home-data.ts` (base tables staff can read under RLS, so staff and admin see the same home).
 

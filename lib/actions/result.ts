@@ -19,7 +19,13 @@ export function dbError(error: { message: string; code?: string } | null | undef
       return fail("Something this depends on no longer exists.");
     case "23514":
       return fail("Some values are out of range. Check the form and try again.");
+    case "PGRST202":
+    case "PGRST205":
+      return fail("This feature is not available yet. Try again after the latest update.");
     default:
+      if (error.message.includes("schema cache")) {
+        return fail("This feature is not available yet. Try again after the latest update.");
+      }
       return fail(error.message || fallback);
   }
 }

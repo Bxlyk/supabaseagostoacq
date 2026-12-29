@@ -1,8 +1,8 @@
 # Work plan
 
-> **Priority change (2026-12-23):** backend first. Front-end screens wait until [backend-plan.md](backend-plan.md) is done. Progress: [backend-progress.md](backend-progress.md).
+> **Priority change (2026-12-28):** frontend is in progress, seeker first. Plan: [frontend-plan.md](frontend-plan.md). Progress: [frontend-progress.md](frontend-progress.md). Backend steps 1–12 are built ([backend-progress.md](backend-progress.md)); applying those migrations is still Rob's call.
 
-Continuous work after Phase 1 foundation. Order follows [roadmap.md](roadmap.md): foundation and UI first, payments (Phase 4) deferred.
+Continuous work after Phase 1 foundation. Payments (Phase 4) stay deferred.
 
 ## Loop for every slice
 
@@ -41,15 +41,15 @@ Each with pgTAP proving no candidate names or contact details reach employers.
 
 ## Track D: seeker tools
 
-- [ ] D1. Seeker home + floating "Chat with Bria" with unread alerts; must serve `/app/chat` (message notification link)
-- [ ] D2. Application tracker board
-- [ ] D3. AI resume builder + export + score *(blocked: AI provider and cost cap)*
+- [x] D1. Seeker home + floating "Chat with Bria" with unread alerts; must serve `/app/chat` (message notification link)
+- [x] D2. Application tracker board
+- [ ] D3. AI resume builder + export + score *(blocked: AI provider and cost cap)* — versions, score, upload and builder shipped; PDF export is Wave 3
 - [ ] D4. Cover letter generator *(blocked: AI provider)*
-- [ ] D5. Job board + tailoring *(blocked: jobs API)*
-- [ ] D6. Job search plan
+- [ ] D5. Job board + tailoring *(blocked: jobs API)* — Agosto matches, apply, save/hide and tailor shipped; outside listings stay empty
+- [x] D6. Job search plan
 
 Blocked items get screens and tables first, with the AI behind a placeholder.
 
 ## Order
 
-A first, then alternate B and C, then D once the AI and jobs decisions are made.
+Seeker tools (D, including home and chat), then employer screens (C), then back office (B). AI and jobs stay on placeholders until those decisions are made.

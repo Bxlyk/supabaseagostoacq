@@ -5,6 +5,7 @@ type Role = "admin" | "staff" | "client" | "seeker";
 async function signInAs(page: Page, role: Role) {
   await page.goto("/sign-in");
   await page.getByTestId(`dev-sign-in-${role}`).click();
+  await expect(page).not.toHaveURL(/\/sign-in/);
 }
 
 test.describe("signed out", () => {
@@ -81,10 +82,32 @@ test.describe("seeker", () => {
     await signInAs(page, "seeker");
     await expect(page).toHaveURL(/\/app$/);
 
+    await expect(page.getByRole("heading", { name: "Your search plan" })).toBeVisible();
+
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 
+    await page.goto("/app/chat");
+    await expect(page.getByRole("heading", { name: "Chat with Bria" })).toBeVisible();
+
     await page.goto("/employer");
     await expect(page).toHaveURL(/\/app$/);
+  });
+
+  test("shell: seeker nav routes open with the chat button", async ({ page }) => {
+    await signInAs(page, "seeker");
+    for (const [path, heading] of [
+      ["/app/jobs", "Jobs for you"],
+      ["/app/resumes", "Resume"],
+      ["/app/applications", "Applications"],
+      ["/app/practice", "Practice"],
+      ["/app/plans", "Plans & coaching"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      await expect(page.getByRole("link", { name: /^Chat with Bria/ })).toBeVisible();
+    }
+    await page.getByRole("button", { name: /^Notifications/ }).click();
+    await expect(page.getByRole("dialog").getByText("Notifications", { exact: true })).toBeVisible();
   });
 });
