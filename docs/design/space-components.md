@@ -47,6 +47,8 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | `widget-13` (Pro) | Employer dashboard lists | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/widget-13/` |
 | `widget-14` (Pro) | Employer interview schedule | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/widget-14/` |
 | `forms-07` (Pro) | New and edit job order intake | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/forms-07/` |
+| `table-02` (Pro) | Employer invoice table | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/table-02/` |
+| `datatable-10` (Pro) | Timesheets and back-office tables with draggable columns | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/datatable-10/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 

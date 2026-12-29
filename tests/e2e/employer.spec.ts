@@ -77,14 +77,35 @@ test("employer reviews one anonymous candidate at a time", async ({ page }) => {
   await signInAs(page, "client");
   await visit(page, "/employer/candidates", "Candidates to review");
   await expectAnonymous(page);
-  const yes = page.getByRole("button", { name: "Yes" });
+  const yes = page.getByRole("button", { name: "Yes", exact: true });
   if (await yes.count()) {
     await expect(yes).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "No" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "No", exact: true })).toBeVisible();
     await expect(page.getByLabel("Note to Bria (optional)")).toBeVisible();
     await expect(page.getByText("Bria's note")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /^C-\d+$/ })).toHaveCount(1);
   } else {
     await expect(page.getByText("You're all caught up")).toBeVisible();
+  }
+});
+
+test("employer opens invoices and timesheets", async ({ page }) => {
+  await signInAs(page, "client");
+  await visit(page, "/employer/invoices", "Invoices");
+  await expectAnonymous(page);
+  await expect(page.getByText("Draft", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Pay now/i })).toHaveCount(0);
+  await page.getByRole("button", { name: /^View INV/ }).first().click();
+  await expect(page.getByRole("dialog").getByText("Total")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Timesheets" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Timesheets" })).toBeVisible();
+  await visit(page, "/employer/timesheets", "Timesheets");
+  await expectAnonymous(page);
+  const reject = page.getByRole("button", { name: "Reject" }).first();
+  if (await reject.count()) {
+    await reject.click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Reject" })).toBeDisabled();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   }
 });

@@ -48,7 +48,7 @@ export default async function EmployerCandidatesPage({ searchParams }: PageProps
       )}
       {decided.length > 0 && (
         <Panel title="Recent decisions">
-          <ul className="grid gap-2 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {decided.map((r) => (
               <li key={r.review_id} className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
                 <div className="min-w-0">

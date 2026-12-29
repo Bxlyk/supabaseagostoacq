@@ -52,7 +52,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 - [x] FE-040 Employer dashboard (`/employer`)
 - [x] FE-041 Employer job orders (`/employer/jobs`)
 - [x] FE-042 One-at-a-time candidate review (`/employer/candidates`)
-- [ ] FE-043 Invoices and timesheets (`/employer/invoices`, `/employer/timesheets`)
+- [x] FE-043 Invoices and timesheets (`/employer/invoices`, `/employer/timesheets`)
 - [ ] FE-044 Messages and interviews (`/employer/messages`, `/employer/interviews`)
 
 ## Wave 5 tickets
