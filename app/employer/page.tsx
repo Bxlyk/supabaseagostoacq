@@ -39,7 +39,7 @@ export default async function EmployerHomePage() {
         title="Hiring overview"
         description="Your open roles, candidates and billing at a glance."
         actions={
-          <LinkButton href="/employer/jobs">
+          <LinkButton href="/employer/jobs/new">
             <Plus /> New job order
           </LinkButton>
         }
@@ -90,7 +90,7 @@ export default async function EmployerHomePage() {
         <EmptyState
           title="No job orders yet"
           description="Tell Bria who you need and candidates will start showing up here."
-          action={{ label: "New job order", href: "/employer/jobs" }}
+          action={{ label: "New job order", href: "/employer/jobs/new" }}
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">

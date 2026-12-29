@@ -25,6 +25,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-032 Cover letters | `/app/cover-letters`: generate from a match, application or typed job; write, edit, copy and delete. Linked from the job board and tracker. |
 | FE-033 Networking | `/app/networking`: contacts CRUD, outreach drafts by goal and channel, edit, mark sent (sets follow-up), delete. |
 | FE-040 Employer dashboard | `/employer`: `api.employer_dashboard` KPIs, review shortcut, job order status, next invoice, placements by code, interviews. |
+| FE-041 Employer job orders | `/employer/jobs` list with status bar and filters, `/employer/jobs/new` intake with numeric pay, `/employer/jobs/<id>` detail, edit while Received, cancel. |
 
 ## Needs backend
 
@@ -34,4 +35,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-041 Employer job orders.
+FE-042 One-at-a-time candidate review.

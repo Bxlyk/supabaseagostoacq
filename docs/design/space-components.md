@@ -42,6 +42,11 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | `empty-state-03` (Pro) | Empty states across new screens | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/empty-state-03/` |
 | `dialog-block-08` (Pro) | Delete confirmations | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/dialog-block-08/` |
 | `note-application-01` (Pro) | Cover letters and networking list + editor | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/note-application-01/` |
+| `statistics-06` (Pro) | KPI cards on the employer dashboard and reports | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/statistics-06/` |
+| `widget-08` (Pro) | Employer welcome banner | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/widget-08/` |
+| `widget-13` (Pro) | Employer dashboard lists | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/widget-13/` |
+| `widget-14` (Pro) | Employer interview schedule | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/widget-14/` |
+| `forms-07` (Pro) | New and edit job order intake | Installed 2026-12-29; donor in `components/shadcn-space/`, promoted into `components/space/forms-07/` |
 
 The donor blocks are kept unmodified (except `ChipGroup` is exported) as the fidelity reference. The live screen is `components/space/seeker-settings/`, used by `app/app/settings/page.tsx`: the `user-profile-02` layout with `user-profile-01` sections, bound to `profiles` and `seeker_profiles`. The Experience and Notifications tabs from the donors are left out until they have backing tables.
 

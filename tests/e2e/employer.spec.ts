@@ -33,3 +33,42 @@ test("employer dashboard shows live hiring numbers", async ({ page }) => {
   await expect(page.getByText("Job order status")).toBeVisible();
   await expectAnonymous(page);
 });
+
+test("employer creates, edits and cancels a job order", async ({ page }) => {
+  await signInAs(page, "client");
+  await visit(page, "/employer/jobs", "Job orders");
+  await expectAnonymous(page);
+  await visit(page, "/employer/jobs/new", "New job order");
+  const title = `E2E Picker ${Date.now()}`;
+  await page.getByLabel("Job title").fill(title);
+  await page.getByText("Temp", { exact: true }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Openings").fill("2");
+  await page.getByLabel("Minimum pay ($)").fill("18");
+  await page.getByLabel("Maximum pay ($)").fill("22");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Location").fill("Chicago, IL");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Required skills").fill("Picking, Safety");
+  await page.getByRole("button", { name: "Submit job order" }).click();
+  await page.getByRole("link", { name: "View job order" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(page.getByText("$18–$22 / hour")).toBeVisible();
+  await expectAnonymous(page);
+
+  await page.getByRole("link", { name: "Edit" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Edit job order" })).toBeVisible();
+  await page.getByLabel("Job title").fill(`${title} II`);
+  for (const next of ["How many, and at what pay?", "When and where?", "What does the role need?"]) {
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: next })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("link", { name: "View job order" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `${title} II` })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancel order" }).click();
+  await page.getByLabel("Reason (optional)").fill("Test cleanup");
+  await page.getByRole("button", { name: "Cancel job order" }).click();
+  await expect(page.getByText("Reason: Test cleanup")).toBeVisible();
+});

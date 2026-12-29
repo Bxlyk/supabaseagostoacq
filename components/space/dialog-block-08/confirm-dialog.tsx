@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { Loader2, Trash2, TriangleAlert } from "lucide-react";
 import {
   AlertDialog,
@@ -26,6 +26,8 @@ export function ConfirmDialog({
   trigger,
   triggerLabel = "Delete",
   onConfirm,
+  children,
+  cancelLabel = "Cancel",
 }: {
   title: string;
   name: string;
@@ -35,6 +37,8 @@ export function ConfirmDialog({
   trigger?: ReactElement;
   triggerLabel?: string;
   onConfirm: () => Promise<boolean>;
+  children?: ReactNode;
+  cancelLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,9 +85,10 @@ export function ConfirmDialog({
             </ul>
           </div>
         )}
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel className="hover:cursor-pointer" disabled={busy}>
-            Cancel
+            {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction variant="destructive" className="gap-2 hover:cursor-pointer" disabled={busy} onClick={confirm}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
