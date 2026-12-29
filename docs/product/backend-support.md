@@ -139,6 +139,61 @@ Loaders are server-only. Call them from a Server Component page. Each returns `{
 
 CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `new Blob([data.content], { type: data.mimeType })`.
 
+### Employer: `lib/data/employer.ts` and `lib/actions/employer-portal.ts`
+
+| Ticket | Call |
+| --- | --- |
+| FE-040 | `loadEmployerDashboard()` returns `{ summary, placements, jobOrders, upcomingInterviews, company }` |
+| FE-040 | `loadCompanyProfile()`, `saveCompanyProfile({ companyName, industry?, companySize?, website?, billingEmail? })` |
+| FE-041 | `loadEmployerJobOrders()`, `loadEmployerJobOrder(jobOrderId)` returns `{ jobOrder, canEdit, canCancel, counts, candidates, placements, interviews }` |
+| FE-042 | `loadNextCandidate(jobOrderId?)`, `loadCandidateQueue()`, `getNextCandidate(jobOrderId?)` from a client component, `getRedactedResumeFile(reviewId)` |
+| FE-043 | `loadEmployerInvoices()`, `loadEmployerInvoice(invoiceId)`, `loadEmployerTimesheets(status?)` |
+| FE-044 | `loadEmployerInterviews(from?)` |
+
+### Seeker loaders: `lib/data/seeker.ts`
+
+| Ticket | Call |
+| --- | --- |
+| FE-026 | `loadApplicationDetail(applicationId)` |
+| FE-030 | `loadMockInterviews()`, `loadMockInterview(sessionId)` |
+| FE-031 | `loadAssessments()`, `loadAssessment(assessmentId)` |
+| FE-032 | `loadCoverLetters()`, `loadCoverLetter(coverLetterId)` |
+| FE-033 | `loadNetworking()` |
+| FE-060 | `loadPlans()` |
+| FE-061 | `loadMyRewrites(resumeId?)` (metadata only) |
+| FE-062 | `loadResumeShares(resumeId?)` |
+| FE-063 | `loadLearningHub({ kind? })`, `loadLearningItem(slug)` (seeker or employer) |
+| Matching | `loadMatchingReadiness()` |
+
+### Seeker actions: `lib/actions/seeker-workspace.ts`
+
+| Ticket | Call | Returns |
+| --- | --- | --- |
+| FE-025 | `exportResumePdf(resumeId)` | `{ fileName, mimeType, base64 }` |
+| FE-030 | `gradeInterviewAnswer(answerId, answer?)` | `{ score, feedback, strengths, improvements }` |
+| FE-032 | `createCoverLetter({ body, title?, tone?, jobMatchId? \| applicationId?, jobTitle?, company? })` | `{ coverLetterId }` |
+| FE-032 | `linkCoverLetter(coverLetterId, { jobMatchId? } \| { applicationId? } \| {})` | |
+| FE-033 | `createOutreach({ contactId?, goal, channel, subject?, body })` | `{ messageId }` |
+| FE-033 | `setContactStatus(contactId, status, nextFollowUpAt?)` | |
+| FE-062 | `setResumeShareExpiry(shareId, days)`, `deleteResumeShare(shareId)` | |
+| Matching | `completeOnboarding()` | |
+
+Files come back as `{ fileName, mimeType, base64 }`. Decode with `Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))` and wrap in a `Blob`.
+
+### Coaching and learning management: `lib/actions/programs.ts`
+
+| Ticket | Call | Who |
+| --- | --- | --- |
+| FE-060 | `setCoachingOutcome(sessionId, "completed" \| "cancelled")` | staff, admin |
+| FE-060 | `saveCoachingPackage({ slug, title, description?, priceCents, sessionCount, isPublished? }, packageId?)` | staff, admin |
+| FE-060 | `deleteCoachingPackage(packageId)` | admin |
+| FE-063 | `setLearningPublished(contentId, published)` | staff, admin |
+| FE-063 | `deleteLearningContent(contentId)` | admin |
+
+### Public share (FE-062)
+
+`/r` is now a public prefix in `lib/supabase/proxy.ts`. The page at `/r/<token>` calls `openResumeShare(token)` from `lib/resume/share.ts` and `commentOnSharedResume` from `lib/actions/seeker-tools.ts`.
+
 <!-- calls -->
 
 ## Tests
@@ -156,3 +211,9 @@ Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harn
 - Loaders live in `lib/data/` and return the same result shape as actions, so pages can show an error state without try/catch.
 - Reports read up to 20,000 rows in pages of 1,000. Monthly reports include the whole month of the start date. CSV cells starting with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - Staff can open a user's detail page; the user list and role history are admin-only.
+- Resume PDFs are generated on the server with the standard Helvetica fonts, because no PDF library is installed and `package.json` is off limits. Characters outside Western European sets are replaced.
+- Employers receive the redacted resume as file bytes, because the storage path contains the seeker's account id.
+- Grading one mock interview answer uses the session's existing AI usage and locks that answer. `finishMockInterview` reuses answers already graded.
+- Assessment results per question are shown only once the attempt is scored.
+- FE-061 stays blocked on Phase 4. `loadMyRewrites` returns purchase metadata only.
+- `completeOnboarding` only sets the flag. Matching still runs through `refreshMyMatches` so usage is counted.
