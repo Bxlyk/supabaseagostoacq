@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
+import { isDate, isId, isObject, isOptionalId, text } from "@/lib/actions/validate";
 import { APP_ROLES, type AppRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,11 +12,6 @@ const TASK_PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 
 function isRole(value: string): value is AppRole {
   return (APP_ROLES as readonly string[]).includes(value);
-}
-
-function text(value: string | null | undefined, max: number): string | null {
-  const t = value?.trim().slice(0, max);
-  return t ? t : null;
 }
 
 function refreshStaff() {
@@ -35,10 +31,13 @@ export async function createTask(input: {
 }): Promise<ActionResult<{ taskId: string }>> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isObject(input)) return fail("Add a task title.");
   const title = text(input.title, 200);
   if (!title) return fail("Add a task title.");
   const priority = input.priority ?? "normal";
   if (!(TASK_PRIORITIES as readonly string[]).includes(priority)) return fail("Pick a priority.");
+  if (![input.assignedTo, input.relatedSeekerId, input.relatedClientId, input.relatedJobOrderId].every(isOptionalId)) return fail("One of the linked records is not valid.");
+  if (input.dueDate && !isDate(input.dueDate)) return fail("Pick a due date.");
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -46,12 +45,12 @@ export async function createTask(input: {
     .insert({
       title,
       description: text(input.description, 4000),
-      assigned_to: input.assignedTo ?? null,
-      related_seeker_id: input.relatedSeekerId ?? null,
-      related_client_id: input.relatedClientId ?? null,
-      related_job_order_id: input.relatedJobOrderId ?? null,
+      assigned_to: input.assignedTo || null,
+      related_seeker_id: input.relatedSeekerId || null,
+      related_client_id: input.relatedClientId || null,
+      related_job_order_id: input.relatedJobOrderId || null,
       priority,
-      due_date: input.dueDate ?? null,
+      due_date: input.dueDate || null,
       created_by: who.user.id,
     })
     .select("id")
@@ -64,6 +63,7 @@ export async function createTask(input: {
 export async function updateTaskStatus(taskId: string, status: string): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(taskId)) return fail("Task not found.");
   if (!(TASK_STATUSES as readonly string[]).includes(status)) return fail("Pick a status.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("tasks").update({ status }).eq("id", taskId).select("id");
@@ -77,6 +77,7 @@ export async function updateTaskStatus(taskId: string, status: string): Promise<
 export async function setUserRole(userId: string, role: string): Promise<ActionResult> {
   const who = await actor(["admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(userId)) return fail("User not found.");
   if (!isRole(role)) return fail("Pick a role.");
   const supabase = await createClient();
   const { error } = await supabase.schema("api").rpc("admin_set_user_role", { p_user_id: userId, p_role: role });

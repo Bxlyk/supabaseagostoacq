@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { areaForPath, canOpenArea, homeForRole, isAppRole } from "@/lib/auth/roles";
 import type { Database } from "@/lib/supabase/database.types";
 
-// `/api/cron` routes check CRON_SECRET themselves.
+// `/api/cron` routes check CRON_SECRET themselves. `/r/<token>` is the public resume share.
 const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/auth", "/forgot-password", "/reset-password", "/api/cron", "/r"];
 
 function isPublicPath(pathname: string) {

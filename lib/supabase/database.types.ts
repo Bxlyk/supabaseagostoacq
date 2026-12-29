@@ -33,6 +33,15 @@ export type Database = {
         }
         Returns: string
       }
+      admin_set_placement_rates: {
+        Args: {
+          p_bill_rate?: number
+          p_pay_period?: string
+          p_pay_rate?: number
+          p_placement_id: string
+        }
+        Returns: undefined
+      }
       admin_set_placement_status: {
         Args: {
           p_note?: string
@@ -359,6 +368,10 @@ export type Database = {
       }
       staff_bill_timesheets: {
         Args: { p_client_id: string; p_due_days?: number; p_through?: string }
+        Returns: string
+      }
+      staff_ensure_thread: {
+        Args: { p_owner_id: string }
         Returns: string
       }
       staff_inbox: {
@@ -3229,6 +3242,7 @@ export type Database = {
           due_date: string | null
           invoice_id: string | null
           invoice_number: string | null
+          invoice_type: string | null
           paid_at: string | null
           status: string | null
         }
@@ -3302,6 +3316,7 @@ export type Database = {
           rewrites_paid: number | null
           rewrites_refunded: number | null
           subscriptions_canceled: number | null
+          timesheet_billing: number | null
         }
         ComputedFields: never
         Relationships: []
@@ -3365,6 +3380,26 @@ export type Database = {
           hires: number | null
           max_days_to_fill: number | null
           min_days_to_fill: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      timesheets_detail: {
+        Row: {
+          bill_rate: number | null
+          billable_amount: number | null
+          candidate_code: string | null
+          candidate_name: string | null
+          client_company: string | null
+          client_id: string | null
+          hours: number | null
+          invoice_id: string | null
+          job_order_id: string | null
+          job_title: string | null
+          placement_id: string | null
+          status: string | null
+          timesheet_id: string | null
+          week_start: string | null
         }
         ComputedFields: never
         Relationships: []

@@ -3,14 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
-import { getAiProvider } from "@/lib/ai";
+import { isId, isObject, text, timestamp } from "@/lib/actions/validate";
+import { AI_UNAVAILABLE, tryAi } from "@/lib/ai/safe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-
-function text(value: string | null | undefined, max: number): string | null {
-  const t = value?.trim().slice(0, max);
-  return t ? t : null;
-}
 
 export type PlanUsageRow = {
   plan: string;
@@ -57,6 +53,7 @@ export async function requestBulletRewrite(input: {
 }): Promise<ActionResult<RewriteResult>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isObject(input) || !isId(input.resumeId)) return fail("Resume not found.");
   const bullet = text(input.bullet, 2000);
   if (!bullet) return fail("Add the bullet to rewrite.");
 
@@ -68,7 +65,8 @@ export async function requestBulletRewrite(input: {
   if (!resume) return fail("Resume not found.");
 
   const targetTitle = text(input.targetTitle, 200) ?? resume.tailored_for_title ?? seeker?.desired_title ?? null;
-  const generated = await getAiProvider().rewriteBullet({ bullet, targetTitle });
+  const generated = await tryAi((ai) => ai.rewriteBullet({ bullet, targetTitle }));
+  if (!generated?.rewrite?.trim()) return fail(AI_UNAVAILABLE);
 
   const { data, error } = await createAdminClient().schema("api").rpc("server_create_rewrite", {
     p_seeker_id: who.user.id,
@@ -101,6 +99,7 @@ export async function requestBulletRewrite(input: {
 export async function getRewrite(purchaseId: string): Promise<ActionResult<{ rewrite: string; rationale: string; status: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(purchaseId)) return fail("Rewrite not found.");
   const supabase = await createClient();
   const { data, error } = await supabase.schema("api").rpc("get_rewrite", { p_purchase_id: purchaseId });
   const row = data?.[0];
@@ -111,6 +110,7 @@ export async function getRewrite(purchaseId: string): Promise<ActionResult<{ rew
 export async function requestCoachingSession(input: { packageId: string; note?: string | null }): Promise<ActionResult<{ sessionId: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isObject(input) || !isId(input.packageId)) return fail("Pick a coaching package.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("coaching_sessions")
@@ -125,6 +125,7 @@ export async function requestCoachingSession(input: { packageId: string; note?: 
 export async function cancelCoachingSession(sessionId: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(sessionId)) return fail("Session not found.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("coaching_sessions")
@@ -145,16 +146,21 @@ export async function scheduleCoachingSession(input: {
 }): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
-  const when = new Date(input.scheduledAt);
-  if (Number.isNaN(when.getTime())) return fail("Pick a valid time.");
+  if (!isObject(input) || !isId(input.sessionId)) return fail("Session not found.");
+  if (!isId(input.coachId)) return fail("Pick a coach.");
+  const when = timestamp(input.scheduledAt);
+  if (!when) return fail("Pick a valid time.");
+  if (Date.parse(when) < Date.now() - 5 * 60_000) return fail("Pick a time in the future.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("coaching_sessions")
-    .update({ coach_id: input.coachId, scheduled_at: when.toISOString(), status: "scheduled" })
+    .update({ coach_id: input.coachId, scheduled_at: when, status: "scheduled" })
     .eq("id", input.sessionId)
+    .in("status", ["requested", "scheduled"])
     .select("id");
   if (error) return dbError(error, "Could not schedule that session.");
-  if (!data?.length) return fail("Session not found.");
+  if (!data?.length) return fail("This session is closed or no longer exists.");
   revalidatePath("/staff", "layout");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

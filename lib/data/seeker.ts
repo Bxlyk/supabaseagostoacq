@@ -1,0 +1,248 @@
+import "server-only";
+import { isId, isObject, oneOf } from "@/lib/actions/validate";
+import { PAGE_LIMIT, loader, one, rows, stop } from "@/lib/data/shared";
+
+const SEEKER = ["seeker"] as const;
+const ASSESSMENT_TYPES = ["skills", "problem_solving", "critical_thinking"] as const;
+const RETAKE_DAYS = 7;
+const LEARNING_KINDS = ["lesson", "template", "guide", "video"] as const;
+
+function needId(id: unknown, missing: string): string {
+  if (!isId(id)) stop(missing);
+  return id;
+}
+
+/** FE-026: one application with its status history, reminders and interviews. */
+export async function loadApplicationDetail(applicationId: string) {
+  return loader(SEEKER, "Could not load this application.", async (db, user) => {
+    const id = needId(applicationId, "Application not found.");
+    const application = one(await db.from("applications").select("*").eq("id", id).eq("seeker_id", user.id).maybeSingle(), "Application not found.");
+    const [history, reminders, interviews, letters] = await Promise.all([
+      db.from("application_status_history").select("id, from_status, to_status, changed_at").eq("application_id", id).order("changed_at"),
+      db.from("application_reminders").select("id, remind_at, note, status, sent_at").eq("application_id", id).order("remind_at"),
+      db.from("interviews").select("id, scheduled_at, duration_minutes, format, location_or_link, notes, status").eq("application_id", id).order("scheduled_at"),
+      db.from("cover_letters").select("id, title, updated_at").eq("application_id", id),
+    ]);
+    return {
+      application,
+      agosto: application.job_order_id != null,
+      history: rows(history),
+      reminders: rows(reminders),
+      interviews: rows(interviews),
+      coverLetters: rows(letters),
+    };
+  });
+}
+
+/** FE-030: practice hub. */
+export async function loadMockInterviews() {
+  return loader(SEEKER, "Could not load your practice sessions.", async (db, user) => {
+    const [sessions, usage] = await Promise.all([
+      db.from("interview_sessions").select("id, role_title, mode, status, overall_score, overall_feedback, started_at, completed_at, job_match_id, application_id").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
+      db.schema("api").rpc("my_plan_usage"),
+    ]);
+    const list = rows(sessions);
+    return {
+      inProgress: list.filter((s) => s.status === "in_progress"),
+      past: list.filter((s) => s.status === "completed"),
+      usage: (rows(usage) ?? []).find((u) => u.tool === "mock_interview") ?? null,
+    };
+  });
+}
+
+/** FE-030: one practice session with its questions. */
+export async function loadMockInterview(sessionId: string) {
+  return loader(SEEKER, "Could not load this practice session.", async (db, user) => {
+    const id = needId(sessionId, "Practice session not found.");
+    const session = one(await db.from("interview_sessions").select("*").eq("id", id).eq("seeker_id", user.id).maybeSingle(), "Practice session not found.");
+    const answers = rows(
+      await db.from("interview_session_answers").select("id, position, question, answer, answered_at, score, feedback, graded_at").eq("session_id", id).order("position"),
+    );
+    return { session, answers: answers.map((a) => ({ ...a, locked: a.graded_at != null || session.status !== "in_progress" })) };
+  });
+}
+
+/** FE-031: one entry per assessment type with the retake date. */
+export async function loadAssessments() {
+  return loader(SEEKER, "Could not load your assessments.", async (db, user) => {
+    const attempts = rows(
+      await db.from("assessments").select("id, type, status, score, started_at, submitted_at, scored_at").eq("seeker_id", user.id).order("started_at", { ascending: false }).limit(100),
+    );
+    const now = Date.now();
+    return ASSESSMENT_TYPES.map((type) => {
+      const mine = attempts.filter((a) => a.type === type);
+      const open = mine.find((a) => a.status === "in_progress") ?? null;
+      const done = mine.filter((a) => a.status !== "in_progress");
+      const last = done[0] ?? null;
+      const retakeAt = last?.submitted_at ? Date.parse(last.submitted_at) + RETAKE_DAYS * 86_400_000 : null;
+      const waiting = retakeAt != null && retakeAt > now;
+      return {
+        type,
+        openAttemptId: open?.id ?? null,
+        latest: last,
+        bestScore: done.reduce<number | null>((best, a) => (a.score != null && (best == null || a.score > best) ? a.score : best), null),
+        retakeAt: waiting ? new Date(retakeAt).toISOString() : null,
+        canStart: open != null || !waiting,
+        attempts: done,
+      };
+    });
+  });
+}
+
+/** FE-031: `/app/assessments/<id>`. Questions come without answer keys. */
+export async function loadAssessment(assessmentId: string) {
+  return loader(SEEKER, "Could not load this assessment.", async (db, user) => {
+    const id = needId(assessmentId, "Assessment not found.");
+    const assessment = one(
+      await db.from("assessments").select("id, type, status, score, points, max_points, ai_feedback, question_results, started_at, submitted_at, scored_at").eq("id", id).eq("seeker_id", user.id).maybeSingle(),
+      "Assessment not found.",
+    );
+    const questions = rows(await db.schema("api").rpc("assessment_questions", { p_assessment_id: id })) ?? [];
+    const { question_results: rawResults, ...summary } = assessment;
+    const results = assessment.status === "scored" && isObject(rawResults) ? rawResults : {};
+    return {
+      assessment: summary,
+      questions: questions.map((q) => {
+        const r = results[q.question_id];
+        return {
+          ...q,
+          result: isObject(r) ? { points: Number(r.points ?? 0), maxPoints: Number(r.max_points ?? q.points), feedback: typeof r.feedback === "string" ? r.feedback : null } : null,
+        };
+      }),
+    };
+  });
+}
+
+/** FE-032: letters plus the matches and applications a new letter can link to. */
+export async function loadCoverLetters() {
+  return loader(SEEKER, "Could not load your cover letters.", async (db, user) => {
+    const [letters, matches, applications] = await Promise.all([
+      db.from("cover_letters").select("id, title, job_title, company, tone, source, job_match_id, application_id, updated_at").eq("seeker_id", user.id).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
+      db.from("job_matches").select("id, job_title, company").eq("seeker_id", user.id).eq("listing_status", "open").order("match_percentage", { ascending: false }).limit(50),
+      db.from("applications").select("id, job_title, company").eq("seeker_id", user.id).order("status_changed_at", { ascending: false }).limit(50),
+    ]);
+    return { letters: rows(letters), matches: rows(matches), applications: rows(applications) };
+  });
+}
+
+export async function loadCoverLetter(coverLetterId: string) {
+  return loader(SEEKER, "Could not load this cover letter.", async (db, user) =>
+    one(await db.from("cover_letters").select("*").eq("id", needId(coverLetterId, "Cover letter not found.")).eq("seeker_id", user.id).maybeSingle(), "Cover letter not found."),
+  );
+}
+
+/** FE-033. */
+export async function loadNetworking() {
+  return loader(SEEKER, "Could not load your network.", async (db, user) => {
+    const [contacts, messages] = await Promise.all([
+      db.from("networking_contacts").select("*").eq("seeker_id", user.id).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
+      db.from("outreach_messages").select("*").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(PAGE_LIMIT),
+    ]);
+    const outreach = rows(messages);
+    return {
+      contacts: rows(contacts).map((c) => ({ ...c, outreach: outreach.filter((m) => m.contact_id === c.id) })),
+      unlinkedOutreach: outreach.filter((m) => m.contact_id == null),
+    };
+  });
+}
+
+/** FE-060: plan, limits, coaching packages and sessions. */
+export async function loadPlans() {
+  return loader(SEEKER, "Could not load your plan.", async (db, user) => {
+    const [usage, limits, subscription, packages, sessions] = await Promise.all([
+      db.schema("api").rpc("my_plan_usage"),
+      db.from("plan_limits").select("plan, tool, monthly_limit").order("plan").order("tool"),
+      db.from("subscriptions").select("plan, status, current_period_end, canceled_at").eq("seeker_id", user.id).maybeSingle(),
+      db.from("coaching_packages").select("id, slug, title, description, price_cents, session_count").eq("is_published", true).order("price_cents"),
+      db.from("coaching_sessions").select("id, package_id, status, scheduled_at, seeker_note, created_at").eq("seeker_id", user.id).order("created_at", { ascending: false }).limit(50),
+    ]);
+    const usageRows = rows(usage) ?? [];
+    return {
+      plan: usageRows[0]?.plan ?? "free",
+      subscription: rows(subscription),
+      usage: usageRows,
+      limits: rows(limits),
+      packages: rows(packages),
+      sessions: rows(sessions),
+    };
+  });
+}
+
+/** FE-061: rewrite purchases without their text. Use `getRewrite` for an unlocked one. */
+export async function loadMyRewrites(resumeId?: string | null) {
+  return loader(SEEKER, "Could not load your rewrites.", async (db, user) => {
+    let q = db
+      .from("rewrite_purchases")
+      .select("id, resume_id, original_bullet, target_title, status, amount_cents, unlocked_at, created_at")
+      .eq("seeker_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (resumeId) q = q.eq("resume_id", needId(resumeId, "Resume not found."));
+    return rows(await q).map((r) => ({ ...r, locked: r.status !== "paid" && r.status !== "included" }));
+  });
+}
+
+/** FE-062: the seeker's share links and comments. */
+export async function loadResumeShares(resumeId?: string | null) {
+  return loader(SEEKER, "Could not load your share links.", async (db, user) => {
+    let q = db
+      .from("resume_shares")
+      .select("id, resume_id, token, allow_comments, expires_at, revoked_at, view_count, last_viewed_at, created_at")
+      .eq("seeker_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (resumeId) q = q.eq("resume_id", needId(resumeId, "Resume not found."));
+    const shares = rows(await q);
+    if (!shares.length) return [];
+    const [comments, resumes] = await Promise.all([
+      db.from("resume_share_comments").select("id, share_id, author_name, body, is_resolved, created_at").in("share_id", shares.map((s) => s.id)).order("created_at", { ascending: false }).limit(PAGE_LIMIT),
+      db.from("resumes").select("id, title").eq("seeker_id", user.id),
+    ]);
+    const all = rows(comments);
+    const titles = new Map(rows(resumes).map((r) => [r.id, r.title]));
+    const now = Date.now();
+    return shares.map((s) => ({
+      ...s,
+      path: `/r/${s.token}`,
+      resumeTitle: titles.get(s.resume_id) ?? null,
+      active: s.revoked_at == null && (s.expires_at == null || Date.parse(s.expires_at) > now),
+      comments: all.filter((c) => c.share_id === s.id),
+    }));
+  });
+}
+
+/** FE-063: published learning content for the signed-in seeker or employer. */
+export async function loadLearningHub(filter: { kind?: string | null } = {}) {
+  return loader(["seeker", "client"], "Could not load the learning hub.", async (db, user) => {
+    const kind = filter?.kind || null;
+    if (kind && !oneOf(LEARNING_KINDS, kind)) stop("Pick a content type.");
+    let q = db.from("learning_content").select("id, slug, kind, title, summary, tags, url, is_premium, position, published_at").eq("is_published", true).order("position").order("title").limit(PAGE_LIMIT);
+    if (kind) q = q.eq("kind", kind);
+    const [content, progress] = await Promise.all([q, db.from("learning_progress").select("content_id, completed_at").eq("user_id", user.id)]);
+    const done = new Map(rows(progress).map((p) => [p.content_id, p.completed_at]));
+    return rows(content).map((c) => ({ ...c, completedAt: done.get(c.id) ?? null }));
+  });
+}
+
+export async function loadLearningItem(slug: string) {
+  return loader(["seeker", "client"], "Could not load this lesson.", async (db, user) => {
+    if (typeof slug !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 100) stop("Lesson not found.");
+    const item = one(
+      await db.from("learning_content").select("id, slug, kind, title, summary, body, url, tags, is_premium, published_at").eq("slug", slug).eq("is_published", true).maybeSingle(),
+      "Lesson not found.",
+    );
+    const progress = rows(await db.from("learning_progress").select("completed_at").eq("user_id", user.id).eq("content_id", item.id).maybeSingle());
+    return { ...item, completedAt: progress?.completed_at ?? null };
+  });
+}
+
+/** Whether the seeker is ready for job matching. */
+export async function loadMatchingReadiness() {
+  return loader(SEEKER, "Could not load your profile.", async (db, user) => {
+    const s = one(await db.from("seeker_profiles").select("onboarding_complete, desired_title, skills, resume_text").eq("id", user.id).maybeSingle(), "Profile not found.");
+    const hasResume = Boolean(s.resume_text?.trim());
+    const hasSkills = (s.skills?.length ?? 0) > 0;
+    const hasTitle = Boolean(s.desired_title?.trim());
+    return { onboardingComplete: s.onboarding_complete === true, hasResume, hasSkills, hasTitle, ready: hasResume || hasSkills || hasTitle };
+  });
+}

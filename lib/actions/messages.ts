@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
+import { isId, isObject, isOptionalId } from "@/lib/actions/validate";
 import { createClient } from "@/lib/supabase/server";
 
 const NOTIFICATION_EVENTS = [
@@ -35,7 +36,7 @@ function isEvent(value: string): value is NotificationEvent {
 export async function sendMessage(body: string, threadId?: string): Promise<ActionResult<{ threadId: string }>> {
   const who = await actor(["seeker", "client", "staff", "admin"]);
   if ("error" in who) return fail(who.error);
-  const text = body.trim();
+  const text = typeof body === "string" ? body.trim() : "";
   if (!text) return fail("Write a message first.");
   if (text.length > MAX_MESSAGE_LENGTH) return fail("Messages can be up to 5,000 characters.");
 
@@ -51,7 +52,7 @@ export async function sendMessage(body: string, threadId?: string): Promise<Acti
     }
     case "staff":
     case "admin":
-      if (!thread) return fail("Pick a conversation.");
+      if (!isId(thread)) return fail("Pick a conversation.");
       break;
     default: {
       const unreachable: never = who.user.role;
@@ -68,6 +69,7 @@ export async function sendMessage(body: string, threadId?: string): Promise<Acti
 export async function markThreadRead(threadId: string): Promise<ActionResult> {
   const who = await actor(["seeker", "client", "staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(threadId)) return fail("Conversation not found.");
   const supabase = await createClient();
   const { error } = await supabase.schema("api").rpc("mark_thread_read", { p_thread_id: threadId });
   if (error) return dbError(error);
@@ -78,8 +80,12 @@ export async function markThreadRead(threadId: string): Promise<ActionResult> {
 export async function markNotificationsRead(ids?: string[]): Promise<ActionResult<{ updated: number }>> {
   const who = await actor(["seeker", "client", "staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (ids != null) {
+    if (!Array.isArray(ids) || ids.length > 500 || !ids.every(isId)) return fail("Those notifications are not valid.");
+    if (ids.length === 0) return { ok: true, data: { updated: 0 } };
+  }
   const supabase = await createClient();
-  const { data, error } = await supabase.schema("api").rpc("mark_notifications_read", { p_ids: ids?.length ? ids : undefined });
+  const { data, error } = await supabase.schema("api").rpc("mark_notifications_read", { p_ids: ids ?? undefined });
   if (error) return dbError(error);
   revalidatePath("/", "layout");
   return { ok: true, data: { updated: data ?? 0 } };
@@ -88,6 +94,7 @@ export async function markNotificationsRead(ids?: string[]): Promise<ActionResul
 export async function setNotificationPreferences(input: { muted: string[]; email: string[] }): Promise<ActionResult> {
   const who = await actor(["seeker", "client", "staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isObject(input) || !Array.isArray(input.muted) || !Array.isArray(input.email)) return fail("Pick your notification settings.");
   const muted = [...new Set(input.muted)];
   const email = [...new Set(input.email)];
   if (![...muted, ...email].every(isEvent)) return fail("Unknown notification type.");
@@ -103,8 +110,10 @@ export async function setNotificationPreferences(input: { muted: string[]; email
 export async function assignThread(threadId: string, staffId: string | null): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(threadId)) return fail("Conversation not found.");
+  if (!isOptionalId(staffId)) return fail("Pick a staff member.");
   const supabase = await createClient();
-  const { data, error } = await supabase.from("message_threads").update({ assigned_staff_id: staffId }).eq("id", threadId).select("id");
+  const { data, error } = await supabase.from("message_threads").update({ assigned_staff_id: staffId || null }).eq("id", threadId).select("id");
   if (error) return dbError(error);
   if (!data?.length) return fail("Conversation not found.");
   revalidatePath("/staff", "layout");

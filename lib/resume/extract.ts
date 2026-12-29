@@ -1,6 +1,6 @@
 import "server-only";
 import mammoth from "mammoth";
-import { extractText } from "unpdf";
+import { extractFormFields, extractLinks, extractText, getDocumentProxy, getMeta } from "unpdf";
 
 export const RESUME_MIME_TYPES = {
   "application/pdf": "pdf",
@@ -13,7 +13,7 @@ export type ResumeMime = keyof typeof RESUME_MIME_TYPES;
 export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
 
 export function isResumeMime(value: string): value is ResumeMime {
-  return value in RESUME_MIME_TYPES;
+  return Object.hasOwn(RESUME_MIME_TYPES, value);
 }
 
 export class ExtractionError extends Error {}
@@ -48,4 +48,25 @@ export async function extractResumeText(bytes: Uint8Array, mime: ResumeMime): Pr
     throw new ExtractionError("We couldn't read text from this file. If it's a scanned image, upload a text PDF or .docx.");
   }
   return result.slice(0, 60_000);
+}
+
+/** Everything readable in a redacted file, including PDF properties, links and form fields. */
+export async function extractFileForReview(bytes: Uint8Array, mime: "application/pdf" | "text/plain"): Promise<string> {
+  const body = await extractResumeText(bytes.slice(), mime);
+  if (mime === "text/plain") return new TextDecoder().decode(bytes);
+  const doc = await getDocumentProxy(bytes.slice());
+  try {
+    const [{ text }, { info, metadata }, { links }, fields] = await Promise.all([
+      extractText(doc, { mergePages: true }),
+      getMeta(doc),
+      extractLinks(doc),
+      extractFormFields(doc),
+    ]);
+    const meta = metadata ? JSON.stringify([...metadata]) : "";
+    return [body, text, info.Title, info.Author, info.Subject, info.Keywords, meta, ...links.flat(), ...fields.map((f) => f.value)]
+      .filter(Boolean)
+      .join("\n");
+  } finally {
+    await doc.loadingTask.destroy();
+  }
 }

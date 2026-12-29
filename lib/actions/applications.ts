@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actor } from "@/lib/actions/actor";
 import { dbError, fail, type ActionResult } from "@/lib/actions/result";
+import { isId, isNumberIn, isObject, oneOf, text, timestamp as parseWhen, webUrl as cleanUrl } from "@/lib/actions/validate";
 import { getJobsProvider } from "@/lib/jobs";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,18 +18,6 @@ function isApplicationStatus(value: string): value is ApplicationStatus {
 
 function isInterviewOutcome(value: string): value is InterviewOutcome {
   return (INTERVIEW_OUTCOMES as readonly string[]).includes(value);
-}
-
-function cleanUrl(value: string | null | undefined): string | null | "invalid" {
-  const url = value?.trim();
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "invalid";
-    return parsed.toString().slice(0, 2000);
-  } catch {
-    return "invalid";
-  }
 }
 
 function refreshTracker() {
@@ -58,8 +47,9 @@ export type NewApplication = {
 export async function addApplication(input: NewApplication): Promise<ActionResult<{ applicationId: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
-  const jobTitle = input.jobTitle.trim().slice(0, 200);
-  const company = input.company.trim().slice(0, 200);
+  if (!isObject(input)) return fail("Add the job title and company.");
+  const jobTitle = text(input.jobTitle, 200);
+  const company = text(input.company, 200);
   if (!jobTitle || !company) return fail("Add the job title and company.");
   const url = cleanUrl(input.url);
   if (url === "invalid") return fail("Paste a full link that starts with https://.");
@@ -76,9 +66,9 @@ export async function addApplication(input: NewApplication): Promise<ActionResul
       status,
       source: url ? "link" : "manual",
       job_url: url,
-      location: input.location?.trim().slice(0, 200) || null,
-      job_description: input.description?.trim().slice(0, 20000) || null,
-      notes: input.notes?.trim().slice(0, 10000) || null,
+      location: text(input.location, 200),
+      job_description: text(input.description, 20000),
+      notes: text(input.notes, 10000),
     })
     .select("id")
     .single();
@@ -120,6 +110,7 @@ export async function addApplicationFromLink(
 export async function moveMyApplication(applicationId: string, status: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   if (!isApplicationStatus(status)) return fail("Pick a valid stage.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("applications").update({ status }).eq("id", applicationId).select("id");
@@ -136,10 +127,11 @@ export async function withdrawApplication(applicationId: string): Promise<Action
 export async function updateApplicationNotes(applicationId: string, notes: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("applications")
-    .update({ notes: notes.trim().slice(0, 10000) || null })
+    .update({ notes: text(notes, 10000) })
     .eq("id", applicationId)
     .select("id");
   if (error) return dbError(error);
@@ -155,14 +147,16 @@ export async function updateMyApplication(
 ): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
+  if (!isObject(input)) return fail("Nothing to update.");
   const patch: { job_title?: string; company?: string; job_url?: string | null; location?: string | null; job_description?: string | null } = {};
   if (input.jobTitle !== undefined) {
-    const v = input.jobTitle.trim().slice(0, 200);
+    const v = text(input.jobTitle, 200);
     if (!v) return fail("Add the job title.");
     patch.job_title = v;
   }
   if (input.company !== undefined) {
-    const v = input.company.trim().slice(0, 200);
+    const v = text(input.company, 200);
     if (!v) return fail("Add the company.");
     patch.company = v;
   }
@@ -171,8 +165,9 @@ export async function updateMyApplication(
     if (url === "invalid") return fail("Paste a full link that starts with https://.");
     patch.job_url = url;
   }
-  if (input.location !== undefined) patch.location = input.location?.trim().slice(0, 200) || null;
-  if (input.description !== undefined) patch.job_description = input.description?.trim().slice(0, 20000) || null;
+  if (input.location !== undefined) patch.location = text(input.location, 200);
+  if (input.description !== undefined) patch.job_description = text(input.description, 20000);
+  if (!Object.keys(patch).length) return fail("Nothing to update.");
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("applications").update(patch).eq("id", applicationId).select("id");
@@ -186,6 +181,7 @@ export async function updateMyApplication(
 export async function deleteMyApplication(applicationId: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("applications").delete().eq("id", applicationId).select("id");
   if (error) return dbError(error);
@@ -198,20 +194,16 @@ export async function deleteMyApplication(applicationId: string): Promise<Action
 // Seeker: follow-up reminders
 // ---------------------------------------------------------------------------
 
-function parseWhen(value: string): string | null {
-  const ms = Date.parse(value);
-  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
-}
-
 export async function addReminder(applicationId: string, remindAt: string, note?: string): Promise<ActionResult<{ reminderId: string }>> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   const when = parseWhen(remindAt);
   if (!when) return fail("Pick a date for the reminder.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("application_reminders")
-    .insert({ application_id: applicationId, seeker_id: who.user.id, remind_at: when, note: note?.trim().slice(0, 500) || null })
+    .insert({ application_id: applicationId, seeker_id: who.user.id, remind_at: when, note: text(note, 500) })
     .select("id")
     .single();
   if (error || !data) return dbError(error, "Could not add the reminder.");
@@ -225,14 +217,20 @@ export async function updateReminder(
 ): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(reminderId)) return fail("Reminder not found.");
+  if (!isObject(input)) return fail("Nothing to update.");
   const patch: { remind_at?: string; note?: string | null; status?: "pending" | "done" | "dismissed" } = {};
   if (input.remindAt !== undefined) {
     const when = parseWhen(input.remindAt);
     if (!when) return fail("Pick a date for the reminder.");
     patch.remind_at = when;
   }
-  if (input.note !== undefined) patch.note = input.note?.trim().slice(0, 500) || null;
-  if (input.status !== undefined) patch.status = input.status;
+  if (input.note !== undefined) patch.note = text(input.note, 500);
+  if (input.status !== undefined) {
+    if (!oneOf(["pending", "done", "dismissed"] as const, input.status)) return fail("Pick a reminder status.");
+    patch.status = input.status;
+  }
+  if (!Object.keys(patch).length) return fail("Nothing to update.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("application_reminders").update(patch).eq("id", reminderId).select("id");
   if (error) return dbError(error);
@@ -244,6 +242,7 @@ export async function updateReminder(
 export async function deleteReminder(reminderId: string): Promise<ActionResult> {
   const who = await actor(["seeker"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(reminderId)) return fail("Reminder not found.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("application_reminders").delete().eq("id", reminderId).select("id");
   if (error) return dbError(error);
@@ -260,6 +259,7 @@ export async function deleteReminder(reminderId: string): Promise<ActionResult> 
 export async function setApplicationStatus(applicationId: string, status: string): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   if (!isApplicationStatus(status)) return fail("Pick a valid status.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("applications").update({ status }).eq("id", applicationId).select("id");
@@ -273,10 +273,11 @@ export async function setApplicationStatus(applicationId: string, status: string
 export async function saveStaffNote(applicationId: string, notes: string): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(applicationId)) return fail("Application not found.");
   const supabase = await createClient();
   const { error } = await supabase
     .from("application_staff_notes")
-    .upsert({ application_id: applicationId, notes: notes.trim().slice(0, 10000), updated_by: who.user.id }, { onConflict: "application_id" });
+    .upsert({ application_id: applicationId, notes: text(notes, 10000) ?? "", updated_by: who.user.id }, { onConflict: "application_id" });
   if (error) return dbError(error);
   refreshBackOffice();
   return { ok: true };
@@ -288,17 +289,18 @@ export async function rescheduleInterview(
 ): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
-  const when = parseWhen(input.scheduledAt);
+  if (!isId(interviewId)) return fail("Interview not found.");
+  const when = isObject(input) ? parseWhen(input.scheduledAt) : null;
   if (!when) return fail("Pick a time.");
   const patch: { scheduled_at: string; status: "scheduled"; duration_minutes?: number; location_or_link?: string | null } = {
     scheduled_at: when,
     status: "scheduled",
   };
   if (input.durationMinutes !== undefined) {
-    if (!(input.durationMinutes > 0 && input.durationMinutes <= 480)) return fail("Pick a length up to 8 hours.");
+    if (!isNumberIn(input.durationMinutes, 1, 480)) return fail("Pick a length up to 8 hours.");
     patch.duration_minutes = Math.round(input.durationMinutes);
   }
-  if (input.link !== undefined) patch.location_or_link = input.link?.trim().slice(0, 500) || null;
+  if (input.link !== undefined) patch.location_or_link = text(input.link, 500);
   const supabase = await createClient();
   const { data, error } = await supabase.from("interviews").update(patch).eq("id", interviewId).select("id");
   if (error) return dbError(error);
@@ -311,6 +313,7 @@ export async function rescheduleInterview(
 export async function setInterviewOutcome(interviewId: string, outcome: string): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);
   if ("error" in who) return fail(who.error);
+  if (!isId(interviewId)) return fail("Interview not found.");
   if (!isInterviewOutcome(outcome)) return fail("Pick completed, no-show or cancelled.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("interviews").update({ status: outcome }).eq("id", interviewId).select("id");
