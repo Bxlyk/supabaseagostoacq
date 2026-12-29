@@ -129,3 +129,33 @@ test("seeker sees plans and manages coaching requests", async ({ page }) => {
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("Coaching request sent.")).toBeVisible();
 });
+
+test("seeker shares a resume and receives feedback", async ({ page, browser }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/resumes", "Resume");
+  await page.getByRole("button", { name: "New share link" }).click();
+  await page.getByRole("button", { name: "Create link" }).click();
+  await expect(page.getByText("Share link created.")).toBeVisible();
+  const href = (await page.locator('a[href^="/r/"]').first().getAttribute("href"))!;
+
+  const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  await visit(guest, href, /resume/);
+  await guest.getByLabel("Your name").fill("Mentor");
+  await guest.getByLabel("Comment").fill("Add more numbers.");
+  await guest.getByRole("button", { name: "Send comment" }).click();
+  await expect(guest.getByText("Comment sent")).toBeVisible();
+
+  await page.reload();
+  const link = page.locator("li").filter({ has: page.locator(`a[href="${href}"]`) });
+  await link.getByRole("button", { name: "Resolve" }).click();
+  await expect(link.getByRole("button", { name: "Reopen" })).toBeVisible();
+  await link.getByRole("button", { name: "Turn off" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Turn off" }).click();
+  await expect(page.getByText("Link turned off.")).toBeVisible();
+
+  await guest.goto(href);
+  await expect(guest.getByText("This link isn't active").last()).toBeVisible();
+  await guest.goto("/r/not-a-token");
+  await expect(guest.getByText("This link isn't active").last()).toBeVisible();
+  await guest.close();
+});

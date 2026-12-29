@@ -37,6 +37,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-055 Admin reports | `/admin/reports` covers all seven report areas with date range, click-through to detail records and CSV export at `/admin/reports/csv`. |
 | FE-056 User management | `/admin/users` lists accounts, changes roles through `setUserRole` and shows the role change log. |
 | FE-060 Plans and coaching | `/app/plans` shows usage, plan limits with placeholder prices and coaching requests. `/staff/coaching` schedules requests. No payments. |
+| FE-062 Public resume share | `/r/[token]` public resume with feedback form and a clear inactive-link message. Share link manager on `/app/resumes`. |
 
 ## Needs backend
 
@@ -48,7 +49,8 @@ All backend migrations are applied on the live project and demo data is seeded. 
 - FE-055: summary views (revenue, employer, chat, funnel by job order, time to fill) have no date filter, so they show all time. Premium MRR is empty until Phase 4.
 - FE-056: no server action to invite staff or deactivate an account.
 - FE-060: no server action to mark a coaching session completed or to manage coaching packages.
+- FE-062: the public page can't list earlier comments, because no reader exists for them.
 
 ## Next
 
-FE-062 Public resume share.
+FE-063 Learning hub.

@@ -74,3 +74,5 @@
 | 2026-12-28 | Resume builder ships without the $1 rewrite lock; locked rewrite text is never requested from the browser | Lock UI waits for Phase 4 / Wave 6 |
 | 2026-12-29 | Resume PDF export is rendered on the server by a small built-in PDF writer (`lib/resume/pdf.ts`) | Downloads a real file without adding a dependency; only the owner can fetch it |
 | 2026-12-29 | Mock interview voice answers use browser speech-to-text into the text field | No audio storage; falls back to typing |
+| 2026-12-29 | Public resume share `/r/<token>` shows the builder content and any uploaded resume text, matching the current backend | Keeps existing behavior until Rob decides; the share dialog warns that uploaded text may include contact details |
+| 2026-12-29 | Plans page shows placeholder prices and disabled checkout; coaching requests are allowed without payment | Payments wait for Phase 4 |
