@@ -133,10 +133,14 @@ test("seeker sees plans and manages coaching requests", async ({ page }) => {
 test("seeker shares a resume and receives feedback", async ({ page, browser }) => {
   await signInAs(page, "seeker");
   await visit(page, "/app/resumes", "Resume");
+  const shareLinks = page.locator('a[href^="/r/"]');
+  const before = await shareLinks.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
   await page.getByRole("button", { name: "New share link" }).click();
   await page.getByRole("button", { name: "Create link" }).click();
   await expect(page.getByText("Share link created.")).toBeVisible();
-  const href = (await page.locator('a[href^="/r/"]').first().getAttribute("href"))!;
+  await expect(shareLinks).toHaveCount(before.length + 1);
+  const after = await shareLinks.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
+  const href = after.find((h) => !before.includes(h))!;
 
   const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
   await visit(guest, href, /resume/);

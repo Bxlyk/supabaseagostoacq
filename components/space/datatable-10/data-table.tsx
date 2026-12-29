@@ -203,7 +203,7 @@ function toneFor(key: string) {
 export function TitleCell({ icon: Icon, title, subtitle }: { icon: LucideIcon; title: ReactNode; subtitle?: ReactNode }) {
   const [fg, bg] = toneFor(typeof title === "string" ? title : String(subtitle ?? ""));
   return (
-    <div className="flex items-center justify-start gap-2">
+    <div className="flex min-w-0 items-center justify-start gap-2">
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", bg)}>
         <Icon width={18} height={18} className={fg} />
       </div>

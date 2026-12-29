@@ -13,6 +13,7 @@
     "db:test:remote": "bash scripts/db-test-remote.sh",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
     "seed:demo:reset": "node --env-file=.env.local scripts/seed-demo.ts --reset",
+    "test:backend": "node --test 'tests/backend/*.test.cjs'",
     "test:e2e": "playwright test"
   },
   "dependencies": {

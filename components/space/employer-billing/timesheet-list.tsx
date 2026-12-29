@@ -30,7 +30,7 @@ export function TimesheetList({ timesheets }: { timesheets: EmployerTimesheet[] 
             <li key={t.timesheet_id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border p-4">
               <div className="flex items-start justify-between gap-3">
                 <TitleCell icon={Clock} title={t.candidate_code} subtitle={`${t.job_title} · week of ${formatDate(t.week_start)}`} />
-                <span className="num text-lg font-semibold">{t.hours}h</span>
+                <span className="num shrink-0 text-lg font-semibold">{t.hours}h</span>
               </div>
               {t.notes && <p className="text-sm text-muted-foreground">{t.notes}</p>}
               <div className="grid grid-cols-2 gap-2">
