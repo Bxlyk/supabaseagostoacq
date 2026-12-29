@@ -41,7 +41,7 @@ Other back-office work named in the spec and work plan:
 
 ## Waiting for Rob
 
-- Apply `supabase/migrations/20261229142550_backend_support.sql` to the live project. It was verified with `pnpm db:test:remote` (rolled back) and `pnpm db:types:pending`. Until it is applied, starting a staff conversation, setting placement rates and the timesheet report return "This feature is not available yet", and the invoice report omits `invoice_type`.
+- `supabase/migrations/20261229142550_backend_support.sql` was applied to the live project on 2026-12-29 after Rob approved it. `pnpm db:test:remote` then passed 668/668.
 - Run `pnpm seed:demo` to load the new demo data. The seed works with or without the migration above.
 
 ## Database changes
