@@ -60,7 +60,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 - [x] FE-050 Staff job orders (`/staff/job-orders`)
 - [x] FE-051 Pipeline and reviews (`/staff/pipeline`, `/staff/reviews`)
 - [x] FE-052 Interviews calendar (`/staff/interviews`)
-- [ ] FE-053 Staff inbox (`/staff/messages`)
+- [x] FE-053 Staff inbox (`/staff/messages`)
 - [ ] FE-054 Timesheets, invoices, tasks and assessment bank
 - [ ] FE-055 Admin reports with CSV (`/admin/reports`)
 - [ ] FE-056 User management (`/admin/users`)

@@ -16,6 +16,7 @@ export type ChatLine = {
   body: string;
   mine: boolean;
   createdAt: string | null;
+  author?: string;
 };
 
 
@@ -97,6 +98,7 @@ export function ChatThread({
           {messages.map((message) => (
             <div key={message.id} className={cn("flex", message.mine ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", message.mine ? "bg-blue-500/10" : "bg-muted")}>
+                {message.author && <p className="mb-0.5 text-xs font-medium text-muted-foreground">{message.author}</p>}
                 <p className="whitespace-pre-wrap wrap-break-word">{message.body}</p>
                 {message.createdAt && (
                   <p className="num mt-1 text-[11px] text-muted-foreground">{formatDateTime(message.createdAt)}</p>

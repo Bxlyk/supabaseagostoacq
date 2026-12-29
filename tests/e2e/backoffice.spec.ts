@@ -52,3 +52,19 @@ test("staff schedules and cancels an interview", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel interview" }).click();
   await expect(page.getByText("Interview marked cancelled.")).toBeVisible();
 });
+
+test("staff replies to and assigns a conversation", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/messages", "Messages");
+  const href = await page.locator('main a[href^="/staff/messages/"]').first().getAttribute("href");
+  await visit(page, href!, "Messages");
+  const body = `Following up ${Date.now()}`;
+  await page.getByRole("textbox", { name: "Message" }).fill(body);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText(body, { exact: true })).toBeVisible();
+  const picker = page.getByRole("combobox", { name: "Assignee" });
+  const current = (await picker.textContent())?.trim();
+  await picker.click();
+  await page.getByRole("option", { name: current === "Unassigned" ? /Jordan Reyes/ : "Unassigned" }).click();
+  await expect(page.getByText(/Conversation (un)?assigned\./)).toBeVisible();
+});

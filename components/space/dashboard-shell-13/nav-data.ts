@@ -1,4 +1,4 @@
-import { CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
+import { MessageSquare, CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
 import type { BackOfficeRole } from "@/components/space/dashboard-shell-13/types";
 
 export type NavItem = {
@@ -19,6 +19,7 @@ const STAFFING: NavItem[] = [
   { title: "Pipeline", icon: Kanban, href: "/staff/pipeline" },
   { title: "Reviews", icon: UserCheck, href: "/staff/reviews" },
   { title: "Interviews", icon: CalendarDays, href: "/staff/interviews" },
+  { title: "Messages", icon: MessageSquare, href: "/staff/messages" },
 ];
 
 /** Only screens that exist are listed. */

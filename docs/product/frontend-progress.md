@@ -32,6 +32,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-050 Staff job orders | `/staff/job-orders` Datatable 10 with filters; `/staff/job-orders/<id>` status changes, matching, applicants, top matches, interviews. |
 | FE-051 Pipeline and reviews | `/staff/pipeline` kanban with drag to move, `/staff/pipeline/[id]` and `/staff/reviews/[id]` application detail: submit with recruiter note, schedule interview, redacted resume, staff notes, history. |
 | FE-052 Interviews | `/staff/interviews` with Calendar 08 and Datatable 10: schedule, reschedule, completed, no-show and cancel. |
+| FE-053 Staff inbox | `/staff/messages` and `/staff/messages/[id]`: waiting and mine filters, replies, read state, Combobox 11 assignment. |
 
 ## Needs backend
 
@@ -42,4 +43,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-053 Staff inbox.
+FE-054 Timesheets, invoices, tasks and assessment bank.
