@@ -38,3 +38,26 @@ Other back-office work named in the spec and work plan:
 | Assessment bank | `saveAssessmentQuestion`, `regradeAssessment`, `api.staff_assessment_questions`, `api.staff_assessment_detail` | No loader |
 | Job matching | `refreshMyMatches` | Nothing in the app sets `seeker_profiles.onboarding_complete`, so real seekers are never matched |
 | Demo seed | `scripts/seed-demo.ts` | No `application_staff_notes`, redacted resumes, invoice line items, draft invoices, approved or rejected timesheets, or AI usage; the dev seeker has little seeker-tool data |
+
+## Waiting for Rob
+
+- Apply `supabase/migrations/20261229142550_backend_support.sql` to the live project. It was verified with `pnpm db:test:remote` (rolled back) and `pnpm db:types:pending`. Until it is applied, starting a staff conversation, setting placement rates and the timesheet report return "This feature is not available yet", and the invoice report omits `invoice_type`.
+- Run `pnpm seed:demo` after the seed changes land.
+
+## Database changes
+
+`20261229142550_backend_support.sql`, tested by `supabase/tests/step15_backend_support.test.sql`:
+
+- Recruiter notes, interview locations and timesheet notes are refused when they contain the candidate's full name, email, phone or LinkedIn URL.
+- `api.staff_submit_candidate` refuses closed applications and job orders and reopens a withdrawn review. Declining or withdrawing an application withdraws its pending review. Withdrawn reviews no longer open the redacted resume file.
+- A hired Agosto application stays hired. Recruiters on employers and job orders must be staff. A job order keeps its employer.
+- `api.staff_ensure_thread(p_owner_id)` opens or returns the conversation with a seeker or employer.
+- `api.admin_set_placement_rates(p_placement_id, p_bill_rate, p_pay_rate, p_pay_period)` sets rates after a hire.
+- Invoices start as drafts, link only to the same employer's job order or placement, keep their amounts once sent, and only an admin can mark one paid. Cancelling or deleting a timesheet invoice returns its weeks to approved.
+- `reporting.employers_detail` counts each job order and review once. `reporting.invoices_detail` adds `invoice_type`, `reporting.revenue_summary` adds `timesheet_billing`, and `reporting.timesheets_detail` is new.
+
+## Decisions
+
+- Only the new types from `pnpm db:types:pending` were kept in `lib/supabase/database.types.ts`, because that script reformats the whole file and would collide with frontend edits.
+- Only admins record invoice payments. Staff can create, edit drafts, send, mark overdue and cancel.
+- Changing placement rates is admin-only, matching the other placement actions.
