@@ -76,3 +76,12 @@
 | 2026-12-29 | Mock interview voice answers use browser speech-to-text into the text field | No audio storage; falls back to typing |
 | 2026-12-29 | Public resume share `/r/<token>` shows the builder content and any uploaded resume text, matching the current backend | Keeps existing behavior until Rob decides; the share dialog warns that uploaded text may include contact details |
 | 2026-12-29 | Plans page shows placeholder prices and disabled checkout; coaching requests are allowed without payment | Payments wait for Phase 4 |
+| 2026-12-29 | `backend-support` is merged into `integration`; screens call `lib/actions/*` and `lib/data/*`, and the duplicate frontend loaders and page actions are removed | One implementation per feature |
+| 2026-12-29 | Employers get the redacted resume as file bytes through `getRedactedResumeFile`; `getRedactedResumeUrl` is gone | The storage path contains the seeker's account id |
+| 2026-12-29 | Deactivation sets `profiles.deactivated_at`; restrictive RLS policies on every public table and storage, `private.current_app_role()` and the `api` functions then refuse the account, and its sessions are deleted | Access is blocked on the server even with a still-valid token |
+| 2026-12-29 | Only admins invite staff or change access; nobody can deactivate themselves or the last active admin; changes go to `account_events` (admin read) | Same accountability as role changes |
+| 2026-12-29 | Staff invites use Supabase's invite email and land on `/auth/invite`, which accepts the link's fragment session | Default invite emails carry tokens in the URL fragment, which `/auth/callback` cannot read |
+| 2026-12-29 | Summary reports get `reporting.<view>_between(from, to)` functions that filter by the same date as their detail reports | Drill-downs from a filtered summary show the matching records |
+| 2026-12-29 | A public share link shows its own open comments (name, text, time). Comments written before this change stay private | Reviewers were told only the owner would see those; resolving a comment hides it |
+| 2026-12-29 | Premium learning rows are hidden by RLS unless the seeker has an active premium or coaching plan; `api.learning_catalog` lists titles and summaries so locked items still show | The body and URL of premium content never leave the database for free users |
+| 2026-12-29 | Screens that depend on an unapplied migration fall back to the old behavior on load and show "This feature is not available yet" when the new action is used | The app keeps working until the migration is applied |

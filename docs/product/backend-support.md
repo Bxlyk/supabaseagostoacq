@@ -42,7 +42,8 @@ Other back-office work named in the spec and work plan:
 ## Waiting for Rob
 
 - `supabase/migrations/20261229142550_backend_support.sql` was applied to the live project on 2026-12-29 after Rob approved it. `pnpm db:test:remote` then passed 668/668.
-- Run `pnpm seed:demo` to load the new demo data. The seed works with or without the migration above.
+- `pnpm seed:demo` was run on `integration` with the merged seed.
+- Three newer migrations for account access, report date ranges, share comments and premium learning wait for approval. See [integration-progress.md](integration-progress.md).
 
 ## Database changes
 
@@ -109,11 +110,12 @@ Loaders are server-only. Call them from a Server Component page. Each returns `{
 | --- | --- |
 | Pickers | `loadStaffOptions()`, `loadEmployerOptions()`, `searchSeekers(query)` |
 | FE-050 | `loadStaffJobOrders({ status?, clientId?, assignedStaffId? })`, `loadStaffJobOrder(jobOrderId)` returns `{ jobOrder, pipeline, matches, placements }` |
-| FE-051 | `loadPipeline({ jobOrderId?, status? })`, `loadReviews({ decision?, clientId? })`, `loadReview(reviewId)` |
+| FE-051 | `loadPipeline({ jobOrderId?, status? })`, `loadReviews({ decision?, clientId? })`, `loadReview(reviewId)`, `loadStaffApplication(applicationId)` |
 | FE-052 | `loadInterviewCalendar({ from, to, clientId?, includeCancelled? })` |
 | FE-053 | `loadStaffInbox({ onlyMine?, awaitingOnly? })`, `loadStaffThread(threadId, { before?, limit? })` |
 | FE-054 | `loadStaffTimesheets({ status?, clientId?, from?, to? })` returns `{ timesheets, billable, placements }`, `loadStaffInvoices({ status?, clientId? })`, `loadStaffInvoice(invoiceId)` |
-| Hires | `loadPlacements({ status?, clientId? })`, `loadPlacement(placementId)` |
+| Hires | `loadPlacements({ status?, clientId? })`, `loadPlacement(placementId)`, `loadHireCandidates()` (admin) |
+| Pickers | `loadJobOrderOptions()` |
 | Tasks | `loadTasks({ status?, assignedTo? })`, `loadTask(taskId)` |
 
 `lib/data/admin.ts`:
@@ -123,21 +125,22 @@ Loaders are server-only. Call them from a Server Component page. Each returns `{
 | FE-056 | `loadUsers({ role?, query?, page?, pageSize? })` returns `{ users, total, page, pageSize }` | admin |
 | FE-056 | `loadUser(userId)` returns a `kind` of `seeker`, `client` or `team` | staff, admin |
 | FE-056 | `loadRoleHistory(userId?)` | admin |
+| FE-056 | `loadAccountAccess(userId?)` returns `{ available, deactivated, events }` | admin |
 | Assessment bank | `loadAssessmentBank(type?)`, `loadStaffAssessment(assessmentId)` | staff, admin |
 | FE-060 | `loadStaffCoaching({ status? })` | staff, admin |
 | FE-063 | `loadStaffLearningContent()` | staff, admin |
 
-`lib/data/reports.ts` (admin): `listReports()`, `loadReportOverview({ from?, to? })`, `loadReport(name, { from?, to? })`. `name` is a `reporting` view name such as `invoices_detail`.
+`lib/data/reports.ts` (admin): `listReports()`, `loadReportOverview({ from?, to? })`, `loadReport(name, { from?, to? }, filters?)`. `name` is a `reporting` view name such as `invoices_detail`. `filters` accepts the keys listed for that report in `lib/reports/catalog.ts`. Summary reports use `reporting.<view>_between(p_from, p_to)` when a range is given; while that function is missing they return all-time rows with `rangePending: true`.
 
 ### Reports and CSV from client components: `lib/actions/exports.ts`
 
 | Call | Who |
 | --- | --- |
-| `getReport(name, { from?, to? })` | admin |
-| `exportReportCsv(name, { from?, to? })` | admin |
+| `getReport(name, { from?, to? }, filters?)` | admin |
+| `exportReportCsv(name, { from?, to? }, { filters?, labeled? })` | admin |
 | `exportJobOrdersCsv(filter)`, `exportInvoicesCsv(filter)`, `exportTimesheetsCsv(filter)` | staff, admin |
 
-CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `new Blob([data.content], { type: data.mimeType })`.
+CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `downloadCsv` from `lib/download.ts` or `CsvButton`.
 
 ### Employer: `lib/data/employer.ts` and `lib/actions/employer-portal.ts`
 
@@ -161,8 +164,8 @@ CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `new 
 | FE-033 | `loadNetworking()` |
 | FE-060 | `loadPlans()` |
 | FE-061 | `loadMyRewrites(resumeId?)` (metadata only) |
-| FE-062 | `loadResumeShares(resumeId?)` |
-| FE-063 | `loadLearningHub({ kind? })`, `loadLearningItem(slug)` (seeker or employer) |
+| FE-062 | `loadResumeShares(resumeId?)`, `loadShareCommentsVisible()` |
+| FE-063 | `loadLearningHub({ kind? })`, `loadLearningItem(slug)` (seeker or employer). Each item has `locked`; a locked item has no body or URL |
 | Matching | `loadMatchingReadiness()` |
 
 ### Seeker actions: `lib/actions/seeker-workspace.ts`
@@ -178,7 +181,7 @@ CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `new 
 | FE-062 | `setResumeShareExpiry(shareId, days)`, `deleteResumeShare(shareId)` | |
 | Matching | `completeOnboarding()` | |
 
-Files come back as `{ fileName, mimeType, base64 }`. Decode with `Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))` and wrap in a `Blob`.
+Files come back as `{ fileName, mimeType, base64 }`. Turn them into a `Blob` with `fileBlob` from `lib/download.ts`.
 
 ### Coaching and learning management: `lib/actions/programs.ts`
 
@@ -190,9 +193,18 @@ Files come back as `{ fileName, mimeType, base64 }`. Decode with `Uint8Array.fro
 | FE-063 | `setLearningPublished(contentId, published)` | staff, admin |
 | FE-063 | `deleteLearningContent(contentId)` | admin |
 
+### Account access: `lib/actions/accounts.ts`
+
+| Ticket | Call | Who |
+| --- | --- | --- |
+| FE-056 | `inviteStaff({ email, fullName })` returns `{ userId }` | admin |
+| FE-056 | `setAccountActive(userId, active, reason?)` | admin |
+
+Invite emails land on `/auth/invite`, which signs the new staff member in and opens `/reset-password?invite=1`.
+
 ### Public share (FE-062)
 
-`/r` is now a public prefix in `lib/supabase/proxy.ts`. The page at `/r/<token>` calls `openResumeShare(token)` from `lib/resume/share.ts` and `commentOnSharedResume` from `lib/actions/seeker-tools.ts`.
+`/r` is now a public prefix in `lib/supabase/proxy.ts`. The page at `/r/<token>` calls `openResumeShare(token)` from `lib/resume/share.ts` and `commentOnSharedResume` from `lib/actions/seeker-tools.ts`. `openResumeShare` also returns `comments`, the open comments on that link (`author`, `body`, `at`), or null while that reader is missing.
 
 ## Hardening of existing actions
 
@@ -206,7 +218,7 @@ Existing action signatures are unchanged. Behavior the frontend may notice:
 - `updateSearchPlan` creates the plan when it is missing. Seeker-tool updates and deletes report a missing record.
 - `startMockInterview` checks its linked job before using AI allowance and removes the session if questions cannot be made.
 - `saveTimesheet` refuses approved and billed weeks. Use `reopenTimesheet` first for an approved week.
-- `saveRedactedResume` refuses a file whose text, PDF properties, links or form fields contain the candidate's identity. `getRedactedResumeUrl` now returns a data URL.
+- `saveRedactedResume` refuses a file whose text, PDF properties, links or form fields contain the candidate's identity. `getRedactedResumeUrl` was removed; use `getRedactedResumeFile`.
 - `markNotificationsRead([])` marks nothing. Call it with no argument to mark all.
 - `scheduleCoachingSession` needs a future time and an open session.
 - `saveAssessmentQuestion` keeps the chosen correct answer when blank choices are removed. Written assessment answers are limited to 5,000 characters.
@@ -230,20 +242,20 @@ Reset now clears recruiter and author references to demo staff and removes the d
 
 ## Tests
 
-Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harness.cjs` loads the server modules with Supabase, auth and Next stubbed, so it needs no network or secrets.
+Run `pnpm test:backend`. The harness in `tests/backend/harness.cjs` loads the server modules with Supabase, auth and Next stubbed, so it needs no network or secrets.
 
 ## Decisions
 
-- Only the new types from `pnpm db:types:pending` were kept in `lib/supabase/database.types.ts`, because that script reformats the whole file and would collide with frontend edits.
+- `pnpm db:types:pending` keeps the official output for every entry the pending migrations do not change.
 - Only admins record invoice payments. Staff can create, edit drafts, send, mark overdue and cancel.
 - Changing placement rates is admin-only, matching the other placement actions.
-- `app/staff/actions.ts` and `app/admin/hires/actions.ts` were left alone because they live under `app/`. New screens should use `submitCandidate`, `setApplicationStatus`, `scheduleStaffInterview`, `markNotificationsRead` from `lib/actions/messages.ts`, `hireCandidate` and `changePlacementStatus`.
+- `app/staff/actions.ts`, `app/admin/hires/actions.ts` and `rescheduleInterview` were removed on `integration`. Screens use `submitCandidate`, `setApplicationStatus`, `scheduleStaffInterview`, `markNotificationsRead` from `lib/actions/messages.ts`, `hireCandidate` and `changePlacementStatus`.
 - Invoice totals are computed on the server from the lines. Timesheet invoices keep the lines `billTimesheets` created.
 - `setInvoiceStatus(id, "paid")` records a payment received outside the app. No payment provider is involved.
 - Loaders live in `lib/data/` and return the same result shape as actions, so pages can show an error state without try/catch.
 - Reports read up to 20,000 rows in pages of 1,000. Monthly reports include the whole month of the start date. CSV cells starting with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - Staff can open a user's detail page; the user list and role history are admin-only.
-- Resume PDFs are generated on the server with the standard Helvetica fonts, because no PDF library is installed and `package.json` is off limits. Characters outside Western European sets are replaced.
+- Resume PDFs are generated on the server with the standard Helvetica fonts, because no PDF library is installed. Characters outside Western European sets are replaced.
 - Employers receive the redacted resume as file bytes, because the storage path contains the seeker's account id.
 - Grading one mock interview answer uses the session's existing AI usage and locks that answer. `finishMockInterview` reuses answers already graded.
 - Assessment results per question are shown only once the attempt is scored.
