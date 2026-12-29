@@ -31,6 +31,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-044 Messages and interviews | `/employer/messages`: thread with Bria, auto refresh, notification preferences. `/employer/interviews`: Calendar 08 and schedule list by candidate code. |
 | FE-050 Staff job orders | `/staff/job-orders` Datatable 10 with filters; `/staff/job-orders/<id>` status changes, matching, applicants, top matches, interviews. |
 | FE-051 Pipeline and reviews | `/staff/pipeline` kanban with drag to move, `/staff/pipeline/[id]` and `/staff/reviews/[id]` application detail: submit with recruiter note, schedule interview, redacted resume, staff notes, history. |
+| FE-052 Interviews | `/staff/interviews` with Calendar 08 and Datatable 10: schedule, reschedule, completed, no-show and cancel. |
 
 ## Needs backend
 
@@ -41,4 +42,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-052 Staff interviews.
+FE-053 Staff inbox.

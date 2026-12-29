@@ -33,3 +33,22 @@ test("staff works the pipeline and reviews", async ({ page }) => {
   await expect(page).toHaveURL(/\/staff\/reviews\/[0-9a-f-]{36}$/);
   await expect(page.getByText("Recruiter note")).toBeVisible();
 });
+
+test("staff schedules and cancels an interview", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/interviews", "Interviews");
+  await page.getByRole("button", { name: "Schedule interview" }).click();
+  const day = new Date(Date.now() + (10 + Math.floor(Math.random() * 60)) * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Date and time (CT)").fill(`${day}T07:05`);
+  await page.getByRole("button", { name: "Schedule", exact: true }).click();
+  await expect(page.getByText("Interview scheduled.")).toBeVisible();
+  const when = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  await page.getByRole("row").filter({ hasText: `${when}, 7:05 AM CT` }).getByRole("button", { name: /^Manage interview for / }).click();
+  await page.getByRole("button", { name: "Reschedule" }).click();
+  await page.getByLabel("Date and time (CT)").fill(`${day}T08:05`);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Interview rescheduled.")).toBeVisible();
+  await page.getByRole("row").filter({ hasText: `${when}, 8:05 AM CT` }).getByRole("button", { name: /^Manage interview for / }).click();
+  await page.getByRole("button", { name: "Cancel interview" }).click();
+  await expect(page.getByText("Interview marked cancelled.")).toBeVisible();
+});

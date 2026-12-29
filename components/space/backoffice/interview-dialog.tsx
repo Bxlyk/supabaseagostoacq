@@ -59,7 +59,7 @@ export function InterviewDialog({
         <TextField label="Minutes" type="number" min={5} max={480} step={5} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
         {!interview && <SelectField label="Format" value={format} onChange={(e) => setFormat(e.target.value)} options={FORMATS} />}
       </div>
-      <TextField label="Link or location" maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://meet.example.com/..." />
+      <TextField label={format === "video" ? "Video link" : "Phone or location"} maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder={format === "video" ? "https://meet.example.com/..." : ""} />
     </FormDialog>
   );
 }
