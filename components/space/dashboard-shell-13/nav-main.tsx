@@ -70,7 +70,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
     }
     // Item without children
     if (item.title) {
-      const isActive = item.isActive ?? pathname === item.href;
+      const isActive =
+        item.isActive ??
+        (pathname === item.href || (!!item.href && item.href !== "/staff" && item.href !== "/admin" && pathname.startsWith(`${item.href}/`)));
 
       return (
         <SidebarGroup key={item.title} className="p-0">

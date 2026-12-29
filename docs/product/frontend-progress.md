@@ -29,13 +29,15 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-042 Candidate review | `/employer/candidates`: one candidate from `api.employer_next_candidate`, role filter, match, skills, gaps, recruiter note, redacted resume, Yes/No with note, recent decisions. |
 | FE-043 Invoices and timesheets | `/employer/invoices`: next due with line items and paginated history, no Pay now. `/employer/timesheets`: approve or reject with a note, Datatable 10 history. |
 | FE-044 Messages and interviews | `/employer/messages`: thread with Bria, auto refresh, notification preferences. `/employer/interviews`: Calendar 08 and schedule list by candidate code. |
+| FE-050 Staff job orders | `/staff/job-orders` Datatable 10 with filters; `/staff/job-orders/<id>` status changes, matching, applicants, top matches, interviews. |
 
 ## Needs backend
 
 - Mock interview feedback is only produced when the session finishes. Per-question feedback before finishing (mockup 5) needs a server action that grades one answer.
 - Hand-written cover letters can't be linked to a match or application; only `generateCoverLetter` sets that link.
 - Outreach messages can't be written by hand; only `generateOutreach` creates them.
+- Staff can't create, edit or reassign a job order; only `setJobOrderStatus` and `matchJobOrder` exist.
 
 ## Next
 
-Wave 5: FE-050 staff job orders.
+FE-051 Pipeline and reviews.
