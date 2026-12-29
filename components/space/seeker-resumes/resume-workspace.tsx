@@ -290,18 +290,12 @@ export function ResumeWorkspace({
                     <Label htmlFor="resume-skills">Skills</Label>
                     <Badge className={healthLabel(selected.feedback?.sections.skills).className}>{healthLabel(selected.feedback?.sections.skills).label}</Badge>
                   </div>
-                  <Input
+                  <ListField
+                    key={selected.id}
                     id="resume-skills"
-                    value={(draft.skills ?? []).join(", ")}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        skills: event.target.value
-                          .split(",")
-                          .map((item) => item.trim())
-                          .filter(Boolean),
-                      }))
-                    }
+                    items={draft.skills ?? []}
+                    separator=", "
+                    onItems={(skills) => setDraft((current) => ({ ...current, skills }))}
                     placeholder="Forklift, WMS, Inventory"
                   />
                 </div>
@@ -315,8 +309,7 @@ export function ResumeWorkspace({
           <Card className="h-fit">
             <CardContent className="flex flex-col gap-4 p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Preview · main resume</span>
-                <span>1 page</span>
+                <span>Preview · {draftTitle || selected.title}</span>
               </div>
               <div>
                 <h2 className="text-xl font-semibold">{fullName ?? "Your resume"}</h2>
@@ -341,8 +334,8 @@ export function ResumeWorkspace({
                           {job.company ? ` · ${job.company}` : ""}
                         </p>
                         <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                          {job.bullets.map((bullet) => (
-                            <li key={bullet}>{bullet}</li>
+                          {job.bullets.map((bullet, i) => (
+                            <li key={i}>{bullet}</li>
                           ))}
                         </ul>
                       </li>
@@ -360,6 +353,16 @@ export function ResumeWorkspace({
                       </Badge>
                     ))}
                   </div>
+                </section>
+              )}
+              {(draft.education ?? []).length > 0 && (
+                <section>
+                  <h3 className="text-xs tracking-wide text-muted-foreground uppercase">Education</h3>
+                  <ul className="mt-2 flex flex-col gap-1 text-sm">
+                    {draft.education?.map((school, index) => (
+                      <li key={index}>{[school.degree, school.school, school.year].filter(Boolean).join(" · ")}</li>
+                    ))}
+                  </ul>
                 </section>
               )}
               {!draft.summary && !(draft.experience ?? []).length && selected.resumeText && (
@@ -417,14 +420,14 @@ function ExperienceEditor({
               onChange({ ...content, experience });
             }}
           />
-          <Textarea
-            rows={3}
-            aria-label={`Bullets ${index + 1}`}
-            value={job.bullets.join("\n")}
-            onChange={(event) => {
-              const experience = jobs.map((item, i) =>
-                i === index ? { ...item, bullets: event.target.value.split("\n").map((line) => line.trim()).filter(Boolean) } : item,
-              );
+          <ListField
+            ariaLabel={`Bullets ${index + 1}`}
+            items={job.bullets}
+            separator="\n"
+            multiline
+            placeholder="One bullet per line"
+            onItems={(bullets) => {
+              const experience = jobs.map((item, i) => (i === index ? { ...item, bullets } : item));
               onChange({ ...content, experience });
             }}
           />
@@ -488,5 +491,46 @@ function EducationEditor({
         Add education
       </Button>
     </div>
+  );
+}
+
+/** Edits a list as free text so spaces, commas and new lines survive while typing. */
+function ListField({
+  id,
+  ariaLabel,
+  items,
+  separator,
+  multiline,
+  placeholder,
+  onItems,
+}: {
+  id?: string;
+  ariaLabel?: string;
+  items: string[];
+  separator: string;
+  multiline?: boolean;
+  placeholder?: string;
+  onItems: (items: string[]) => void;
+}) {
+  const joined = items.join(separator);
+  const [text, setText] = useState(joined);
+  const split = (value: string) =>
+    value
+      .split(separator.trim() || separator)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  const [synced, setSynced] = useState(joined);
+  if (synced !== joined) {
+    setSynced(joined);
+    if (split(text).join(separator) !== joined) setText(joined);
+  }
+  const change = (value: string) => {
+    setText(value);
+    onItems(split(value));
+  };
+  return multiline ? (
+    <Textarea id={id} rows={3} aria-label={ariaLabel} placeholder={placeholder} value={text} onChange={(event) => change(event.target.value)} />
+  ) : (
+    <Input id={id} aria-label={ariaLabel} placeholder={placeholder} value={text} onChange={(event) => change(event.target.value)} />
   );
 }

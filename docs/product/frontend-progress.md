@@ -10,15 +10,20 @@ Running log for [frontend-plan.md](frontend-plan.md). Update after every slice.
 
 ## Live database
 
-Backend steps 2–12 are committed and **not applied** until Rob runs `supabase db push`. Screens that need those tables must fail closed with a message, not a blank page.
+All backend migrations are applied on the live project and demo data is seeded. Screens read live tables and `api` functions. A failed load still shows a message instead of a blank page.
 
 ## Done
 
 | Slice | Notes |
 | --- | --- |
-| Wave 1 | Seeker/employer portal shell, notifications, home search plan, Chat with Bria. Coming-soon pages for routes not built yet. Live DB still lacks step 9+ tables, so home shows a clear “not available yet” message until migrations apply. |
-| Wave 2 | Job board on `/app/jobs` from `job_matches` (search, filters, save/hide, apply, tailor). Resume on `/app/resumes`: versions, score rings, section health, upload, builder. Tracker on `/app/applications`: counts, next interview, kanban. $1 rewrite lock and PDF export stay later. Outside job search stays empty until a listings provider exists. |
+| Wave 1 | Seeker/employer portal shell, notifications, home search plan, Chat with Bria. |
+| Wave 2 | Job board on `/app/jobs` from `job_matches` (search, filters, save/hide, apply, tailor). Resume on `/app/resumes`: versions, score rings, section health, upload, builder. Tracker on `/app/applications`: counts, next interview, kanban. Outside job search stays empty until a listings provider exists. |
+| Live re-check | Waves 1–2 render live demo data. Resume skills and bullets now accept spaces and new lines while typing; preview shows education. Home shows the interview time and only open listings. The Playwright trace-teardown flake did not recur. |
+
+## Needs backend
+
+- None yet.
 
 ## Next
 
-Wave 3: practice, assessments, cover letters, networking, PDF.
+Wave 3: FE-025 PDF export.

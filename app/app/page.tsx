@@ -5,6 +5,7 @@ import { loadSeekerHome } from "@/lib/seeker/home-data";
 import { SearchPlanChecklist } from "@/components/space/seeker-home/checklist";
 import { TargetRoleForm } from "@/components/space/seeker-home/target-form";
 import { Button } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -98,6 +99,7 @@ export default async function SeekerHomePage() {
               <>
                 <h2 className="mt-2 text-xl font-semibold">{home.nextInterview.jobTitle}</h2>
                 <p className="text-sm text-white/70">{home.nextInterview.company}</p>
+                <p className="num mt-1 text-xs text-white/70">{formatDateTime(home.nextInterview.scheduledAt)}</p>
                 <div className="mt-4 flex gap-2">
                   <Button nativeButton={false} render={<Link href="/app/practice" />} className="rounded-full bg-white text-ink hover:bg-white/90">
                     Practice now
@@ -105,7 +107,12 @@ export default async function SeekerHomePage() {
                 </div>
               </>
             ) : (
-              <p className="mt-2 text-sm text-white/70">No interview scheduled. Practice anyway so you are ready.</p>
+              <>
+                <p className="mt-2 text-sm text-white/70">No interview scheduled. Practice anyway so you are ready.</p>
+                <Button nativeButton={false} render={<Link href="/app/practice" />} className="mt-4 rounded-full bg-white text-ink hover:bg-white/90">
+                  Practice now
+                </Button>
+              </>
             )}
           </section>
         </div>

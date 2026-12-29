@@ -1,19 +1,19 @@
 # Agosto ACQ frontend plan
 
-This chat owns the frontend. Spec accepted 2026-12-28. Progress: [frontend-progress.md](frontend-progress.md).
+Spec accepted 2026-12-28. Progress: [frontend-progress.md](frontend-progress.md).
 
 Goal: wire every role's screens to the backend, seeker mockups first, then employer E1–E5, then staff/admin. Stripe checkout stays Phase 4.
 
-Backend is through step 12 on this branch. Migrations `20261223000100`–`20261228001200` still wait for Rob to apply. Screens that need pending tables show empty or a clear error until then.
+All backend migrations are applied on the live Supabase project and demo data is seeded. Backend steps 1–14 are live, so no frontend ticket waits on a migration.
 
 ## Order
 
 1. Wave 1: shells, notifications, seeker home, Chat with Bria
 2. Wave 2: jobs, resume, tracker
-3. Wave 3: practice, assessments, cover letters, networking, PDF
+3. Wave 3: PDF export, practice, assessments, cover letters, networking
 4. Wave 4: employer E1–E5 (no Stripe pay)
-5. Wave 5: staff/admin
-6. Wave 6: plans UI, public resume share, learning hub; $1 lock UI only with Phase 4 (text stays server-side)
+5. Wave 5: staff/admin, reports with CSV, user management
+6. Wave 6: plans UI (display only), public resume share, learning hub
 
 ## Rules
 
@@ -21,6 +21,7 @@ Backend is through step 12 on this branch. Migrations `20261223000100`–`202612
 - Locked rewrite text never reaches the browser before unlock (`api.get_rewrite`).
 - Scores, grades, AI feedback and usage counts are server-written.
 - Favorites folder first, then Space Pro. Tokens in `app/globals.css`. No `SAMPLE DATA` chips.
+- Frontend work does not change `supabase/migrations` or `supabase/tests`. Missing server pieces go under "Needs backend" in the progress log.
 - One slice at a time. App stays working after each.
 
 ## Wave 1 tickets
@@ -34,6 +35,42 @@ Backend is through step 12 on this branch. Migrations `20261223000100`–`202612
 
 ## Wave 2 tickets
 
-- [x] FE-030 Job board (`/app/jobs`)
-- [x] FE-031 Resume versions, score, upload, builder (`/app/resumes`)
-- [x] FE-032 Application tracker (`/app/applications`)
+- [x] FE-022 Job board (`/app/jobs`)
+- [x] FE-023 Resume versions, score, upload, builder (`/app/resumes`)
+- [x] FE-026 Application tracker (`/app/applications`)
+
+## Wave 3 tickets
+
+- [ ] FE-025 Resume PDF export
+- [ ] FE-030 Practice hub and mock interview (`/app/practice`)
+- [ ] FE-031 Assessments (`/app/assessments`)
+- [ ] FE-032 Cover letters (`/app/cover-letters`)
+- [ ] FE-033 Networking (`/app/networking`)
+
+## Wave 4 tickets
+
+- [ ] FE-040 Employer dashboard (`/employer`)
+- [ ] FE-041 Employer job orders (`/employer/jobs`)
+- [ ] FE-042 One-at-a-time candidate review (`/employer/candidates`)
+- [ ] FE-043 Invoices and timesheets (`/employer/invoices`, `/employer/timesheets`)
+- [ ] FE-044 Messages and interviews (`/employer/messages`, `/employer/interviews`)
+
+## Wave 5 tickets
+
+- [ ] FE-050 Staff job orders (`/staff/job-orders`)
+- [ ] FE-051 Pipeline and reviews (`/staff/pipeline`, `/staff/reviews`)
+- [ ] FE-052 Interviews calendar (`/staff/interviews`)
+- [ ] FE-053 Staff inbox (`/staff/messages`)
+- [ ] FE-054 Timesheets, invoices, tasks and assessment bank
+- [ ] FE-055 Admin reports with CSV (`/admin/reports`)
+- [ ] FE-056 User management (`/admin/users`)
+
+## Wave 6 tickets
+
+- [ ] FE-060 Plans and coaching, display only (`/app/plans`)
+- [ ] FE-062 Public resume share (`/r/<token>`)
+- [ ] FE-063 Learning hub (`/app/learning`)
+
+## Deferred
+
+- FE-024 Bullet rewrite and FE-061 $1 rewrite lock wait for Phase 4. No rewrite UI ships before then.

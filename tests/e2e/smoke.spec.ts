@@ -83,6 +83,8 @@ test.describe("seeker", () => {
     await expect(page).toHaveURL(/\/app$/);
 
     await expect(page.getByRole("heading", { name: "Your search plan" })).toBeVisible();
+    await expect(page.getByText("Next steps", { exact: true })).toBeVisible();
+    await expect(page.getByText(/not available yet/)).toHaveCount(0);
 
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();

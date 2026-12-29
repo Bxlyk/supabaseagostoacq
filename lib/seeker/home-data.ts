@@ -58,6 +58,7 @@ export async function loadSeekerHome(fullName: string | null): Promise<SeekerHom
       .from("job_matches")
       .select("id, job_title, company, location, match_percentage, qualification_tag")
       .eq("is_hidden", false)
+      .eq("listing_status", "open")
       .order("match_percentage", { ascending: false })
       .limit(3),
     supabase
