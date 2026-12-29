@@ -73,3 +73,4 @@
 | 2026-12-28 | Wave 2 screens use Space `careers-page-01` positions, `dropdown-menu-09` filters, `badge-07` Qualified, `empty-state-05`, `kanban-application-03`, `empty-state-07`, `file-upload-09` and `progress-05` | No resume-builder or job-board application block exists; careers marketing chrome stays off the portal |
 | 2026-12-28 | Resume builder ships without the $1 rewrite lock; locked rewrite text is never requested from the browser | Lock UI waits for Phase 4 / Wave 6 |
 | 2026-12-29 | Resume PDF export is rendered on the server by a small built-in PDF writer (`lib/resume/pdf.ts`) | Downloads a real file without adding a dependency; only the owner can fetch it |
+| 2026-12-29 | Mock interview voice answers use browser speech-to-text into the text field | No audio storage; falls back to typing |

@@ -101,7 +101,7 @@ export default async function SeekerHomePage() {
                 <p className="text-sm text-white/70">{home.nextInterview.company}</p>
                 <p className="num mt-1 text-xs text-white/70">{formatDateTime(home.nextInterview.scheduledAt)}</p>
                 <div className="mt-4 flex gap-2">
-                  <Button nativeButton={false} render={<Link href="/app/practice" />} className="rounded-full bg-white text-ink hover:bg-white/90">
+                  <Button nativeButton={false} render={<Link href={`/app/practice?job=app:${home.nextInterview.applicationId}`} />} className="rounded-full bg-white text-ink hover:bg-white/90">
                     Practice now
                   </Button>
                 </div>

@@ -20,6 +20,7 @@ export type HomeMatch = {
 
 export type HomeInterview = {
   id: string;
+  applicationId: string;
   scheduledAt: string;
   jobTitle: string;
   company: string;
@@ -91,6 +92,7 @@ export async function loadSeekerHome(fullName: string | null): Promise<SeekerHom
       .maybeSingle();
     nextInterview = {
       id: interview.data.id,
+      applicationId: interview.data.application_id,
       scheduledAt: interview.data.scheduled_at,
       jobTitle: application?.job_title ?? "Interview",
       company: application?.company ?? "",

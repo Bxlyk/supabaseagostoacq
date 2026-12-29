@@ -21,6 +21,7 @@ export type TrackerApplication = {
 
 export type TrackerInterview = {
   id: string;
+  applicationId: string;
   scheduledAt: string;
   durationMinutes: number;
   format: string;
@@ -94,6 +95,7 @@ export async function loadTracker(): Promise<TrackerData> {
     const application = applications.find((row) => row.id === interview.data?.application_id);
     nextInterview = {
       id: interview.data.id,
+      applicationId: interview.data.application_id,
       scheduledAt: interview.data.scheduled_at,
       durationMinutes: interview.data.duration_minutes,
       format: interview.data.format,

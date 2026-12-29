@@ -1,0 +1,227 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Lock, Mic, Minus, Plus, RotateCcw, Square } from "lucide-react";
+import { deleteMockInterview, finishMockInterview, saveInterviewAnswer } from "@/lib/actions/seeker-tools";
+import { formatDate } from "@/lib/format";
+import type { PracticeAnswer, PracticeSession } from "@/lib/seeker/practice-data";
+import { useDictation } from "@/hooks/use-dictation";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { ConfirmDialog } from "@/components/space/dialog-block-08/confirm-dialog";
+import { StepCard, StepDone, StepList, StepProgress } from "@/components/space/forms-06/step-card";
+import { ActionButton, FormError, useAction } from "@/components/space/kit/actions";
+import { AiNote, PageHeading, Panel } from "@/components/space/kit/page";
+import { ScoreRing } from "@/components/space/seeker-practice/score-ring";
+
+export function InterviewSession({ session, answers, past }: { session: PracticeSession; answers: PracticeAnswer[]; past: PracticeSession[] }) {
+  const { pending, error, run, call, router } = useAction();
+  const finished = session.status !== "in_progress";
+  const firstOpen = Math.max(0, answers.findIndex((a) => !a.answer.trim()));
+  const [index, setIndex] = useState(firstOpen);
+  const [direction, setDirection] = useState(1);
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
+  const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
+  const current = answers[index];
+
+  const dictation = useDictation(
+    (text) => {
+      if (!current) return;
+      setDrafts((d) => ({ ...d, [current.id]: `${d[current.id] ?? ""} ${text}`.trim() }));
+    },
+    (message) => toast.error(message),
+  );
+
+  const saveCurrent = async () => {
+    if (!current || current.graded) return { ok: true as const };
+    const value = drafts[current.id] ?? "";
+    if (value === saved[current.id]) return { ok: true as const };
+    const result = await saveInterviewAnswer(current.id, value);
+    if (result.ok) setSaved((s) => ({ ...s, [current.id]: value }));
+    return result;
+  };
+
+  const go = (next: number) => {
+    dictation.stop();
+    run(saveCurrent, {
+      then: () => {
+        setDirection(next > index ? 1 : -1);
+        setIndex(next);
+      },
+    });
+  };
+
+  const finish = () => {
+    dictation.stop();
+    run(
+      async () => {
+        const result = await saveCurrent();
+        if (!result.ok) return result;
+        return finishMockInterview(session.id);
+      },
+      { success: (result) => `Session scored ${result.data.score}%.` },
+    );
+  };
+
+  const answered = answers.map((a) => Boolean((drafts[a.id] ?? "").trim()));
+  const remove = (
+    <ConfirmDialog
+      title="Delete this practice session?"
+      name={session.roleTitle}
+      impact={[{ label: "Answers", count: answers.length }]}
+      onConfirm={async () => {
+        const result = await call(() => deleteMockInterview(session.id), "Session deleted.");
+        if (result) router.push("/app/practice");
+        return Boolean(result);
+      }}
+    />
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeading
+        back={{ href: "/app/practice", label: "Practice" }}
+        eyebrow={`Mock interview · ${session.roleTitle}`}
+        title={finished ? "Your feedback" : `Question ${index + 1} of ${answers.length}`}
+        actions={
+          finished ? (
+            remove
+          ) : (
+            <ActionButton variant="outline" onClick={finish} disabled={pending || !answered.some(Boolean)}>
+              <Square className="size-3.5" />
+              End session
+            </ActionButton>
+          )
+        }
+      />
+      {!finished && <StepProgress states={answered} current={index} />}
+      <FormError message={error} />
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {finished ? (
+            <>
+              <StepDone
+                title={session.score != null ? `${session.score}%` : "Session complete"}
+                description={session.feedback}
+                rows={[
+                  { label: "Role", value: session.roleTitle },
+                  { label: "Questions", value: answers.length },
+                  { label: "Finished", value: formatDate(session.completedAt) },
+                ]}
+              >
+                <Button variant="outline" nativeButton={false} render={<Link href="/app/practice" />} className="rounded-full px-5">
+                  <RotateCcw className="size-3.5" />
+                  Practice again
+                </Button>
+              </StepDone>
+              <AiNote>Feedback is generated on the server by the placeholder model for now.</AiNote>
+              {answers.map((a) => (
+                <Panel key={a.id} eyebrow={`Question ${a.position}`} title={a.question} action={a.score != null ? <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm text-[#04855f]">{a.score} / 100</span> : null}>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Lock className="size-3" /> Answer locked
+                  </p>
+                  <p className="rounded-2xl bg-muted p-3 text-sm whitespace-pre-wrap">{a.answer || "No answer."}</p>
+                  {a.feedback && (
+                    <div className="flex flex-col gap-2 text-sm">
+                      {a.feedback.feedback && <p>{a.feedback.feedback}</p>}
+                      {a.feedback.strengths.map((s) => (
+                        <p key={s} className="flex gap-2">
+                          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint" />
+                          {s}
+                        </p>
+                      ))}
+                      {a.feedback.improvements.map((s) => (
+                        <p key={s} className="flex gap-2">
+                          <Minus className="mt-0.5 size-4 shrink-0 rounded-full bg-chart-3/20 p-0.5 text-[#9a6200]" />
+                          {s}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </Panel>
+              ))}
+            </>
+          ) : current ? (
+            <StepCard
+              step={index + 1}
+              total={answers.length}
+              direction={direction}
+              eyebrow="Interview question"
+              title={current.question}
+              hint="Tip: use situation, action, result. End with a number."
+              pending={pending}
+              nextLabel={index === answers.length - 1 ? "Get feedback" : "Save & next"}
+              nextDisabled={index === answers.length - 1 && !answered.some(Boolean)}
+              onBack={() => go(index - 1)}
+              onNext={() => (index === answers.length - 1 ? finish() : go(index + 1))}
+            >
+              <div className="flex flex-col gap-3">
+                <Label htmlFor="answer">Your answer</Label>
+                <Textarea
+                  id="answer"
+                  rows={7}
+                  maxLength={10000}
+                  disabled={current.graded}
+                  value={drafts[current.id] ?? ""}
+                  onChange={(event) => setDrafts((d) => ({ ...d, [current.id]: event.target.value }))}
+                  placeholder="Tell the story in a few sentences."
+                  className="min-h-36 rounded-lg border-border bg-transparent shadow-none focus-visible:ring-1"
+                />
+                {dictation.supported ? (
+                  <Button
+                    type="button"
+                    variant={dictation.listening ? "destructive" : "outline"}
+                    onClick={dictation.listening ? dictation.stop : dictation.start}
+                    className="h-10 w-fit cursor-pointer rounded-full px-5"
+                  >
+                    <Mic />
+                    {dictation.listening ? "Stop listening" : "Answer by voice"}
+                  </Button>
+                ) : (
+                  session.mode === "voice" && <p className="text-xs text-muted-foreground">Voice input isn&apos;t supported in this browser. Type your answer instead.</p>
+                )}
+                <p className="text-xs text-muted-foreground">Answers save as you move between questions. Feedback arrives when you finish.</p>
+              </div>
+            </StepCard>
+          ) : (
+            <Panel title="This session has no questions">{remove}</Panel>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          <Panel eyebrow="This session">
+            <StepList
+              items={answers.map((a, i) => ({ id: a.id, label: a.question, done: answered[i], score: a.score != null ? `${a.score}%` : null }))}
+              current={finished ? -1 : index}
+              onSelect={finished || pending ? undefined : go}
+            />
+            {!finished && <div>{remove}</div>}
+          </Panel>
+          {past.length > 0 && (
+            <Panel eyebrow="Past sessions">
+              <ul className="flex flex-col gap-3">
+                {past.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/app/practice/interviews/${p.id}`} className="flex items-center gap-3">
+                      <ScoreRing value={p.score} size={44} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">{p.roleTitle}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDate(p.startedAt)} · {p.questionCount} questions
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

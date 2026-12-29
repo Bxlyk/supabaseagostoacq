@@ -218,7 +218,7 @@ export function ApplicationBoard({
           <h2 className="mt-2 text-xl font-semibold">{nextInterview.jobTitle}</h2>
           <p className="text-sm text-white/70">{nextInterview.company}</p>
           <div className="mt-4 flex gap-2">
-            <Button nativeButton={false} render={<Link href="/app/practice" />} className="rounded-full bg-white text-ink hover:bg-white/90">
+            <Button nativeButton={false} render={<Link href={`/app/practice?job=app:${nextInterview.applicationId}`} />} className="rounded-full bg-white text-ink hover:bg-white/90">
               Practice
             </Button>
             <Button

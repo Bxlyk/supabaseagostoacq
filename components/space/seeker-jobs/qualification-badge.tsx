@@ -37,7 +37,7 @@ export function QualificationBadge({ tag }: { tag: string | null }) {
   );
 }
 
-function SuccessBadge({ label }: { label: string }) {
+export function SuccessBadge({ label }: { label: string }) {
   return (
     <MotionBadge
       variant="outline"
