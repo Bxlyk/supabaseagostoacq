@@ -36,3 +36,38 @@ test("seeker runs a mock interview", async ({ page }) => {
   await expect(page.getByText("Answer locked").first()).toBeVisible();
   await expect(page.getByLabel("Your answer")).toHaveCount(0);
 });
+
+test("seeker takes an assessment", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/assessments", "Assessments");
+  const card = page.getByRole("region", { name: "Problem solving" });
+  const start = card.getByRole("button", { name: "Start" });
+  if (await start.count()) {
+    await start.click();
+  } else {
+    await card.getByRole("link").first().click();
+  }
+  await expect(page).toHaveURL(/\/app\/assessments\/[0-9a-f-]{36}$/);
+  expect(await page.content()).not.toMatch(/correct_choice|rubric/);
+  const heading = page.getByRole("heading", { level: 1 });
+  if (!(await heading.textContent())?.startsWith("Question")) {
+    await expect(heading).toHaveText("Problem solving");
+    return;
+  }
+  for (let i = 0; i < 15; i++) {
+    const radio = page.getByRole("radio").first();
+    if (await radio.count()) await radio.click();
+    else await page.getByLabel("Your answer").fill("I mapped the steps, fixed the handoff and cut delays by a day.");
+    const submit = page.getByRole("button", { name: "Submit assessment" });
+    if (await submit.count()) {
+      await submit.click();
+      break;
+    }
+    const before = await heading.textContent();
+    await page.getByRole("button", { name: "Save & next" }).click();
+    await expect(heading).not.toHaveText(before ?? "");
+    await page.waitForTimeout(400);
+  }
+  await expect(heading).toHaveText("Problem solving");
+  await expect(page.getByText("Your answers")).toBeVisible();
+});

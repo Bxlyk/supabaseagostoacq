@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkButton } from "@/components/space/kit/link-button";
 import { useState } from "react";
 import Link from "next/link";
 import { Lock, Mic, Minus, Plus, RotateCcw, Square } from "lucide-react";
@@ -113,10 +114,10 @@ export function InterviewSession({ session, answers, past }: { session: Practice
                   { label: "Finished", value: formatDate(session.completedAt) },
                 ]}
               >
-                <Button variant="outline" nativeButton={false} render={<Link href="/app/practice" />} className="rounded-full px-5">
+                <LinkButton variant="outline" href="/app/practice" className="rounded-full px-5">
                   <RotateCcw className="size-3.5" />
                   Practice again
-                </Button>
+                </LinkButton>
               </StepDone>
               <AiNote>Feedback is generated on the server by the placeholder model for now.</AiNote>
               {answers.map((a) => (

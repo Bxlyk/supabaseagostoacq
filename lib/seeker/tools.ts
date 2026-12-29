@@ -1,6 +1,9 @@
-import { Mic, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, Mic, type LucideIcon } from "lucide-react";
 
 export type SeekerTool = { href: string; label: string; body: string; icon: LucideIcon };
 
 /** Tools reachable from the Practice hub. */
-export const PRACTICE_TOOLS: SeekerTool[] = [{ href: "/app/practice", label: "Mock interview", body: "Practice with scored feedback", icon: Mic }];
+export const PRACTICE_TOOLS: SeekerTool[] = [
+  { href: "/app/practice", label: "Mock interview", body: "Practice with scored feedback", icon: Mic },
+  { href: "/app/assessments", label: "Assessments", body: "Skills and thinking tests", icon: ClipboardCheck },
+];

@@ -16,6 +16,11 @@ export type NavIcon =
 /** `desktop` items show in the sidebar only; the phone bottom bar holds five items. */
 export type NavItem = { href: string; label: string; icon: NavIcon; desktopOnly?: boolean };
 
+/** Secondary routes that highlight a parent nav item. */
+export const NAV_ALIASES: Record<string, string[]> = {
+  "/app/practice": ["/app/assessments"],
+};
+
 /** Seeker and employer navigation (the back office has its own in `dashboard-shell-13/nav-data.ts`). */
 export function navForRole(role: AppRole): NavItem[] {
   switch (role) {

@@ -1,7 +1,7 @@
 "use client";
 
+import { LinkButton } from "@/components/space/kit/link-button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion, useInView, type Variants } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -129,10 +129,10 @@ export function EmptyState({
                 <EmptyContent>
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.2, ease: EASE }} className="inline-flex">
                     {action.href ? (
-                      <Button nativeButton={false} render={<Link href={action.href} />} className="cursor-pointer rounded-full px-4 hover:bg-primary/80">
+                      <LinkButton href={action.href} className="cursor-pointer rounded-full px-4 hover:bg-primary/80">
                         {action.icon}
                         {action.label}
-                      </Button>
+                      </LinkButton>
                     ) : (
                       <Button type="button" onClick={action.onClick} className="cursor-pointer rounded-full px-4 hover:bg-primary/80">
                         {action.icon}

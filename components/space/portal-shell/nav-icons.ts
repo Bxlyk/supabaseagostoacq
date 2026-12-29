@@ -12,7 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { NavIcon } from "@/lib/navigation";
+import { NAV_ALIASES, type NavIcon } from "@/lib/navigation";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   home: Home,
@@ -30,7 +30,7 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
 
 export function isActivePath(pathname: string, href: string, rootHref: string) {
   if (href === rootHref) return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return [href, ...(NAV_ALIASES[href] ?? [])].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
 export function initialsOf(fullName: string | null, email: string) {

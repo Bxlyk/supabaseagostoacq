@@ -43,7 +43,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 
 - [x] FE-025 Resume PDF export
 - [x] FE-030 Practice hub and mock interview (`/app/practice`)
-- [ ] FE-031 Assessments (`/app/assessments`)
+- [x] FE-031 Assessments (`/app/assessments`)
 - [ ] FE-032 Cover letters (`/app/cover-letters`)
 - [ ] FE-033 Networking (`/app/networking`)
 

@@ -21,6 +21,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | Live re-check | Waves 1–2 render live demo data. Resume skills and bullets now accept spaces and new lines while typing; preview shows education. Home shows the interview time and only open listings. The Playwright trace-teardown flake did not recur. |
 | FE-025 PDF export | Export PDF on `/app/resumes` saves pending edits and downloads a server-rendered PDF from `/app/resumes/<id>/pdf` (owner only). |
 | FE-030 Mock interview | `/app/practice` hub and `/app/practice/interviews/<id>`: start, save answers, browser voice dictation, finish, server feedback, past sessions. Answers lock after finishing. |
+| FE-031 Assessments | `/app/assessments` and `/app/assessments/<id>`: start, resume, save, submit, server score and breakdown. Questions come from `api.assessment_questions`, which has no answer keys. |
 
 ## Needs backend
 
@@ -28,4 +29,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-031 assessments.
+FE-032 cover letters.

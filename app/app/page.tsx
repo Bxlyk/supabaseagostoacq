@@ -6,6 +6,7 @@ import { SearchPlanChecklist } from "@/components/space/seeker-home/checklist";
 import { TargetRoleForm } from "@/components/space/seeker-home/target-form";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
+import { PRACTICE_TOOLS } from "@/lib/seeker/tools";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -122,8 +123,10 @@ export default async function SeekerHomePage() {
         <h2 className="mb-3 text-lg font-semibold">AI tools</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Tool href="/app/resumes" title="Resume" body="Score, versions, and bullets" />
-          <Tool href="/app/practice" title="Mock interview" body="Practice with scored feedback" />
           <Tool href="/app/jobs" title="Job board" body="Matches to your resume" />
+          {PRACTICE_TOOLS.map((tool) => (
+            <Tool key={tool.href} href={tool.href} title={tool.label} body={tool.body} />
+          ))}
           <Tool href="/app/chat" title="Chat with Bria" body="Ask about your search" />
         </div>
       </section>
