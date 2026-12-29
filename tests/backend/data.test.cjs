@@ -66,7 +66,7 @@ test("review detail hides the storage path", async () => {
 test("calendar validates its range", async () => {
   setup("staff");
   assert.equal((await backoffice.loadInterviewCalendar({ from: "2027-01-02", to: "2027-01-01" })).ok, false);
-  assert.equal((await backoffice.loadInterviewCalendar({ from: "2027-01-01", to: "2027-12-01" })).ok, false);
+  assert.equal((await backoffice.loadInterviewCalendar({ from: "2027-01-01", to: "2028-12-01" })).ok, false);
   assert.deepEqual((await backoffice.loadInterviewCalendar({ from: "2027-01-01", to: "2027-02-01" })).data, []);
 });
 

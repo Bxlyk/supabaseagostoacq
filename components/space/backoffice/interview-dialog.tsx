@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { scheduleInterview } from "@/app/staff/actions";
-import { rescheduleInterview } from "@/lib/actions/applications";
+import { scheduleStaffInterview, updateInterview } from "@/lib/actions/backoffice";
 import { fromZonedInput, toZonedInput } from "@/lib/backoffice/time";
-import { SelectField, TextField, useAction } from "@/components/space/kit/actions";
+import { AreaField, SelectField, TextField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 
 const FORMATS = [
@@ -13,7 +12,7 @@ const FORMATS = [
   { value: "onsite", label: "On site" },
 ];
 
-export type InterviewDraft = { id: string; scheduledAt: string; durationMinutes: number; format: string; link: string | null };
+export type InterviewDraft = { id: string; scheduledAt: string; durationMinutes: number; format: string; link: string | null; notes?: string | null };
 
 export function InterviewDialog({
   applications,
@@ -32,6 +31,7 @@ export function InterviewDialog({
   const [minutes, setMinutes] = useState(String(interview?.durationMinutes ?? 30));
   const [format, setFormat] = useState(interview?.format ?? "video");
   const [link, setLink] = useState(interview?.link ?? "");
+  const [notes, setNotes] = useState(interview?.notes ?? "");
   const iso = fromZonedInput(when);
   const duration = Number(minutes);
 
@@ -46,8 +46,9 @@ export function InterviewDialog({
       disabled={!iso || !(duration > 0 && duration <= 480) || (!interview && !applicationId)}
       onSubmit={() => {
         if (!iso) return;
-        if (interview) run(() => rescheduleInterview(interview.id, { scheduledAt: iso, durationMinutes: duration, link }), { success: "Interview rescheduled.", then: onClose });
-        else run(() => scheduleInterview({ applicationId, scheduledAt: iso, durationMinutes: duration, format, link }), { success: "Interview scheduled.", then: onClose });
+        const input = { scheduledAt: iso, durationMinutes: duration, format, locationOrLink: link, notes };
+        if (interview) run(() => updateInterview(interview.id, input), { success: "Interview rescheduled.", then: onClose });
+        else run(() => scheduleStaffInterview(applicationId, input), { success: "Interview scheduled.", then: onClose });
       }}
     >
       {!interview && applications && applications.length > 1 && (
@@ -57,9 +58,10 @@ export function InterviewDialog({
       <TextField label="Date and time (CT)" type="datetime-local" required value={when} onChange={(e) => setWhen(e.target.value)} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Minutes" type="number" min={5} max={480} step={5} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-        {!interview && <SelectField label="Format" value={format} onChange={(e) => setFormat(e.target.value)} options={FORMATS} />}
+        <SelectField label="Format" value={format} onChange={(e) => setFormat(e.target.value)} options={FORMATS} />
       </div>
-      <TextField label={format === "video" ? "Video link" : "Phone or location"} maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder={format === "video" ? "https://meet.example.com/..." : ""} />
+      <TextField label={format === "video" ? "Video link" : "Phone or location"} maxLength={500} value={link} onChange={(e) => setLink(e.target.value)} placeholder={format === "video" ? "https://meet.example.com/..." : ""} hint="The employer sees this." />
+      <AreaField label="Notes for the candidate" rows={2} maxLength={5000} value={notes} onChange={(e) => setNotes(e.target.value)} hint="The candidate sees these notes." />
     </FormDialog>
   );
 }

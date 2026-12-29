@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { CalendarPlus, ExternalLink, FileText, History, Send, ShieldCheck, Sparkles, StickyNote } from "lucide-react";
-import { submitApplicant } from "@/app/staff/actions";
 import { saveStaffNote, setApplicationStatus } from "@/lib/actions/applications";
+import { submitCandidate, updateRecruiterNote, withdrawReview } from "@/lib/actions/backoffice";
 import { draftRedactedResume, getResumeFileUrl, saveRedactedResume } from "@/lib/actions/resumes";
 import { formatDateTime, humanize } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { MessageButton } from "@/components/space/backoffice/conversation-button";
 import { InterviewDialog } from "@/components/space/backoffice/interview-dialog";
 import { CandidateCard, CandidateTabs, SkillChips } from "@/components/space/candidate-profile/candidate-profile";
+import { ConfirmDialog } from "@/components/space/dialog-block-08/confirm-dialog";
 import { ActionButton, AreaField, FormError, SelectField, TextField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 import { LinkButton } from "@/components/space/kit/link-button";
@@ -51,6 +54,8 @@ export function ApplicationDetail({ app }: { app: ApplicationDetailData }) {
   }
   const [dialog, setDialog] = useState<"submit" | "interview" | null>(null);
   const hired = app.status === "hired";
+  const closed = hired || app.status === "declined" || app.status === "withdrawn";
+  const withdrawn = app.review?.decision === "withdrawn";
 
   return (
     <div className="flex w-full flex-col gap-6 lg:flex-row">
@@ -70,9 +75,9 @@ export function ApplicationDetail({ app }: { app: ApplicationDetailData }) {
                 </ActionButton>
               </div>
             )}
-            {app.jobOrderId && !app.review && !hired && (
+            {app.jobOrderId && (!app.review || withdrawn) && !closed && (
               <ActionButton onClick={() => setDialog("submit")}>
-                <Send /> Submit to employer
+                <Send /> {withdrawn ? "Resubmit to employer" : "Submit to employer"}
               </ActionButton>
             )}
             {!hired && (
@@ -85,6 +90,10 @@ export function ApplicationDetail({ app }: { app: ApplicationDetailData }) {
                 Mark as hired
               </LinkButton>
             )}
+            <MessageButton ownerId={app.seekerId} label="Message candidate" />
+            <LinkButton href={`/staff/people/${app.seekerId}`} variant="ghost">
+              View profile
+            </LinkButton>
             {app.jobOrderId && (
               <LinkButton href={`/staff/job-orders/${app.jobOrderId}`} variant="ghost">
                 View job order
@@ -152,7 +161,7 @@ export function ApplicationDetail({ app }: { app: ApplicationDetailData }) {
 
 function SubmitDialog({ app, onClose }: { app: ApplicationDetailData; onClose: () => void }) {
   const { pending, error, run } = useAction();
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(app.review?.recruiterNote ?? "");
   return (
     <FormDialog
       title="Submit to employer"
@@ -161,7 +170,7 @@ function SubmitDialog({ app, onClose }: { app: ApplicationDetailData; onClose: (
       submitLabel="Submit"
       pending={pending}
       error={error}
-      onSubmit={() => run(() => submitApplicant(app.id, note), { success: "Candidate submitted.", then: onClose })}
+      onSubmit={() => run(() => submitCandidate(app.id, note), { success: "Candidate submitted.", then: onClose })}
     >
       {!app.redacted && <p className="rounded-lg bg-chart-3/10 p-3 text-sm">No redacted resume is saved yet. Add one so the employer can read it.</p>}
       <AreaField label="Recruiter note for the employer" hint="Don't include the candidate's name or contact details." maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -183,10 +192,53 @@ function ReviewTab({ app }: { app: ApplicationDetailData }) {
             {r.reviewedAt && <span className="text-sm text-muted-foreground">{formatDateTime(r.reviewedAt)}</span>}
           </div>
           <LabelValueCard label="Recruiter note" value={r.recruiterNote || "None"} valueClassName="text-sm whitespace-pre-line" />
+          {r.decision === "pending" && <ReviewActions review={r} code={app.code} />}
           <LabelValueCard label="Employer's note" value={r.clientNote || "None"} valueClassName="text-sm whitespace-pre-line" />
         </>
       )}
     </div>
+  );
+}
+
+function ReviewActions({ review, code }: { review: NonNullable<ApplicationDetailData["review"]>; code: string }) {
+  const { call } = useAction();
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="flex flex-wrap gap-2">
+      <ActionButton size="sm" variant="outline" onClick={() => setEditing(true)}>
+        Edit note
+      </ActionButton>
+      <ConfirmDialog
+        title="Withdraw this review?"
+        name={code}
+        description="The employer will no longer see this candidate. You can resubmit later."
+        confirmLabel="Withdraw"
+        trigger={
+          <Button variant="ghost" size="sm" className="cursor-pointer rounded-full text-destructive">
+            Withdraw review
+          </Button>
+        }
+        onConfirm={async () => Boolean(await call(() => withdrawReview(review.id), "Review withdrawn."))}
+      />
+      {editing && <NoteDialog review={review} onClose={() => setEditing(false)} />}
+    </div>
+  );
+}
+
+function NoteDialog({ review, onClose }: { review: NonNullable<ApplicationDetailData["review"]>; onClose: () => void }) {
+  const { pending, error, run } = useAction();
+  const [note, setNote] = useState(review.recruiterNote ?? "");
+  return (
+    <FormDialog
+      title="Edit employer-facing note"
+      onClose={onClose}
+      submitLabel="Save note"
+      pending={pending}
+      error={error}
+      onSubmit={() => run(() => updateRecruiterNote(review.id, note), { success: "Note saved.", then: onClose })}
+    >
+      <AreaField label="Note for the employer" hint="Don't include the candidate's name or contact details." maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+    </FormDialog>
   );
 }
 

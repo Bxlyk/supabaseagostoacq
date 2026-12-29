@@ -1,6 +1,7 @@
 import "server-only";
 import { isDate, isId, isOptionalId, oneOf, text, timestamp } from "@/lib/actions/validate";
 import { PAGE_LIMIT, STAFF, allRows, loader, one, people, person, rows, stop, unique, type Db } from "@/lib/data/shared";
+import type { Tables } from "@/lib/supabase/database.types";
 
 const JOB_ORDER_STATUSES = ["received", "sourcing", "interviewing", "filled", "closed", "cancelled"] as const;
 const APPLICATION_STATUSES = ["applied", "reviewing", "interview", "offer", "hired", "declined", "withdrawn"] as const;
@@ -157,11 +158,15 @@ async function pipelineRows(db: Db, filter: { jobOrderId?: string | null; status
     );
     for (const m of found) matches.set(`${m.seeker_id}:${m.job_order_id}`, m);
   }
-  const map = await people(db, apps.map((a) => a.seeker_id));
+  const jobs = await jobTitles(db, jobIds);
+  const map = await people(db, [...apps.map((a) => a.seeker_id), ...[...jobs.values()].map((j) => j.client_id)]);
   return apps.map((a) => {
     const m = matches.get(`${a.seeker_id}:${a.job_order_id}`);
+    const job = a.job_order_id ? jobs.get(a.job_order_id) : undefined;
     return {
       ...a,
+      jobTitle: job?.title ?? a.job_title,
+      employer: person(map, job?.client_id),
       candidate: person(map, a.seeker_id),
       review: reviews.get(a.id) ?? null,
       staffNote: notes.get(a.id) ?? null,
@@ -176,20 +181,23 @@ export async function loadStaffJobOrder(jobOrderId: string) {
   return loader(STAFF, "Could not load the job order.", async (db) => {
     const id = needId(jobOrderId, "Job order not found.");
     const job = one(await db.from("job_orders").select("*").eq("id", id).maybeSingle(), "Job order not found.");
-    const [pipeline, matchesRes, placementsRes] = await Promise.all([
+    const [pipeline, matchesRes, placementsRes, interviewsRes] = await Promise.all([
       pipelineRows(db, { jobOrderId: id }),
       db.from("job_matches").select("id, seeker_id, match_percentage, qualification_tag, must_have_hits, missing_keywords").eq("job_order_id", id).order("match_percentage", { ascending: false }).limit(100),
       db.from("placements").select("id, seeker_id, status, hire_date, start_date").eq("job_order_id", id),
+      db.from("interviews").select("id, seeker_id, scheduled_at, status").eq("job_order_id", id).order("scheduled_at", { ascending: false }).limit(100),
     ]);
     const applied = new Set(pipeline.map((p) => p.seeker_id));
     const matches = rows(matchesRes).filter((m) => !applied.has(m.seeker_id));
     const placements = rows(placementsRes);
-    const map = await people(db, [job.client_id, job.assigned_staff_id, ...matches.map((m) => m.seeker_id), ...placements.map((p) => p.seeker_id)]);
+    const interviews = rows(interviewsRes);
+    const map = await people(db, [job.client_id, job.assigned_staff_id, ...matches.map((m) => m.seeker_id), ...placements.map((p) => p.seeker_id), ...interviews.map((i) => i.seeker_id)]);
     return {
       jobOrder: { ...job, employer: person(map, job.client_id), recruiter: person(map, job.assigned_staff_id) },
       pipeline,
       matches: matches.map((m) => ({ ...m, candidate: person(map, m.seeker_id) })),
       placements: placements.map((p) => ({ ...p, candidate: person(map, p.seeker_id) })),
+      interviews: interviews.map((i) => ({ ...i, candidate: person(map, i.seeker_id) })),
     };
   });
 }
@@ -213,33 +221,64 @@ export async function loadReviews(filter: { decision?: string | null; clientId?:
   });
 }
 
+async function applicationDetail(db: Db, applicationId: string, known?: Tables<"candidate_reviews">) {
+  const app = known
+    ? rows(await db.from("applications").select("*").eq("id", applicationId).maybeSingle())
+    : one(await db.from("applications").select("*").eq("id", applicationId).maybeSingle(), "Application not found.");
+  const seekerId = known?.seeker_id ?? app!.seeker_id;
+  const jobOrderId = known?.job_order_id ?? app?.job_order_id ?? null;
+  const [jobRes, seeker, match, note, interviews, reviewRes, contact, resume, history] = await Promise.all([
+    jobOrderId ? db.from("job_orders").select("id, client_id, title, status, location, job_type, required_skills, assigned_staff_id").eq("id", jobOrderId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    db.from("seeker_profiles").select("candidate_code, skills, desired_title, experience_years, redacted_resume_text, redacted_resume_path, ai_resume_score").eq("id", seekerId).maybeSingle(),
+    jobOrderId
+      ? db.from("job_matches").select("match_percentage, qualification_tag, why_qualified, why_not_qualified, must_have_hits, missing_keywords").eq("seeker_id", seekerId).eq("job_order_id", jobOrderId).maybeSingle()
+      : app?.job_match_id
+        ? db.from("job_matches").select("match_percentage, qualification_tag, why_qualified, why_not_qualified, must_have_hits, missing_keywords").eq("id", app.job_match_id).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    db.from("application_staff_notes").select("notes, updated_at").eq("application_id", applicationId).maybeSingle(),
+    db.from("interviews").select("*").eq("application_id", applicationId).order("scheduled_at", { ascending: false }),
+    known ? Promise.resolve({ data: known, error: null }) : db.from("candidate_reviews").select("*").eq("application_id", applicationId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("profiles").select("phone").eq("id", seekerId).maybeSingle(),
+    db.from("resumes").select("id, title, ai_score, file_path").eq("seeker_id", seekerId).eq("is_primary", true).maybeSingle(),
+    db.from("application_status_history").select("id, from_status, to_status, changed_at").eq("application_id", applicationId).order("changed_at", { ascending: false }),
+  ]);
+  const job = rows(jobRes);
+  const clientId = known?.client_id ?? job?.client_id ?? null;
+  const map = await people(db, [seekerId, clientId]);
+  const profile = rows(seeker);
+  let shown = null;
+  if (profile) {
+    const { redacted_resume_path: redactedPath, ...rest } = profile;
+    shown = { ...rest, hasRedactedFile: Boolean(redactedPath) };
+  }
+  const primary = rows(resume);
+  return {
+    review: rows(reviewRes),
+    candidate: person(map, seekerId),
+    phone: rows(contact)?.phone ?? null,
+    employer: person(map, clientId),
+    application: app,
+    jobOrder: job,
+    profile: shown,
+    match: rows(match),
+    staffNote: rows(note)?.notes ?? null,
+    interviews: rows(interviews),
+    resume: primary ? { id: primary.id, title: primary.title, ai_score: primary.ai_score, hasFile: Boolean(primary.file_path) } : null,
+    history: rows(history),
+  };
+}
+
+/** `/staff/pipeline/<id>`. */
+export async function loadStaffApplication(applicationId: string) {
+  return loader(STAFF, "Could not load this application.", async (db) => applicationDetail(db, needId(applicationId, "Application not found.")));
+}
+
 /** `/staff/reviews/<id>`. */
 export async function loadReview(reviewId: string) {
   return loader(STAFF, "Could not load the review.", async (db) => {
     const id = needId(reviewId, "Review not found.");
     const review = one(await db.from("candidate_reviews").select("*").eq("id", id).maybeSingle(), "Review not found.");
-    const [app, job, seeker, match, note, interviews, map] = await Promise.all([
-      db.from("applications").select("*").eq("id", review.application_id).maybeSingle(),
-      db.from("job_orders").select("id, title, status, location, job_type, required_skills, assigned_staff_id").eq("id", review.job_order_id).maybeSingle(),
-      db.from("seeker_profiles").select("candidate_code, skills, desired_title, experience_years, redacted_resume_text, redacted_resume_path, ai_resume_score").eq("id", review.seeker_id).maybeSingle(),
-      db.from("job_matches").select("match_percentage, qualification_tag, why_qualified, why_not_qualified, must_have_hits, missing_keywords").eq("seeker_id", review.seeker_id).eq("job_order_id", review.job_order_id).maybeSingle(),
-      db.from("application_staff_notes").select("notes, updated_at").eq("application_id", review.application_id).maybeSingle(),
-      db.from("interviews").select("*").eq("application_id", review.application_id).order("scheduled_at"),
-      people(db, [review.seeker_id, review.client_id]),
-    ]);
-    const profile = rows(seeker);
-    const { redacted_resume_path: redactedPath, ...shown } = profile ?? { redacted_resume_path: null };
-    return {
-      review,
-      candidate: person(map, review.seeker_id),
-      employer: person(map, review.client_id),
-      application: rows(app),
-      jobOrder: rows(job),
-      profile: profile ? { ...shown, hasRedactedFile: Boolean(redactedPath) } : null,
-      match: rows(match),
-      staffNote: rows(note)?.notes ?? null,
-      interviews: rows(interviews),
-    };
+    return { ...(await applicationDetail(db, review.application_id, review)), review };
   });
 }
 
@@ -253,7 +292,7 @@ export async function loadInterviewCalendar(range: { from: string; to: string; c
     const from = timestamp(range?.from);
     const to = timestamp(range?.to);
     if (!from || !to || to <= from) stop("Pick a date range.");
-    if (Date.parse(to) - Date.parse(from) > 100 * 86_400_000) stop("Pick a range of up to 100 days.");
+    if (Date.parse(to) - Date.parse(from) > 400 * 86_400_000) stop("Pick a range of up to 400 days.");
     const clientId = optionalId(range.clientId);
     const list = await allRows((a, b) => {
       let q = db.from("interviews").select("*").gte("scheduled_at", from).lt("scheduled_at", to);
@@ -262,15 +301,16 @@ export async function loadInterviewCalendar(range: { from: string; to: string; c
       return q.order("scheduled_at").order("id").range(a, b);
     }, 2000);
     const appIds = unique(list.map((i) => i.application_id));
-    const apps = new Map<string, { job_title: string; company: string }>();
+    const apps = new Map<string, { job_title: string; company: string; status: string | null }>();
     for (let i = 0; i < appIds.length; i += 100) {
-      for (const a of rows(await db.from("applications").select("id, job_title, company").in("id", appIds.slice(i, i + 100)))) apps.set(a.id, a);
+      for (const a of rows(await db.from("applications").select("id, job_title, company, status").in("id", appIds.slice(i, i + 100)))) apps.set(a.id, a);
     }
     const map = await people(db, list.flatMap((i) => [i.seeker_id, i.client_id, i.created_by]));
     return list.map((i) => ({
       ...i,
       jobTitle: apps.get(i.application_id)?.job_title ?? null,
       company: apps.get(i.application_id)?.company ?? null,
+      applicationStatus: apps.get(i.application_id)?.status ?? null,
       candidate: person(map, i.seeker_id),
       employer: person(map, i.client_id),
       createdBy: person(map, i.created_by),

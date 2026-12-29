@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { CalendarPlus, ExternalLink, MapPin, Phone, Video } from "lucide-react";
 import { setInterviewOutcome } from "@/lib/actions/applications";
+import { saveInterviewNotes } from "@/lib/actions/backoffice";
 import { formatDateTime, humanize, safeHttpUrl } from "@/lib/format";
 import { interviewColor } from "@/lib/interviews";
 import { InterviewDialog, type InterviewDraft } from "@/components/space/backoffice/interview-dialog";
 import { EventCalendar } from "@/components/space/calendar-08/event-calendar";
 import { DataTable, TitleCell } from "@/components/space/datatable-10/data-table";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
-import { ActionButton, FormError, useAction } from "@/components/space/kit/actions";
+import { ActionButton, AreaField, FormError, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 import { LinkButton } from "@/components/space/kit/link-button";
 import { Detail, StatusBadge } from "@/components/space/kit/page";
@@ -132,6 +133,7 @@ export function InterviewsBoard({
       )}
       {open && (
         <InterviewDetail
+          key={open.id}
           interview={open}
           onClose={() => setOpenId(null)}
           onReschedule={() => {
@@ -149,6 +151,7 @@ export function InterviewsBoard({
 function InterviewDetail({ interview: i, onClose, onReschedule }: { interview: StaffInterview; onClose: () => void; onReschedule: () => void }) {
   const { pending, error, run } = useAction();
   const url = safeHttpUrl(i.link);
+  const [notes, setNotes] = useState(i.notes ?? "");
   const outcome = (value: string, label: string) => run(() => setInterviewOutcome(i.id, value), { success: `Interview marked ${label}.`, then: onClose });
   return (
     <FormDialog title={i.name} description={`${i.code} · ${i.title} at ${i.company}`} onClose={onClose} pending={pending}>
@@ -170,12 +173,13 @@ function InterviewDetail({ interview: i, onClose, onReschedule }: { interview: S
             )}
           </Detail>
         </div>
-        {i.notes && (
-          <div className="col-span-2">
-            <Detail label="Notes for the candidate">{i.notes}</Detail>
-          </div>
-        )}
       </dl>
+      <AreaField label="Notes for the candidate" rows={2} maxLength={5000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      {notes.trim() !== (i.notes ?? "") && (
+        <ActionButton size="sm" variant="outline" className="w-fit" disabled={pending} onClick={() => run(() => saveInterviewNotes(i.id, notes), { success: "Interview notes saved." })}>
+          Save interview notes
+        </ActionButton>
+      )}
       <FormError message={error} />
       {i.status === "scheduled" && (
         <div className="flex flex-wrap gap-2">

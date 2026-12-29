@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BellRing, CircleAlert, Handshake, LucideIcon, MessageCircle, Star } from "lucide-react";
-import { markNotificationsRead } from "@/app/staff/actions";
+import { markNotificationsRead } from "@/lib/actions/messages";
 import type { ShellNotification } from "@/components/space/dashboard-shell-13/types";
 
 type Props = {

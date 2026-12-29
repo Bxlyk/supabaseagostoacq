@@ -90,3 +90,25 @@ test("employer opens the redacted resume file and saves the company profile", as
   await page.getByRole("button", { name: "Save company profile" }).click();
   await expect(page.getByText("Company profile saved.")).toBeVisible();
 });
+
+test("staff edits a job order and opens an employer profile", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/job-orders", "Job orders");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /CSV/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.csv$/);
+  await page.getByRole("button", { name: "New job order" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Employer")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("table").getByRole("link", { name: /^Open / }).first().click();
+  await page.getByRole("button", { name: "Edit job order" }).click();
+  await page.getByRole("button", { name: "Save job order" }).click();
+  await expect(page.getByText("Job order saved.")).toBeVisible();
+
+  const profile = await page.locator('a[href^="/staff/people/"]').first().getAttribute("href");
+  await visit(page, profile!, /.+/);
+  await expect(page.getByRole("combobox", { name: "Account recruiter" })).toBeVisible();
+  await page.getByRole("button", { name: /(Open|Start) conversation/ }).click();
+  await expect(page).toHaveURL(/\/staff\/messages\/[0-9a-f-]{36}$/);
+});

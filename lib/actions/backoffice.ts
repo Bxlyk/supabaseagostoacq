@@ -298,19 +298,19 @@ export async function scheduleStaffInterview(applicationId: string, input: Inter
   return { ok: true, data: { interviewId: data.id } };
 }
 
-/** Edits time, length, format, place and notes of a scheduled interview. */
+/** Edits time, length, format, place and notes of an interview. Rescheduling a closed one reopens it. */
 export async function updateInterview(interviewId: string, input: InterviewInput): Promise<ActionResult> {
   const who = await actor(STAFF);
   if ("error" in who) return fail(who.error);
   if (!isId(interviewId)) return fail("Interview not found.");
   const parsed = parseInterview(input);
   if (typeof parsed === "string") return fail(parsed);
-  const patch: TablesUpdate<"interviews"> = { ...parsed };
+  const patch: TablesUpdate<"interviews"> = { ...parsed, status: "scheduled" };
   if (input.notes === undefined) delete patch.notes;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("interviews").update(patch).eq("id", interviewId).eq("status", "scheduled").select("id");
+  const { data, error } = await supabase.from("interviews").update(patch).eq("id", interviewId).select("id");
   if (error) return dbError(error, "Could not update the interview.");
-  if (!data?.length) return fail("Only scheduled interviews can be edited.");
+  if (!data?.length) return fail("Interview not found.");
   refresh();
   return { ok: true };
 }

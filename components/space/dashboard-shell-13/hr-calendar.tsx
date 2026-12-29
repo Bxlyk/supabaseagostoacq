@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { useEntered } from "@/components/space/dashboard-shell-13/use-hr-animations";
 import { initialsOf } from "@/components/space/dashboard-shell-13/initials";
-import { scheduleInterview } from "@/app/staff/actions";
+import { scheduleStaffInterview } from "@/lib/actions/backoffice";
 import { zonedMidnight, zonedParts } from "@/lib/backoffice/time";
 import type { ScheduleEvent, SchedulableApplication } from "@/components/space/dashboard-shell-13/types";
 
@@ -148,12 +148,11 @@ function AddEventForm({
     const d = days[day];
     const scheduledAt = new Date(zonedMidnight(d.year, d.monthNumber, d.date).getTime() + chosenStart * 3_600_000);
     startTransition(async () => {
-      const result = await scheduleInterview({
-        applicationId,
+      const result = await scheduleStaffInterview(applicationId, {
         scheduledAt: scheduledAt.toISOString(),
         durationMinutes: duration,
         format,
-        link,
+        locationOrLink: link,
       });
       if (result.ok) {
         toast.success("Interview scheduled");

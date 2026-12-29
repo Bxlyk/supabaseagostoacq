@@ -6,7 +6,8 @@ import { Check, Ellipsis, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
-import { declineApplicant, submitApplicant } from "@/app/staff/actions";
+import { setApplicationStatus } from "@/lib/actions/applications";
+import { submitCandidate } from "@/lib/actions/backoffice";
 import type { PendingApplicant } from "@/components/space/dashboard-shell-13/types";
 
 type ApplicantQueueProps = { applicants: PendingApplicant[]; moreHref?: string };
@@ -22,7 +23,7 @@ export default function LeaveRequests({ applicants, moreHref }: ApplicantQueuePr
     const resolve = (applicant: PendingApplicant, approve: boolean) => {
         setResolved((ids) => [...ids, applicant.applicationId]);
         startTransition(async () => {
-            const result = approve ? await submitApplicant(applicant.applicationId) : await declineApplicant(applicant.applicationId);
+            const result = approve ? await submitCandidate(applicant.applicationId) : await setApplicationStatus(applicant.applicationId, "declined");
             if (result.ok) {
                 toast.success(approve ? `${applicant.name} sent to the employer` : `${applicant.name} declined`);
             } else {

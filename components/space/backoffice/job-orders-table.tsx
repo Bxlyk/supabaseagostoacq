@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Briefcase, Eye } from "lucide-react";
+import { exportJobOrdersCsv } from "@/lib/actions/exports";
 import { formatDate, formatPay, humanize } from "@/lib/format";
 import { isOpenJobOrder, URGENCIES } from "@/lib/job-orders";
+import { CsvButton } from "@/components/space/backoffice/csv-button";
 import { DataTable, PersonCell, ProgressCell, TitleCell } from "@/components/space/datatable-10/data-table";
 import { FilterMenu, matchesFilter, type FilterState } from "@/components/space/dropdown-menu-09/filter-menu";
 import { StatusBadge } from "@/components/space/kit/page";
@@ -47,6 +49,7 @@ export function JobOrdersTable({ orders }: { orders: StaffJobOrder[] }) {
       description="Drag column headers to reorder."
       rows={rows}
       empty="No job orders match."
+      action={<CsvButton load={() => exportJobOrdersCsv()} />}
       toolbar={
         <>
           <SearchInput value={query} onChange={setQuery} label="Search roles or clients" />

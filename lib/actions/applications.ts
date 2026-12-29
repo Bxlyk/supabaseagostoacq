@@ -283,32 +283,6 @@ export async function saveStaffNote(applicationId: string, notes: string): Promi
   return { ok: true };
 }
 
-export async function rescheduleInterview(
-  interviewId: string,
-  input: { scheduledAt: string; durationMinutes?: number; link?: string | null },
-): Promise<ActionResult> {
-  const who = await actor(["staff", "admin"]);
-  if ("error" in who) return fail(who.error);
-  if (!isId(interviewId)) return fail("Interview not found.");
-  const when = isObject(input) ? parseWhen(input.scheduledAt) : null;
-  if (!when) return fail("Pick a time.");
-  const patch: { scheduled_at: string; status: "scheduled"; duration_minutes?: number; location_or_link?: string | null } = {
-    scheduled_at: when,
-    status: "scheduled",
-  };
-  if (input.durationMinutes !== undefined) {
-    if (!isNumberIn(input.durationMinutes, 1, 480)) return fail("Pick a length up to 8 hours.");
-    patch.duration_minutes = Math.round(input.durationMinutes);
-  }
-  if (input.link !== undefined) patch.location_or_link = text(input.link, 500);
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("interviews").update(patch).eq("id", interviewId).select("id");
-  if (error) return dbError(error);
-  if (!data?.length) return fail("Interview not found.");
-  refreshBackOffice();
-  return { ok: true };
-}
-
 /** Staff records how an interview went, or cancels it. */
 export async function setInterviewOutcome(interviewId: string, outcome: string): Promise<ActionResult> {
   const who = await actor(["staff", "admin"]);

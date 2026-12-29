@@ -6,7 +6,7 @@ import { matchJobOrder, setJobOrderStatus } from "@/lib/actions/jobs";
 import { humanize } from "@/lib/format";
 import { ActionButton, FormError, SelectField, useAction } from "@/components/space/kit/actions";
 
-const STATUSES = ["received", "sourcing", "interviewing", "filled", "closed", "cancelled"];
+const STATUSES = ["received", "sourcing", "interviewing", "filled", "closed"];
 
 export function JobOrderControls({ id, status }: { id: string; status: string }) {
   const { pending, error, run } = useAction();
@@ -15,7 +15,7 @@ export function JobOrderControls({ id, status }: { id: string; status: string })
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-2">
-        <SelectField label="Status" className="w-48" value={next} onChange={(e) => setNext(e.target.value)} options={STATUSES.map((s) => ({ value: s, label: humanize(s) }))} />
+        <SelectField label="Status" className="w-48" value={next} onChange={(e) => setNext(e.target.value)} options={(STATUSES.includes(status) ? STATUSES : [...STATUSES, status]).map((s) => ({ value: s, label: humanize(s) }))} />
         <ActionButton
           className="h-10"
           pending={pending}
