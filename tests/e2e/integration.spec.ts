@@ -138,3 +138,37 @@ test("staff starts a conversation and edits a task", async ({ page }) => {
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/staff\/tasks$/);
 });
+
+test("admin manages an invoice and placement rates", async ({ page }) => {
+  await signInAs(page, "admin");
+  await visit(page, "/staff/invoices", "Invoices");
+  await page.getByRole("button", { name: "New invoice" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Description").fill("Integration test invoice");
+  await dialog.getByLabel("Item").fill("Consulting");
+  await dialog.getByLabel("Quantity").fill("2");
+  await dialog.getByLabel("Unit price ($)").fill("150");
+  await dialog.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/staff\/invoices\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "$300" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit invoice" }).click();
+  await page.getByRole("dialog").getByLabel("Quantity").fill("3");
+  await page.getByRole("button", { name: "Save invoice" }).click();
+  await expect(page.getByRole("heading", { name: "$450" })).toBeVisible();
+  await visit(page, new URL(page.url()).pathname, /^Invoice /);
+  await page.getByRole("button", { name: "Cancel invoice" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel invoice" }).click();
+  await expect(page.getByText("Invoice cancelled.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete invoice" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/staff\/invoices$/);
+
+  await visit(page, "/admin/hires", "Mark as hired");
+  const placement = await page.locator('a[href^="/staff/placements/"]').first().getAttribute("href");
+  await visit(page, placement!, /.+/);
+  await page.getByRole("button", { name: "Edit rates" }).click();
+  const pay = page.getByRole("dialog").getByLabel("Pay rate ($)");
+  if (!(await pay.inputValue())) await pay.fill("20");
+  await page.getByRole("button", { name: "Save rates" }).click();
+  await expect(page.getByText("Rates saved.")).toBeVisible();
+});

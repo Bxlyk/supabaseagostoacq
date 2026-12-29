@@ -1,18 +1,48 @@
 "use client";
 
 import { useActionState } from "react";
-import { markAsHired, type HireFormState } from "@/app/admin/hires/actions";
+import { hireCandidate } from "@/lib/actions/billing";
+import { PAY_PERIODS } from "@/lib/actions/validate";
+import { zonedDateKey } from "@/lib/backoffice/time";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-const PAY_PERIODS = ["hour", "day", "week", "month", "year"] as const;
+type HireFormState = { ok?: boolean; error?: string };
+
+function field(form: FormData, key: string) {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function money(form: FormData, key: string) {
+  const raw = field(form, key).replace(/[$,\s]/g, "");
+  return raw ? Number(raw) : null;
+}
+
+async function markAsHired(_prev: HireFormState, form: FormData): Promise<HireFormState> {
+  const payRate = money(form, "pay_rate");
+  const feeAmount = money(form, "fee_amount");
+  const billRate = money(form, "bill_rate");
+  if ([payRate, feeAmount, billRate].some((n) => n != null && !Number.isFinite(n))) return { error: "Amounts must be positive numbers." };
+  const result = await hireCandidate({
+    applicationId: field(form, "application_id"),
+    hireDate: field(form, "hire_date"),
+    startDate: field(form, "start_date") || null,
+    payRate,
+    payPeriod: field(form, "pay_period") || null,
+    feeAmount,
+    billRate,
+    note: field(form, "note") || null,
+  });
+  return result.ok ? { ok: true } : { error: result.error };
+}
 
 export function HireForm({ applicationId, isTimesheetJob }: { applicationId: string; isTimesheetJob: boolean }) {
   const [state, formAction, pending] = useActionState<HireFormState, FormData>(markAsHired, {});
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDateKey(new Date());
 
   if (state.ok) {
     return <p className="text-sm font-medium text-mint">Marked as hired. Placement, job order, invoice and employer notice are updated.</p>;

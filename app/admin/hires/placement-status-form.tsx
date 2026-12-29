@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
-import { setPlacementStatus, type HireFormState } from "@/app/admin/hires/actions";
+import { changePlacementStatus } from "@/lib/actions/billing";
 import { Button } from "@/components/ui/button";
+import { PLACEMENT_STATUSES } from "@/components/space/backoffice/placement-controls";
 
-export const PLACEMENT_STATUSES = [
-  { value: "started", label: "Started" },
-  { value: "did_not_start", label: "Did not start" },
-  { value: "left_during_guarantee", label: "Left during guarantee" },
-  { value: "converted", label: "Converted" },
-  { value: "ended", label: "Ended" },
-] as const;
+type HireFormState = { ok?: boolean; error?: string };
+
+async function setPlacementStatus(_prev: HireFormState, form: FormData): Promise<HireFormState> {
+  const result = await changePlacementStatus(String(form.get("placement_id")), { status: String(form.get("status")) });
+  return result.ok ? { ok: true } : { error: result.error };
+}
 
 export function PlacementStatusForm({ placementId, current }: { placementId: string; current: string }) {
   const [state, formAction, pending] = useActionState<HireFormState, FormData>(setPlacementStatus, {});

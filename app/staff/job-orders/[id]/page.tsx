@@ -132,7 +132,7 @@ export default async function StaffJobOrderPage({ params }: PageProps<"/staff/jo
               <ul className="flex flex-col gap-2">
                 {placements.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span>{candidateLabel(p.candidate)}</span>
+                    <Link href={`/staff/placements/${p.id}`} className="font-medium hover:underline">{candidateLabel(p.candidate)}</Link>
                     <span className="flex items-center gap-2 text-muted-foreground">
                       {formatDate(p.hire_date)} <StatusBadge status={p.status} />
                     </span>

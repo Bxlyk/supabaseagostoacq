@@ -447,6 +447,9 @@ export async function loadStaffTimesheets(filter: { status?: string | null; clie
       placementId: p.id,
       clientId: p.client_id,
       billRate: p.bill_rate,
+      payRate: p.pay_rate,
+      payPeriod: p.pay_period,
+      status: p.status,
       jobTitle: jobs.get(p.job_order_id)?.title ?? null,
       candidate: person(map, p.seeker_id),
       employer: person(map, p.client_id),
@@ -485,16 +488,23 @@ export async function loadStaffInvoices(filter: { status?: string | null; client
     if (status) q = q.eq("status", status);
     if (clientId) q = q.eq("client_id", clientId);
     const list = rows(await q);
-    const map = await people(db, list.map((i) => i.client_id));
-    return list.map((i) => ({ ...i, employer: person(map, i.client_id) }));
+    const [jobs, placements] = await Promise.all([jobTitles(db, list.map((i) => i.job_order_id)), placementsById(db, list.map((i) => i.placement_id))]);
+    const map = await people(db, [...list.map((i) => i.client_id), ...[...placements.values()].map((p) => p.seeker_id)]);
+    return list.map((i) => ({
+      ...i,
+      employer: person(map, i.client_id),
+      jobTitle: i.job_order_id ? (jobs.get(i.job_order_id)?.title ?? null) : null,
+      candidate: i.placement_id ? person(map, placements.get(i.placement_id)?.seeker_id) : null,
+    }));
   });
 }
 
 export async function loadStaffInvoice(invoiceId: string) {
   return loader(STAFF, "Could not load the invoice.", async (db) => {
     const invoice = one(await db.from("invoices").select(INVOICE_COLUMNS).eq("id", needId(invoiceId, "Invoice not found.")).maybeSingle(), "Invoice not found.");
+    const placement = invoice.placement_id ? (await placementsById(db, [invoice.placement_id])).get(invoice.placement_id) : undefined;
     const [map, client, timesheets, jobs] = await Promise.all([
-      people(db, [invoice.client_id, invoice.created_by]),
+      people(db, [invoice.client_id, invoice.created_by, placement?.seeker_id]),
       db.from("client_profiles").select("company_name, billing_email").eq("id", invoice.client_id).maybeSingle(),
       db.from("timesheets").select("id, placement_id, week_start, hours, status").eq("invoice_id", invoice.id).order("week_start"),
       jobTitles(db, [invoice.job_order_id]),
@@ -504,9 +514,29 @@ export async function loadStaffInvoice(invoiceId: string) {
       employer: person(map, invoice.client_id),
       billingEmail: rows(client)?.billing_email ?? null,
       createdBy: person(map, invoice.created_by),
+      candidate: person(map, placement?.seeker_id),
       jobTitle: invoice.job_order_id ? (jobs.get(invoice.job_order_id)?.title ?? null) : null,
       timesheets: rows(timesheets),
     };
+  });
+}
+
+/** Candidates an admin can mark hired, with their job order's openings. */
+export async function loadHireCandidates() {
+  return loader(["admin"], "Could not load candidates to hire.", async (db) => {
+    const apps = rows(
+      await db.from("applications").select("id, seeker_id, job_order_id, status, updated_at").not("job_order_id", "is", null).in("status", ["reviewing", "interview", "offer"]).order("updated_at", { ascending: false }).limit(PAGE_LIMIT),
+    );
+    const ids = unique(apps.map((a) => a.job_order_id));
+    const jobs = new Map<string, { id: string; title: string; job_type: string | null; openings: number; openings_filled: number; client_id: string }>();
+    for (let i = 0; i < ids.length; i += 100) {
+      for (const j of rows(await db.from("job_orders").select("id, title, job_type, openings, openings_filled, client_id").in("id", ids.slice(i, i + 100)))) jobs.set(j.id, j);
+    }
+    const map = await people(db, [...apps.map((a) => a.seeker_id), ...[...jobs.values()].map((j) => j.client_id)]);
+    return apps.map((a) => {
+      const job = a.job_order_id ? (jobs.get(a.job_order_id) ?? null) : null;
+      return { ...a, job, candidate: person(map, a.seeker_id), employer: person(map, job?.client_id) };
+    });
   });
 }
 
@@ -529,7 +559,7 @@ export async function loadPlacement(placementId: string) {
     const [historyRes, timesheetsRes, invoicesRes, jobs] = await Promise.all([
       db.from("placement_status_history").select("*").eq("placement_id", placement.id).order("created_at", { ascending: false }),
       db.from("timesheets").select("*").eq("placement_id", placement.id).order("week_start", { ascending: false }).limit(100),
-      db.from("invoices").select(INVOICE_COLUMNS).eq("placement_id", placement.id).order("created_at", { ascending: false }),
+      db.from("invoices").select(INVOICE_COLUMNS).or(placement.invoice_id ? `placement_id.eq.${placement.id},id.eq.${placement.invoice_id}` : `placement_id.eq.${placement.id}`).order("created_at", { ascending: false }),
       jobTitles(db, [placement.job_order_id]),
     ]);
     const history = rows(historyRes);

@@ -2,15 +2,20 @@
 
 import { useState } from "react";
 import { Clock, Plus, Receipt } from "lucide-react";
+import { reopenTimesheet, setTimesheetDecision } from "@/lib/actions/billing";
 import { billTimesheets, saveTimesheet } from "@/lib/actions/employer";
+import { exportTimesheetsCsv } from "@/lib/actions/exports";
 import { formatDate, formatMoney, humanize } from "@/lib/format";
+import { CsvButton } from "@/components/space/backoffice/csv-button";
+import { PlacementRatesButton } from "@/components/space/backoffice/placement-controls";
 import { DataTable, TitleCell } from "@/components/space/datatable-10/data-table";
 import { ActionButton, AreaField, SelectField, TextField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 import { Panel, StatusBadge } from "@/components/space/kit/page";
 import { PillTabs, SearchInput } from "@/components/space/kit/toolbar";
 
-type Placement = { id: string; name: string; code: string; clientId: string; company: string; title: string; billRate: number | null; active: boolean };
+type Placement = { id: string; name: string; code: string; clientId: string; company: string; title: string; billRate: number | null; payRate: number | null; payPeriod: string | null; active: boolean };
+type Billable = { clientId: string; company: string; weeks: number; hours: number; amount: number; missingRate: boolean };
 type Sheet = { id: string; placementId: string; weekStart: string; hours: number; notes: string | null; clientNote: string | null; status: string; billed: boolean };
 
 const EDITABLE = ["draft", "submitted", "rejected"];
@@ -22,7 +27,9 @@ function mondayOf(value: string) {
   return d.toISOString().slice(0, 10);
 }
 
-export function TimesheetsBoard({ placements, sheets, thisWeek }: { placements: Placement[]; sheets: Sheet[]; thisWeek: string }) {
+export function TimesheetsBoard({ placements, sheets, billable, thisWeek, isAdmin }: { placements: Placement[]; sheets: Sheet[]; billable: Billable[]; thisWeek: string; isAdmin: boolean }) {
+  const { pending, run } = useAction();
+  const [deciding, setDeciding] = useState<Sheet | null>(null);
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Sheet | "new" | null>(null);
@@ -35,31 +42,30 @@ export function TimesheetsBoard({ placements, sheets, thisWeek }: { placements: 
     if (q && !`${p.name} ${p.code} ${p.company} ${p.title}`.toLowerCase().includes(q)) return [];
     return [{ ...s, p }];
   });
-  const billable = new Map<string, { clientId: string; company: string; weeks: number; hours: number; amount: number }>();
-  for (const s of sheets) {
-    const p = byId.get(s.placementId);
-    if (!p || s.status !== "approved" || s.billed) continue;
-    const b = billable.get(p.clientId) ?? { clientId: p.clientId, company: p.company, weeks: 0, hours: 0, amount: 0 };
-    b.weeks += 1;
-    b.hours += s.hours;
-    b.amount += s.hours * (p.billRate ?? 0);
-    billable.set(p.clientId, b);
-  }
 
   return (
     <div className="flex flex-col gap-6">
-      {billable.size > 0 && (
+      {billable.length > 0 && (
         <Panel title="Ready to bill" eyebrow="Approved weeks">
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {[...billable.values()].map((b) => (
+            {billable.map((b) => (
               <li key={b.clientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
                 <div>
                   <p className="font-medium">{b.company}</p>
                   <p className="text-sm text-muted-foreground">
                     {b.weeks} {b.weeks === 1 ? "week" : "weeks"} · {b.hours} h · {formatMoney(b.amount)}
                   </p>
+                  {b.missingRate && (
+                    <div className="mt-2 flex flex-col gap-2">
+                      <p className="text-sm text-destructive">{isAdmin ? "Set the missing bill rate before billing." : "An admin needs to set a missing bill rate."}</p>
+                      {isAdmin &&
+                        placements
+                          .filter((p) => p.clientId === b.clientId && p.billRate == null)
+                          .map((p) => <PlacementRatesButton key={p.id} size="sm" label={`Set rate for ${p.name}`} placement={{ ...p, hourly: true }} />)}
+                    </div>
+                  )}
                 </div>
-                <ActionButton onClick={() => setBilling(b)}>
+                <ActionButton disabled={b.missingRate} onClick={() => setBilling(b)}>
                   <Receipt /> Create invoice
                 </ActionButton>
               </li>
@@ -74,9 +80,12 @@ export function TimesheetsBoard({ placements, sheets, thisWeek }: { placements: 
         rows={rows}
         empty="No timesheets in this view."
         action={
-          <ActionButton onClick={() => setEditing("new")}>
-            <Plus /> Log hours
-          </ActionButton>
+          <div className="flex flex-wrap gap-2">
+            <CsvButton load={() => exportTimesheetsCsv({ status: status === "all" ? null : status })} />
+            <ActionButton onClick={() => setEditing("new")}>
+              <Plus /> Log hours
+            </ActionButton>
+          </div>
         }
         toolbar={
           <>
@@ -96,8 +105,19 @@ export function TimesheetsBoard({ placements, sheets, thisWeek }: { placements: 
             header: "Action",
             cell: (r) =>
               EDITABLE.includes(r.status) ? (
-                <ActionButton size="sm" variant="outline" aria-label={`Edit timesheet for ${r.p.name}`} onClick={() => setEditing(r)}>
-                  Edit
+                <div className="flex gap-1">
+                  <ActionButton size="sm" variant="outline" aria-label={`Edit timesheet for ${r.p.name}`} onClick={() => setEditing(r)}>
+                    Edit
+                  </ActionButton>
+                  {r.status === "submitted" && (
+                    <ActionButton size="sm" variant="ghost" aria-label={`Review timesheet for ${r.p.name}`} onClick={() => setDeciding(r)}>
+                      Review
+                    </ActionButton>
+                  )}
+                </div>
+              ) : r.status === "approved" && !r.billed ? (
+                <ActionButton size="sm" variant="ghost" disabled={pending} aria-label={`Reopen timesheet for ${r.p.name}`} onClick={() => run(() => reopenTimesheet(r.id), { success: "Timesheet reopened." })}>
+                  Reopen
                 </ActionButton>
               ) : (
                 <span className="text-xs text-muted-foreground">Locked</span>
@@ -106,6 +126,7 @@ export function TimesheetsBoard({ placements, sheets, thisWeek }: { placements: 
         ]}
       />
       {editing && <SheetDialog placements={placements} sheets={sheets} sheet={editing === "new" ? null : editing} thisWeek={thisWeek} onClose={() => setEditing(null)} />}
+      {deciding && <DecisionDialog sheet={deciding} name={byId.get(deciding.placementId)?.name ?? ""} onClose={() => setDeciding(null)} />}
       {billing && <BillDialog {...billing} onClose={() => setBilling(null)} />}
     </div>
   );
@@ -159,6 +180,27 @@ function SheetDialog({ placements, sheets, sheet, thisWeek, onClose }: { placeme
   );
 }
 
+function DecisionDialog({ sheet, name, onClose }: { sheet: Sheet; name: string; onClose: () => void }) {
+  const { pending, error, run } = useAction();
+  const [note, setNote] = useState("");
+  return (
+    <FormDialog
+      title={`Review hours for ${name}`}
+      description={`${sheet.hours} hours for the week of ${formatDate(sheet.weekStart)}. Use this when the employer decided outside the app.`}
+      onClose={onClose}
+      submitLabel="Approve"
+      pending={pending}
+      error={error}
+      onSubmit={() => run(() => setTimesheetDecision(sheet.id, "approve", note), { success: "Timesheet approved.", then: onClose })}
+    >
+      <AreaField label="Note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} hint="Required to reject." />
+      <ActionButton variant="outline" className="w-fit text-destructive" disabled={pending || !note.trim()} onClick={() => run(() => setTimesheetDecision(sheet.id, "reject", note), { success: "Timesheet rejected.", then: onClose })}>
+        Reject
+      </ActionButton>
+    </FormDialog>
+  );
+}
+
 function BillDialog({ clientId, company, onClose }: { clientId: string; company: string; onClose: () => void }) {
   const { pending, error, run, router } = useAction();
   const [through, setThrough] = useState("");
@@ -173,7 +215,7 @@ function BillDialog({ clientId, company, onClose }: { clientId: string; company:
       pending={pending}
       error={error}
       disabled={due.trim() === "" || !Number.isInteger(d) || d < 0 || d > 120}
-      onSubmit={() => run(() => billTimesheets({ clientId, through: through || null, dueDays: d }), { success: "Draft invoice created.", then: () => router.push("/staff/invoices") })}
+      onSubmit={() => run(() => billTimesheets({ clientId, through: through || null, dueDays: d }), { success: "Draft invoice created.", then: (r) => router.push(`/staff/invoices/${r.data.invoiceId}`) })}
     >
       <TextField label="Through week of (optional)" type="date" value={through} onChange={(e) => setThrough(e.target.value)} hint="Leave empty to bill every approved week." />
       <TextField label="Days until due" type="number" min={0} max={120} value={due} onChange={(e) => setDue(e.target.value)} />

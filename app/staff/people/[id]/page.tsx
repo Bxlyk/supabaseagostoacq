@@ -156,7 +156,7 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
               <Panel title="Invoices">
                 <Rows empty="No invoices yet." count={u.invoices.length}>
                   {u.invoices.map((i) => (
-                    <Row key={i.id} href="/staff/invoices" title={i.invoice_number ?? "Invoice"} subtitle={`${formatMoney(i.amount)} · due ${formatDate(i.due_date)}`} status={i.status} />
+                    <Row key={i.id} href={`/staff/invoices/${i.id}`} title={i.invoice_number ?? "Invoice"} subtitle={`${formatMoney(i.amount)} · due ${formatDate(i.due_date)}`} status={i.status} />
                   ))}
                 </Rows>
               </Panel>
