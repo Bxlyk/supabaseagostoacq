@@ -99,6 +99,46 @@ Staff and admin only.
 | Hires | `changePlacementStatus(placementId, { status, statusDate?, note? })` | admin |
 | FE-054 | `setPlacementRates(placementId, { billRate?, payRate?, payPeriod? })` | admin |
 
+### Data loaders: `lib/data/*`
+
+Loaders are server-only. Call them from a Server Component page. Each returns `{ ok: true, data }` or `{ ok: false, error }` and checks the caller's role. Database columns keep their `snake_case` names; added fields are `camelCase`. A `Person` is `{ id, name, email, role, candidateCode, company }`.
+
+`lib/data/backoffice.ts` (staff and admin):
+
+| Screen | Call |
+| --- | --- |
+| Pickers | `loadStaffOptions()`, `loadEmployerOptions()`, `searchSeekers(query)` |
+| FE-050 | `loadStaffJobOrders({ status?, clientId?, assignedStaffId? })`, `loadStaffJobOrder(jobOrderId)` returns `{ jobOrder, pipeline, matches, placements }` |
+| FE-051 | `loadPipeline({ jobOrderId?, status? })`, `loadReviews({ decision?, clientId? })`, `loadReview(reviewId)` |
+| FE-052 | `loadInterviewCalendar({ from, to, clientId?, includeCancelled? })` |
+| FE-053 | `loadStaffInbox({ onlyMine?, awaitingOnly? })`, `loadStaffThread(threadId, { before?, limit? })` |
+| FE-054 | `loadStaffTimesheets({ status?, clientId?, from?, to? })` returns `{ timesheets, billable, placements }`, `loadStaffInvoices({ status?, clientId? })`, `loadStaffInvoice(invoiceId)` |
+| Hires | `loadPlacements({ status?, clientId? })`, `loadPlacement(placementId)` |
+| Tasks | `loadTasks({ status?, assignedTo? })`, `loadTask(taskId)` |
+
+`lib/data/admin.ts`:
+
+| Screen | Call | Who |
+| --- | --- | --- |
+| FE-056 | `loadUsers({ role?, query?, page?, pageSize? })` returns `{ users, total, page, pageSize }` | admin |
+| FE-056 | `loadUser(userId)` returns a `kind` of `seeker`, `client` or `team` | staff, admin |
+| FE-056 | `loadRoleHistory(userId?)` | admin |
+| Assessment bank | `loadAssessmentBank(type?)`, `loadStaffAssessment(assessmentId)` | staff, admin |
+| FE-060 | `loadStaffCoaching({ status? })` | staff, admin |
+| FE-063 | `loadStaffLearningContent()` | staff, admin |
+
+`lib/data/reports.ts` (admin): `listReports()`, `loadReportOverview({ from?, to? })`, `loadReport(name, { from?, to? })`. `name` is a `reporting` view name such as `invoices_detail`.
+
+### Reports and CSV from client components: `lib/actions/exports.ts`
+
+| Call | Who |
+| --- | --- |
+| `getReport(name, { from?, to? })` | admin |
+| `exportReportCsv(name, { from?, to? })` | admin |
+| `exportJobOrdersCsv(filter)`, `exportInvoicesCsv(filter)`, `exportTimesheetsCsv(filter)` | staff, admin |
+
+CSV results are `{ fileName, mimeType, content, rowCount }`. Download with `new Blob([data.content], { type: data.mimeType })`.
+
 <!-- calls -->
 
 ## Tests
@@ -113,3 +153,6 @@ Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harn
 - `app/staff/actions.ts` and `app/admin/hires/actions.ts` were left alone because they live under `app/`. New screens should use `submitCandidate`, `setApplicationStatus`, `scheduleStaffInterview`, `markNotificationsRead` from `lib/actions/messages.ts`, `hireCandidate` and `changePlacementStatus`.
 - Invoice totals are computed on the server from the lines. Timesheet invoices keep the lines `billTimesheets` created.
 - `setInvoiceStatus(id, "paid")` records a payment received outside the app. No payment provider is involved.
+- Loaders live in `lib/data/` and return the same result shape as actions, so pages can show an error state without try/catch.
+- Reports read up to 20,000 rows in pages of 1,000. Monthly reports include the whole month of the start date. CSV cells starting with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
+- Staff can open a user's detail page; the user list and role history are admin-only.
