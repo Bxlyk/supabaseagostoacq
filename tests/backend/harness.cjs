@@ -10,6 +10,7 @@ const state = { user: null, db: null, admin: null, revalidated: [], ai: null };
 
 const stubs = {
   "server-only": {},
+  "next/headers": { headers: async () => new Map([["host", "localhost:3100"]]) },
   "next/cache": { revalidatePath: (p) => state.revalidated.push(p) },
   "next/navigation": { redirect: (p) => { throw new Error(`redirect ${p}`); } },
   [path.join(root, "lib/auth/session.ts")]: { getCurrentUser: async () => state.user },

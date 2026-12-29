@@ -1,7 +1,8 @@
 import "server-only";
+import { isMissingSchema } from "@/lib/actions/result";
 import { isId, oneOf, text } from "@/lib/actions/validate";
 import { APP_ROLES } from "@/lib/auth/roles";
-import { PAGE_LIMIT, STAFF, loader, one, people, person, rows, stop, type Db } from "@/lib/data/shared";
+import { PAGE_LIMIT, STAFF, allRows, loader, one, people, person, rows, stop, type Db } from "@/lib/data/shared";
 
 const ASSESSMENT_TYPES = ["skills", "problem_solving", "critical_thinking"] as const;
 const COACHING_STATUSES = ["requested", "scheduled", "completed", "cancelled"] as const;
@@ -46,6 +47,33 @@ export async function loadRoleHistory(userId?: string | null) {
   return loader(["admin"], "Could not load role changes.", async (db) => {
     if (userId && !isId(userId)) stop("User not found.");
     return roleHistory(db, userId || null);
+  });
+}
+
+/** Deactivated accounts and the invite / access log. `available` is false until that migration is applied. */
+export async function loadAccountAccess(userId?: string | null) {
+  return loader(["admin"], "Could not load account access.", async (db) => {
+    if (userId && !isId(userId)) stop("User not found.");
+    let q = db.from("account_events").select("*").order("created_at", { ascending: false }).limit(100);
+    if (userId) q = q.eq("user_id", userId);
+    const events = await q;
+    if (isMissingSchema(events.error)) return { available: false, deactivated: {} as Record<string, string>, events: [] };
+    const list = rows(events);
+    const [off, map] = await Promise.all([
+      allRows((from, to) => {
+        let d = db.from("profiles").select("id, deactivated_at").not("deactivated_at", "is", null).order("id").range(from, to);
+        if (userId) d = d.eq("id", userId);
+        return d;
+      }),
+      people(db, list.flatMap((e) => [e.user_id, e.changed_by])),
+    ]);
+    const deactivated: Record<string, string> = {};
+    for (const p of off) if (p.deactivated_at) deactivated[p.id] = p.deactivated_at;
+    return {
+      available: true,
+      deactivated,
+      events: list.map((e) => ({ ...e, user: person(map, e.user_id), changedBy: person(map, e.changed_by) })),
+    };
   });
 }
 

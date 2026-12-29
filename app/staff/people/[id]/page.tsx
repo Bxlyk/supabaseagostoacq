@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth/session";
 import { loadStaff, nameOf } from "@/lib/backoffice/people";
-import { loadUser } from "@/lib/data/admin";
+import { loadAccountAccess, loadUser } from "@/lib/data/admin";
 import { formatDate, formatDateTime, formatMoney, formatPay, humanize, safeHttpUrl } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
+import { AccountAccessButton } from "@/components/space/backoffice/account-access";
 import { MessageButton } from "@/components/space/backoffice/conversation-button";
 import { BackOfficePage } from "@/components/space/backoffice/page";
 import { ClientRecruiter } from "@/components/space/backoffice/staff-job-order";
@@ -39,7 +40,7 @@ function External({ url }: { url: string | null | undefined }) {
 export default async function PersonPage({ params }: PageProps<"/staff/people/[id]">) {
   const me = await requireRole(["staff", "admin"]);
   const { id } = await params;
-  const [result, team] = await Promise.all([loadUser(id), loadStaff()]);
+  const [result, team, access] = await Promise.all([loadUser(id), loadStaff(), me.role === "admin" ? loadAccountAccess(id) : null]);
   if (!result.ok) {
     if (result.error === "User not found.") notFound();
     return <div className="p-6"><LoadError message={result.error} /></div>;
@@ -54,11 +55,16 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
     <BackOfficePage
       title={title}
       back={back}
-      eyebrow={<StatusBadge status={p.role} label={humanize(p.role)} />}
+      eyebrow={<span className="flex flex-wrap gap-1"><StatusBadge status={p.role} label={humanize(p.role)} />{p.deactivated_at && <StatusBadge status="deactivated" label="Deactivated" tone="bad" />}</span>}
       description={u.kind === "seeker" ? (u.seeker?.candidate_code ?? undefined) : u.kind === "client" ? name : undefined}
-      actions={u.kind !== "team" && <MessageButton ownerId={id} label={u.thread ? "Open conversation" : "Start conversation"} />}
+      actions={
+        <>
+          {u.kind !== "team" && <MessageButton ownerId={id} label={u.thread ? "Open conversation" : "Start conversation"} />}
+          {me.role === "admin" && id !== me.id && <AccountAccessButton userId={id} name={name} deactivated={Boolean(p.deactivated_at)} size="default" />}
+        </>
+      }
     >
-      <LoadError message={team.error?.message} />
+      <LoadError message={team.error?.message ?? (access && !access.ok ? access.error : null)} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title="Contact">
@@ -112,6 +118,15 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
               <Rows empty="No role changes." count={u.roleHistory.length}>
                 {u.roleHistory.map((c) => (
                   <Row key={c.id} title={`${humanize(c.old_role)} to ${humanize(c.new_role)}`} subtitle={`${formatDateTime(c.created_at)} · ${nameOf(c.changedBy, "System")}`} />
+                ))}
+              </Rows>
+            </Panel>
+          )}
+          {access?.ok && access.data.events.length > 0 && (
+            <Panel title="Access history">
+              <Rows empty="" count={access.data.events.length}>
+                {access.data.events.map((e) => (
+                  <Row key={e.id} title={humanize(e.event)} subtitle={[formatDateTime(e.created_at), nameOf(e.changedBy, "System"), e.reason].filter(Boolean).join(" · ")} />
                 ))}
               </Rows>
             </Panel>

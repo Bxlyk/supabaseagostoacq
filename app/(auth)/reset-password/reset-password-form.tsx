@@ -14,7 +14,7 @@ import { easeOut } from "@/components/space/login-11/glassy-motion";
 
 const inputClass = "h-12 border-0 bg-muted shadow-none dark:bg-muted";
 
-export function ResetPasswordForm({ email }: { email: string }) {
+export function ResetPasswordForm({ email, invited = false }: { email: string; invited?: boolean }) {
   const react = useMascot();
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(async (prev, formData) => {
     const result = await setNewPassword(prev, formData);
@@ -35,8 +35,8 @@ export function ResetPasswordForm({ email }: { email: string }) {
             <BrandMark className="size-12" />
           </Link>
           <div className="flex flex-col items-center gap-2">
-            <h1 className="text-3xl font-medium text-foreground">Choose a new password</h1>
-            <p className="text-sm text-muted-foreground">For {email}</p>
+            <h1 className="text-3xl font-medium text-foreground">{invited ? "Welcome to Agosto ACQ" : "Choose a new password"}</h1>
+            <p className="text-sm text-muted-foreground">{invited ? `Set a password for ${email}` : `For ${email}`}</p>
           </div>
         </div>
 

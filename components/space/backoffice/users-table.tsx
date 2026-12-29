@@ -5,13 +5,14 @@ import Link from "next/link";
 import { setUserRole } from "@/lib/actions/staff";
 import { APP_ROLES, type AppRole } from "@/lib/auth/roles";
 import { formatDate } from "@/lib/format";
+import { AccountAccessButton } from "@/components/space/backoffice/account-access";
 import { DataTable, PersonCell } from "@/components/space/datatable-10/data-table";
 import { ActionButton, SelectField, useAction } from "@/components/space/kit/actions";
 import { FormDialog } from "@/components/space/kit/form-dialog";
 import { StatusBadge } from "@/components/space/kit/page";
 import { PillTabs, SearchInput } from "@/components/space/kit/toolbar";
 
-export type UserRow = { id: string; name: string; email: string; role: AppRole; detail: string | null; joined: string | null };
+export type UserRow = { id: string; name: string; email: string; role: AppRole; detail: string | null; joined: string | null; deactivated: boolean };
 
 export function roleLabel(role: AppRole) {
   switch (role) {
@@ -68,7 +69,16 @@ export function UsersTable({ users, me }: { users: UserRow[]; me: string }) {
         }
         columns={[
           { id: "user", header: "User", cell: (u) => <Link href={`/staff/people/${u.id}`} aria-label={`Open ${u.name}`} className="block hover:underline"><PersonCell name={u.name} detail={u.email} /></Link> },
-          { id: "role", header: "Role", cell: (u) => <StatusBadge status={u.role} label={roleLabel(u.role)} tone={TONE[u.role]} /> },
+          {
+            id: "role",
+            header: "Role",
+            cell: (u) => (
+              <span className="flex flex-wrap gap-1">
+                <StatusBadge status={u.role} label={roleLabel(u.role)} tone={TONE[u.role]} />
+                {u.deactivated && <StatusBadge status="deactivated" label="Deactivated" tone="bad" />}
+              </span>
+            ),
+          },
           { id: "detail", header: "Code or company", cell: (u) => u.detail ?? "—" },
           { id: "joined", header: "Joined", cell: (u) => formatDate(u.joined) },
           {
@@ -78,9 +88,12 @@ export function UsersTable({ users, me }: { users: UserRow[]; me: string }) {
               u.id === me ? (
                 <span className="text-xs text-muted-foreground">You</span>
               ) : (
-                <ActionButton size="sm" variant="outline" aria-label={`Change role for ${u.name}`} onClick={() => setEditing(u)}>
-                  Change role
-                </ActionButton>
+                <span className="flex flex-wrap gap-1.5">
+                  <ActionButton size="sm" variant="outline" aria-label={`Change role for ${u.name}`} onClick={() => setEditing(u)}>
+                    Change role
+                  </ActionButton>
+                  <AccountAccessButton userId={u.id} name={u.name} deactivated={u.deactivated} />
+                </span>
               ),
           },
         ]}

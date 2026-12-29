@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, isSignupRole } from "@/lib/auth/roles";
+import { siteOrigin } from "@/lib/auth/origin";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export type AuthFormState = {
@@ -17,13 +17,6 @@ function text(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function siteOrigin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3100";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
-
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = text(formData, "email");
   const password = text(formData, "password");
@@ -34,7 +27,12 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   if (error) return { error: error.message, email };
 
   const user = await getCurrentUser();
-  redirect(user ? homeForRole(user.role) : "/");
+  if (!user) {
+    // A deactivated account can still authenticate, but the database hides its profile.
+    await supabase.auth.signOut();
+    return { error: "This account can't be used right now. Contact an administrator.", email };
+  }
+  redirect(homeForRole(user.role));
 }
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

@@ -7,7 +7,13 @@ export function fail(error: string): { ok: false; error: string } {
   return { ok: false, error };
 }
 
-const UNAVAILABLE = "This feature is not available yet. Try again after the latest update.";
+export const UNAVAILABLE = "This feature is not available yet. Try again after the latest update.";
+
+/** True when a table, column or function from a migration that is not applied yet is missing. */
+export function isMissingSchema(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return ["PGRST202", "PGRST204", "PGRST205", "42703", "42883", "42P01"].includes(error.code ?? "") || (error.message ?? "").includes("schema cache");
+}
 
 /** Turns a Postgres / PostgREST error into a message a user can act on. */
 export function dbError(error: { message: string; code?: string } | null | undefined, fallback = "Something went wrong. Try again."): { ok: false; error: string } {
