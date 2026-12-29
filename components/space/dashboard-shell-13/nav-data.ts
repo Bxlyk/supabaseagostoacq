@@ -1,4 +1,4 @@
-import { Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
+import { Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
 import type { BackOfficeRole } from "@/components/space/dashboard-shell-13/types";
 
 export type NavItem = {
@@ -16,6 +16,8 @@ export type SidebarPromo = { title: string; subtitle: string; cta: string; href:
 const STAFFING: NavItem[] = [
   { label: "Staffing", isSection: true },
   { title: "Job orders", icon: Briefcase, href: "/staff/job-orders" },
+  { title: "Pipeline", icon: Kanban, href: "/staff/pipeline" },
+  { title: "Reviews", icon: UserCheck, href: "/staff/reviews" },
 ];
 
 /** Only screens that exist are listed. */
@@ -54,7 +56,7 @@ export function sidebarPromo(role: BackOfficeRole): SidebarPromo {
         title: "Review applicants",
         subtitle: "Submit or decline new applications",
         cta: "Open queue",
-        href: "/staff#applicants",
+        href: "/staff/pipeline",
       };
     case "admin":
       return {

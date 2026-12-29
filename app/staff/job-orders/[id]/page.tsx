@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { companyName, loadPeople, personName } from "@/lib/backoffice/people";
@@ -10,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { JobOrderControls } from "@/components/space/backoffice/job-order-controls";
 import { BackOfficePage } from "@/components/space/backoffice/page";
 import { JobOrderStatusBar } from "@/components/space/job-orders/status-bar";
+import { LinkButton } from "@/components/space/kit/link-button";
 import { Detail, LoadError, Panel, StatusBadge } from "@/components/space/kit/page";
 
 export const metadata: Metadata = { title: "Job order" };
@@ -76,14 +78,14 @@ export default async function StaffJobOrderPage({ params }: PageProps<"/staff/jo
           {o.description && <p className="text-sm whitespace-pre-line text-muted-foreground">{o.description}</p>}
         </Panel>
         <div className="flex min-w-0 flex-col gap-6">
-          <Panel title="Applicants">
+          <Panel title="Applicants" action={<LinkButton href={`/staff/pipeline?job=${id}`} variant="outline" size="sm">Pipeline</LinkButton>}>
             {(apps.data ?? []).length === 0 && <p className="text-sm text-muted-foreground">No applicants yet.</p>}
             <ul className="flex flex-col gap-2">
               {(apps.data ?? []).map((a) => {
                 const review = reviewByApp.get(a.id);
                 return (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/60 px-3 py-2 text-sm">
-                    <span className="font-medium">{label(a.seeker_id)}</span>
+                    <Link href={`/staff/pipeline/${a.id}`} className="font-medium hover:underline">{label(a.seeker_id)}</Link>
                     <span className="flex gap-1">
                       <StatusBadge status={a.status} />
                       {review && <StatusBadge status={review.decision} label={`Employer: ${humanize(review.decision)}`} />}

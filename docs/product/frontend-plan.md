@@ -58,7 +58,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 ## Wave 5 tickets
 
 - [x] FE-050 Staff job orders (`/staff/job-orders`)
-- [ ] FE-051 Pipeline and reviews (`/staff/pipeline`, `/staff/reviews`)
+- [x] FE-051 Pipeline and reviews (`/staff/pipeline`, `/staff/reviews`)
 - [ ] FE-052 Interviews calendar (`/staff/interviews`)
 - [ ] FE-053 Staff inbox (`/staff/messages`)
 - [ ] FE-054 Timesheets, invoices, tasks and assessment bank

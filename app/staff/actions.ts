@@ -14,14 +14,16 @@ function isInterviewFormat(value: unknown): value is InterviewFormat {
 }
 
 function refreshBackOffice() {
-  revalidatePath("/staff");
-  revalidatePath("/admin");
+  revalidatePath("/staff", "layout");
+  revalidatePath("/admin", "layout");
 }
 
 /** Sends an applicant to the employer's anonymous review queue. */
-export async function submitApplicant(applicationId: string): Promise<ActionResult> {
+export async function submitApplicant(applicationId: string, recruiterNote?: string): Promise<ActionResult> {
   const supabase = await createClient();
-  const { error } = await supabase.schema("api").rpc("staff_submit_candidate", { p_application_id: applicationId });
+  const { error } = await supabase
+    .schema("api")
+    .rpc("staff_submit_candidate", { p_application_id: applicationId, p_recruiter_note: recruiterNote?.trim().slice(0, 2000) || undefined });
   if (error) return { ok: false, error: error.message };
   refreshBackOffice();
   return { ok: true };

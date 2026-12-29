@@ -122,7 +122,7 @@ export function CandidateTabs({ tabs }: { tabs: { id: string; label: string; ico
           </TabsList>
         </div>
         {tabs.map((tab) => (
-          <TabsContent key={tab.id} value={tab.id} className="mt-0">
+          <TabsContent key={tab.id} value={tab.id} keepMounted className="mt-0">
             {tab.content}
           </TabsContent>
         ))}

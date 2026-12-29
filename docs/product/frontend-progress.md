@@ -30,6 +30,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-043 Invoices and timesheets | `/employer/invoices`: next due with line items and paginated history, no Pay now. `/employer/timesheets`: approve or reject with a note, Datatable 10 history. |
 | FE-044 Messages and interviews | `/employer/messages`: thread with Bria, auto refresh, notification preferences. `/employer/interviews`: Calendar 08 and schedule list by candidate code. |
 | FE-050 Staff job orders | `/staff/job-orders` Datatable 10 with filters; `/staff/job-orders/<id>` status changes, matching, applicants, top matches, interviews. |
+| FE-051 Pipeline and reviews | `/staff/pipeline` kanban with drag to move, `/staff/pipeline/[id]` and `/staff/reviews/[id]` application detail: submit with recruiter note, schedule interview, redacted resume, staff notes, history. |
 
 ## Needs backend
 
@@ -40,4 +41,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-051 Pipeline and reviews.
+FE-052 Staff interviews.
