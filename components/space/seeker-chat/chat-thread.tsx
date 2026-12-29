@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { sendMessage } from "@/lib/actions/messages";
+import { formatDateTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,18 +18,27 @@ export type ChatLine = {
   createdAt: string | null;
 };
 
-const timeFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
 /** One-to-one thread with Bria, using the message list and composer from Space `chat-application-01`. */
 export function ChatThread({
   threadId,
   initialMessages,
   emptyHint,
+  title = "Chat with Bria",
+  subtitle = "Direct messages stay in this thread.",
+  headingLevel = 1,
+  headerAction,
 }: {
   threadId: string;
   initialMessages: ChatLine[];
   emptyHint: string;
+  title?: string;
+  subtitle?: string;
+  headingLevel?: 1 | 2;
+  headerAction?: ReactNode;
 }) {
+  const router = useRouter();
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   const [messages, setMessages] = useState(initialMessages);
   const [seenInitial, setSeenInitial] = useState(initialMessages);
   const [draft, setDraft] = useState("");
@@ -40,8 +51,16 @@ export function ChatThread({
   }
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    const viewport = bottomRef.current?.closest<HTMLElement>("[data-slot=scroll-area-viewport]");
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
   }, [messages.length]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [router]);
 
   const send = () => {
     const text = draft.trim();
@@ -65,9 +84,12 @@ export function ChatThread({
 
   return (
     <div className="flex min-h-[28rem] flex-col overflow-hidden rounded-3xl border border-border bg-card">
-      <div className="border-b border-border px-5 py-4">
-        <h1 className="text-xl font-semibold">Chat with Bria</h1>
-        <p className="text-sm text-muted-foreground">Direct messages stay in this thread.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="min-w-0">
+          <Heading className="text-xl font-semibold wrap-break-word">{title}</Heading>
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+        {headerAction}
       </div>
       <ScrollArea className="h-[min(28rem,50svh)] flex-1">
         <div className="flex flex-col gap-4 px-5 py-5">
@@ -75,9 +97,9 @@ export function ChatThread({
           {messages.map((message) => (
             <div key={message.id} className={cn("flex", message.mine ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", message.mine ? "bg-blue-500/10" : "bg-muted")}>
-                <p className="whitespace-pre-wrap">{message.body}</p>
+                <p className="whitespace-pre-wrap wrap-break-word">{message.body}</p>
                 {message.createdAt && (
-                  <p className="num mt-1 text-[11px] text-muted-foreground">{timeFmt.format(new Date(message.createdAt))}</p>
+                  <p className="num mt-1 text-[11px] text-muted-foreground">{formatDateTime(message.createdAt)}</p>
                 )}
               </div>
             </div>

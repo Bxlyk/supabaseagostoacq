@@ -28,6 +28,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-041 Employer job orders | `/employer/jobs` list with status bar and filters, `/employer/jobs/new` intake with numeric pay, `/employer/jobs/<id>` detail, edit while Received, cancel. |
 | FE-042 Candidate review | `/employer/candidates`: one candidate from `api.employer_next_candidate`, role filter, match, skills, gaps, recruiter note, redacted resume, Yes/No with note, recent decisions. |
 | FE-043 Invoices and timesheets | `/employer/invoices`: next due with line items and paginated history, no Pay now. `/employer/timesheets`: approve or reject with a note, Datatable 10 history. |
+| FE-044 Messages and interviews | `/employer/messages`: thread with Bria, auto refresh, notification preferences. `/employer/interviews`: Calendar 08 and schedule list by candidate code. |
 
 ## Needs backend
 
@@ -37,4 +38,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-044 Messages and interviews.
+Wave 5: FE-050 staff job orders.

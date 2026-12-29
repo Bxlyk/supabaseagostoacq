@@ -5,6 +5,7 @@ import { loadError } from "@/lib/seeker/unavailable";
 import { createClient } from "@/lib/supabase/server";
 import { CandidateReview } from "@/components/space/employer-candidates/candidate-review";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
+import { LinkButton } from "@/components/space/kit/link-button";
 import { LoadError, PageHeading, Panel, StatusBadge, SubNav } from "@/components/space/kit/page";
 
 export const metadata: Metadata = { title: "Candidates to review" };
@@ -27,7 +28,13 @@ export default async function EmployerCandidatesPage({ searchParams }: PageProps
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeading title="Candidates to review" description="One candidate at a time, shown by code only. Bria arranges every interview." />
+      <PageHeading title="Candidates to review" description="One candidate at a time, shown by code only. Bria arranges every interview."
+        actions={
+          <LinkButton href="/employer/interviews" variant="outline">
+            Interviews
+          </LinkButton>
+        }
+      />
       <LoadError message={loadError(next.error ?? queue.error, "Could not load candidates.")} />
       {(jobs.length > 1 || jobId) && (
         <SubNav

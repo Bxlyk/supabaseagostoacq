@@ -20,6 +20,7 @@ export type NavItem = { href: string; label: string; icon: NavIcon; desktopOnly?
 export const NAV_ALIASES: Record<string, string[]> = {
   "/app/practice": ["/app/assessments", "/app/cover-letters", "/app/networking"],
   "/employer/invoices": ["/employer/timesheets"],
+  "/employer/candidates": ["/employer/interviews"],
 };
 
 /** Seeker and employer navigation (the back office has its own in `dashboard-shell-13/nav-data.ts`). */

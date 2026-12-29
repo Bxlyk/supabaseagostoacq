@@ -109,3 +109,17 @@ test("employer opens invoices and timesheets", async ({ page }) => {
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   }
 });
+
+test("employer messages Bria and views interviews", async ({ page }) => {
+  await signInAs(page, "client");
+  await visit(page, "/employer/messages", "Messages");
+  await expectAnonymous(page);
+  const text = `Checking in ${Date.now()}`;
+  await page.getByRole("textbox", { name: "Message" }).fill(text);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText(text)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(text)).toBeVisible();
+  await visit(page, "/employer/interviews", "Interviews");
+  await expectAnonymous(page);
+});

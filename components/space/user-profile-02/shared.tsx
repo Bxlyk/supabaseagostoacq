@@ -45,6 +45,7 @@ export function ToggleRow({
         <p className="text-muted-foreground">{description}</p>
       </div>
       <Switch
+        aria-label={title}
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
