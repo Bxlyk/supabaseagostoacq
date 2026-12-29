@@ -63,10 +63,10 @@ test("staff replies to and assigns a conversation", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText(body, { exact: true })).toBeVisible();
   const picker = page.getByRole("combobox", { name: "Assignee" });
-  const current = (await picker.textContent())?.trim();
+  await expect(picker).not.toHaveText("Unassigned");
   await picker.click();
-  await page.getByRole("option", { name: current === "Unassigned" ? /Jordan Reyes/ : "Unassigned" }).click();
-  await expect(page.getByText(/Conversation (un)?assigned\./)).toBeVisible();
+  await page.getByRole("option", { name: "Unassigned" }).click();
+  await expect(page.getByText("Conversation unassigned.")).toBeVisible();
 });
 
 test("staff manages timesheets, invoices, tasks and assessments", async ({ page }) => {
@@ -129,4 +129,13 @@ test("admin opens user management", async ({ page }) => {
   await expect(page.getByText(/recruiting back office/)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("staff schedules coaching", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/coaching", "Coaching");
+  await page.getByRole("button", { name: /^Schedule coaching for / }).first().click();
+  await page.getByLabel("Date and time (CT)").fill(new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10) + "T11:00");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Coaching scheduled.")).toBeVisible();
 });

@@ -113,3 +113,19 @@ test("seeker adds a contact and sends outreach", async ({ page }) => {
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Contact deleted.")).toBeVisible();
 });
+
+test("seeker sees plans and manages coaching requests", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/plans", "Plans & coaching");
+  await expect(page.getByRole("button", { name: "Upgrade coming soon" })).toBeDisabled();
+  const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+  if (await cancel.count()) {
+    await cancel.first().click();
+    await page.getByRole("button", { name: "Cancel session" }).click();
+    await expect(page.getByText("Session cancelled.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Request a session" }).first().click();
+  await page.getByLabel("What do you want help with?").fill("Interview prep");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Coaching request sent.")).toBeVisible();
+});
