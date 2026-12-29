@@ -21,7 +21,7 @@ const ACTIONS: Record<string, { href: string; label: string; body: string }> = {
   target_role: { href: "/app/settings", label: "Edit profile", body: "Set the role you want so matches stay relevant." },
   resume_score: { href: "/app/resumes", label: "Open resume", body: "Upload or build a resume and get a score." },
   apply_five: { href: "/app/jobs", label: "See jobs", body: "Apply to matched roles from the job board." },
-  networking: { href: "/app/practice", label: "Practice", body: "Outreach tools land with Practice. Keep going on applications meanwhile." },
+  networking: { href: "/app/networking", label: "Open networking", body: "Add contacts and send outreach to grow your referrals." },
   mock_interview: { href: "/app/practice", label: "Start practice", body: "Run a mock interview before the real one." },
   negotiate: { href: "/app/chat", label: "Chat with Bria", body: "Talk through an offer with Bria." },
 };

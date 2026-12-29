@@ -45,7 +45,7 @@ All backend migrations are applied on the live Supabase project and demo data is
 - [x] FE-030 Practice hub and mock interview (`/app/practice`)
 - [x] FE-031 Assessments (`/app/assessments`)
 - [x] FE-032 Cover letters (`/app/cover-letters`)
-- [ ] FE-033 Networking (`/app/networking`)
+- [x] FE-033 Networking (`/app/networking`)
 
 ## Wave 4 tickets
 

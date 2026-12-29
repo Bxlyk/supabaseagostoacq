@@ -89,3 +89,27 @@ test("seeker creates, edits and deletes a cover letter", async ({ page }) => {
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Letter deleted.")).toBeVisible();
 });
+
+test("seeker adds a contact and sends outreach", async ({ page }) => {
+  await signInAs(page, "seeker");
+  await visit(page, "/app/networking", "Networking");
+  await page.getByRole("button", { name: "Add contact" }).click();
+  await page.getByLabel("Name").fill("E2E Contact");
+  await page.getByLabel("Company").fill("Test Co");
+  await page.getByRole("button", { name: "Save contact" }).click();
+  await expect(page.getByRole("heading", { name: "E2E Contact" })).toBeVisible();
+  await page.getByRole("button", { name: "Generate" }).click();
+  const drafted = page.getByRole("button", { name: "Mark sent" });
+  const limited = page.getByRole("alert").filter({ hasText: "limit" });
+  await expect(drafted.or(limited)).toBeVisible();
+  if (await drafted.count()) {
+    await drafted.click();
+    await expect(page.getByTestId("follow-up")).not.toHaveText("—");
+    await page.getByRole("button", { name: "Delete" }).last().click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Message deleted.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Delete" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Contact deleted.")).toBeVisible();
+});
