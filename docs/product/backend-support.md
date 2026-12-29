@@ -42,7 +42,7 @@ Other back-office work named in the spec and work plan:
 ## Waiting for Rob
 
 - Apply `supabase/migrations/20261229142550_backend_support.sql` to the live project. It was verified with `pnpm db:test:remote` (rolled back) and `pnpm db:types:pending`. Until it is applied, starting a staff conversation, setting placement rates and the timesheet report return "This feature is not available yet", and the invoice report omits `invoice_type`.
-- Run `pnpm seed:demo` after the seed changes land.
+- Run `pnpm seed:demo` to load the new demo data. The seed works with or without the migration above.
 
 ## Database changes
 
@@ -213,7 +213,20 @@ Existing action signatures are unchanged. Behavior the frontend may notice:
 - `next.config.ts` raises the server action and proxy body limits to 11 MB so 10 MB resume uploads work.
 - `lib/account/actions.ts` limits field lengths and no longer shows raw database or auth errors.
 
-<!-- calls -->
+## Demo seed
+
+`scripts/seed-demo.ts` now also covers:
+
+- Staff notes on applications, a withdrawn review, and interview notes plus a cancelled interview.
+- Redacted resumes for every seeker except Sam Whitaker, and a redacted file for Marco Rossi on Acme's queue.
+- Job order descriptions, requirements and start dates, one cancelled and one unassigned job order, and applications linked to their matches.
+- Employer websites, billing emails and recruiters, and Vandelay Imports as an employer with no job orders.
+- Invoice line items and sent dates, a draft invoice and a cancelled one, and draft, approved and rejected timesheets.
+- A conversation for Daniel Kim and an unassigned one for Sam Whitaker.
+- For Daniel Kim: linked cover letters, more contacts and outreach, a finished and an in-progress mock interview, a share link with comments, learning progress, an application with status history, and some AI usage.
+- Scheduled, completed and cancelled coaching sessions, a video and a draft lesson, and overdue and done tasks.
+
+Reset now clears recruiter and author references to demo staff and removes the demo redacted files before deleting the accounts.
 
 ## Tests
 
@@ -241,3 +254,5 @@ Run `node --test 'tests/backend/*.test.cjs'`. The harness in `tests/backend/harn
 - A failed AI call still counts against usage. Refunding would need a new database function and was left for when an AI vendor is chosen.
 - `createResumeShare` still accepts `expiresInDays: null` for a link without expiry, as the database allows. The default stays 30 days.
 - The redacted-file check reads text only. Staff remain responsible for images inside a PDF.
+- The demo seed leaves Daniel Kim's mock interview allowance unused, because the free plan includes only one.
+- The unassigned demo conversation is created assigned and then released, so seeding does not notify real admins.
