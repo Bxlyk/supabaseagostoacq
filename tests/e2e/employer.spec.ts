@@ -72,3 +72,19 @@ test("employer creates, edits and cancels a job order", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel job order" }).click();
   await expect(page.getByText("Reason: Test cleanup")).toBeVisible();
 });
+
+test("employer reviews one anonymous candidate at a time", async ({ page }) => {
+  await signInAs(page, "client");
+  await visit(page, "/employer/candidates", "Candidates to review");
+  await expectAnonymous(page);
+  const yes = page.getByRole("button", { name: "Yes" });
+  if (await yes.count()) {
+    await expect(yes).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "No" })).toBeVisible();
+    await expect(page.getByLabel("Note to Bria (optional)")).toBeVisible();
+    await expect(page.getByText("Bria's note")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /^C-\d+$/ })).toHaveCount(1);
+  } else {
+    await expect(page.getByText("You're all caught up")).toBeVisible();
+  }
+});

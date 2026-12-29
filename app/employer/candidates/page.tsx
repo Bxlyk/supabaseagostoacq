@@ -1,58 +1,68 @@
 import type { Metadata } from "next";
+import { requireRole } from "@/lib/auth/session";
+import { formatDate, isUuid } from "@/lib/format";
+import { loadError } from "@/lib/seeker/unavailable";
 import { createClient } from "@/lib/supabase/server";
-import { Badge } from "@/components/ui/badge";
-import { PageHeader } from "@/components/app-shell/page-header";
+import { CandidateReview } from "@/components/space/employer-candidates/candidate-review";
+import { EmptyState } from "@/components/space/empty-state-03/empty-state";
+import { LoadError, PageHeading, Panel, StatusBadge, SubNav } from "@/components/space/kit/page";
 
 export const metadata: Metadata = { title: "Candidates to review" };
 
-export default async function EmployerCandidatesPage() {
+export default async function EmployerCandidatesPage({ searchParams }: PageProps<"/employer/candidates">) {
+  await requireRole(["client"]);
+  const { job } = await searchParams;
+  const jobId = typeof job === "string" && isUuid(job) ? job : undefined;
   const supabase = await createClient();
+  const api = supabase.schema("api");
   // Anonymized by the database: candidate code, match and skills only. No names or contact details.
-  const { data: queue, error } = await supabase.schema("api").rpc("employer_review_queue");
+  const [next, queue] = await Promise.all([api.rpc("employer_next_candidate", jobId ? { p_job_order_id: jobId } : {}), api.rpc("employer_review_queue")]);
+  const candidate = next.data?.[0];
+  const rows = queue.data ?? [];
+  const jobs = [...new Map(rows.filter((r) => r.decision === "pending" || r.job_order_id === jobId).map((r) => [r.job_order_id, r.job_title])).entries()];
+  const decided = rows
+    .filter((r) => r.decision !== "pending" && (!jobId || r.job_order_id === jobId))
+    .sort((a, b) => (b.reviewed_at ?? "").localeCompare(a.reviewed_at ?? ""))
+    .slice(0, 10);
 
   return (
-    <>
-      <PageHeader
-        title="Candidates to review"
-        description="Candidates are shown by code. Bria shares contact details once you decide to interview."
-      />
-
-      {error && <p className="text-sm text-destructive">Could not load candidates. Try again shortly.</p>}
-
-      {!error && (queue ?? []).length === 0 && (
-        <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
-          No candidates yet. Bria will send them here as soon as they are ready.
-        </div>
+    <div className="flex flex-col gap-6">
+      <PageHeading title="Candidates to review" description="One candidate at a time, shown by code only. Bria arranges every interview." />
+      <LoadError message={loadError(next.error ?? queue.error, "Could not load candidates.")} />
+      {(jobs.length > 1 || jobId) && (
+        <SubNav
+          current={jobId ? `/employer/candidates?job=${jobId}` : "/employer/candidates"}
+          items={[{ href: "/employer/candidates", label: "All roles" }, ...jobs.map(([id, title]) => ({ href: `/employer/candidates?job=${id}`, label: title }))]}
+        />
       )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {(queue ?? []).map((c) => (
-          <article key={c.review_id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="num text-lg font-semibold">{c.candidate_code}</span>
-                <span className="text-sm text-muted-foreground">{c.job_title}</span>
-              </div>
-              {c.match_percentage != null && (
-                <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm font-medium text-mint">
-                  {c.match_percentage}% match
-                </span>
-              )}
-            </div>
-            {c.recruiter_note && <p className="text-sm">{c.recruiter_note}</p>}
-            {(c.matching_skills ?? []).length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {c.matching_skills.map((s) => (
-                  <Badge key={s} variant="outline">{s}</Badge>
-                ))}
-              </div>
-            )}
-            <span className="num text-xs text-muted-foreground uppercase">
-              {c.decision === "pending" ? "Awaiting your decision" : `Decision: ${c.decision}`}
-            </span>
-          </article>
-        ))}
-      </div>
-    </>
+      {candidate ? (
+        <CandidateReview key={candidate.review_id} candidate={candidate} />
+      ) : (
+        !next.error && (
+          <EmptyState
+            title="You're all caught up"
+            description="Bria will send new candidates here as soon as they're ready."
+            action={{ label: "View job orders", href: "/employer/jobs" }}
+          />
+        )
+      )}
+      {decided.length > 0 && (
+        <Panel title="Recent decisions">
+          <ul className="grid gap-2 md:grid-cols-2">
+            {decided.map((r) => (
+              <li key={r.review_id} className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="num text-sm font-semibold">{r.candidate_code}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {r.job_title} · {formatDate(r.reviewed_at)}
+                  </p>
+                </div>
+                <StatusBadge status={r.decision} />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </div>
   );
 }

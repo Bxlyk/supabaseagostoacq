@@ -26,6 +26,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-033 Networking | `/app/networking`: contacts CRUD, outreach drafts by goal and channel, edit, mark sent (sets follow-up), delete. |
 | FE-040 Employer dashboard | `/employer`: `api.employer_dashboard` KPIs, review shortcut, job order status, next invoice, placements by code, interviews. |
 | FE-041 Employer job orders | `/employer/jobs` list with status bar and filters, `/employer/jobs/new` intake with numeric pay, `/employer/jobs/<id>` detail, edit while Received, cancel. |
+| FE-042 Candidate review | `/employer/candidates`: one candidate from `api.employer_next_candidate`, role filter, match, skills, gaps, recruiter note, redacted resume, Yes/No with note, recent decisions. |
 
 ## Needs backend
 
@@ -35,4 +36,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-FE-042 One-at-a-time candidate review.
+FE-043 Invoices and timesheets.
