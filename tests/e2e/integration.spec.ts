@@ -193,3 +193,27 @@ test("admin manages coaching packages and learning content", async ({ page }) =>
   await page.getByRole("button", { name: "Publish Answering with STAR", exact: true }).click();
   await expect(page.getByText("Content published.")).toBeVisible();
 });
+
+test("admin sees account access controls and summary reports", async ({ page }) => {
+  await signInAs(page, "admin");
+  await visit(page, "/admin/users", "Users");
+  await page.getByRole("button", { name: "Invite staff" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Email")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("searchbox", { name: "Search users" }).fill("hana");
+  await page.getByRole("button", { name: /^Deactivate / }).first().click();
+  await expect(page.getByText(/signed out everywhere/)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Invites and access changes" })).toBeVisible();
+
+  await visit(page, "/admin/reports?area=revenue", "Reports");
+  await expect(page.getByRole("heading", { name: "Revenue summary" })).toBeVisible();
+  await visit(page, "/admin/reports?area=chat", "Reports");
+  await expect(page.getByRole("heading", { name: "Chat summary" })).toBeVisible();
+});
+
+test("an incomplete staff invite link explains what to do", async ({ page }) => {
+  await page.goto("/auth/invite");
+  await expect(page.getByRole("heading", { name: "This invite has expired" })).toBeVisible();
+});
