@@ -19,6 +19,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | Wave 1 | Seeker/employer portal shell, notifications, home search plan, Chat with Bria. |
 | Wave 2 | Job board on `/app/jobs` from `job_matches` (search, filters, save/hide, apply, tailor). Resume on `/app/resumes`: versions, score rings, section health, upload, builder. Tracker on `/app/applications`: counts, next interview, kanban. Outside job search stays empty until a listings provider exists. |
 | Live re-check | Waves 1–2 render live demo data. Resume skills and bullets now accept spaces and new lines while typing; preview shows education. Home shows the interview time and only open listings. The Playwright trace-teardown flake did not recur. |
+| FE-025 PDF export | Export PDF on `/app/resumes` saves pending edits and downloads a server-rendered PDF from `/app/resumes/<id>/pdf` (owner only). |
 
 ## Needs backend
 
@@ -26,4 +27,4 @@ All backend migrations are applied on the live project and demo data is seeded. 
 
 ## Next
 
-Wave 3: FE-025 PDF export.
+FE-030 practice hub and mock interview.

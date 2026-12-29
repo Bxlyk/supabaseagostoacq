@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import {
   createResume,
   deleteResume,
@@ -147,6 +147,39 @@ export function ResumeWorkspace({
     });
   };
 
+  const exportPdf = () => {
+    if (!selected) return;
+    startTransition(async () => {
+      const dirty = draftTitle !== selected.title || JSON.stringify(draft) !== JSON.stringify(selected.content);
+      if (dirty) {
+        const saved = await updateResume(selected.id, { title: draftTitle, content: draft });
+        if (!saved.ok) {
+          toast.error(saved.error);
+          return;
+        }
+        router.refresh();
+      }
+      try {
+        const response = await fetch(`/app/resumes/${selected.id}/pdf`);
+        if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) {
+          const body = (await response.json().catch(() => null)) as { error?: string } | null;
+          toast.error(body?.error ?? "Could not export this resume.");
+          return;
+        }
+        const name = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "resume.pdf";
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        toast.success("PDF downloaded.");
+      } catch {
+        toast.error("Could not export this resume.");
+      }
+    });
+  };
+
   const openFile = () => {
     if (!selected) return;
     startTransition(async () => {
@@ -224,6 +257,10 @@ export function ResumeWorkspace({
                   <div className="flex flex-wrap gap-2 pt-1">
                     <Button type="button" onClick={score} disabled={pending} className="rounded-full cursor-pointer">
                       Score resume
+                    </Button>
+                    <Button type="button" variant="outline" onClick={exportPdf} disabled={pending} className="rounded-full cursor-pointer">
+                      <Download className="size-4" />
+                      Export PDF
                     </Button>
                     {!selected.isPrimary && (
                       <Button type="button" variant="outline" onClick={makePrimary} disabled={pending} className="rounded-full cursor-pointer">
