@@ -35,6 +35,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-053 Staff inbox | `/staff/messages` and `/staff/messages/[id]`: waiting and mine filters, replies, read state, Combobox 11 assignment. |
 | FE-054 Billing, tasks, assessments | `/staff/timesheets` (log, submit, bill), `/staff/invoices` (send drafts), `/staff/tasks` and `/staff/tasks/[id]`, `/staff/assessments` question bank and attempt detail with regrade. |
 | FE-055 Admin reports | `/admin/reports` covers all seven report areas with date range, click-through to detail records and CSV export at `/admin/reports/csv`. |
+| FE-056 User management | `/admin/users` lists accounts, changes roles through `setUserRole` and shows the role change log. |
 
 ## Needs backend
 
@@ -44,7 +45,8 @@ All backend migrations are applied on the live project and demo data is seeded. 
 - Staff can't create, edit or reassign a job order; only `setJobOrderStatus` and `matchJobOrder` exist.
 - FE-054: no server action to edit or reassign an existing task, or to cancel or edit a draft invoice.
 - FE-055: summary views (revenue, employer, chat, funnel by job order, time to fill) have no date filter, so they show all time. Premium MRR is empty until Phase 4.
+- FE-056: no server action to invite staff or deactivate an account.
 
 ## Next
 
-FE-056 User management.
+FE-060 Plans and coaching.

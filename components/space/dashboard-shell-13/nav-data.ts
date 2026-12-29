@@ -1,4 +1,4 @@
-import { FileChartColumn, ClipboardCheck, Clock, ListTodo, MessageSquare, CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
+import { Users, FileChartColumn, ClipboardCheck, Clock, ListTodo, MessageSquare, CalendarDays, Kanban, UserCheck, Briefcase, BarChart3, BriefcaseBusiness, Handshake, Settings, type LucideIcon } from "lucide-react";
 import type { BackOfficeRole } from "@/components/space/dashboard-shell-13/types";
 
 export type NavItem = {
@@ -43,8 +43,9 @@ export function backOfficeNav(role: BackOfficeRole): NavItem[] {
         { title: "Overview", icon: BarChart3, href: "/admin" },
         { title: "Reports", icon: FileChartColumn, href: "/admin/reports" },
         { title: "Staff view", icon: BriefcaseBusiness, href: "/staff" },
-        { label: "Hiring", isSection: true },
+        { label: "Admin", isSection: true },
         { title: "Mark as hired", icon: Handshake, href: "/admin/hires" },
+        { title: "Users", icon: Users, href: "/admin/users" },
         ...STAFFING,
         { label: "Account", isSection: true },
         { title: "Settings", icon: Settings, href: "/staff/settings" },

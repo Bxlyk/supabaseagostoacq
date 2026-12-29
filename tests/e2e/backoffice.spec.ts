@@ -104,7 +104,11 @@ test("staff manages timesheets, invoices, tasks and assessments", async ({ page 
 test("admin browses reports and exports CSV", async ({ page }) => {
   await signInAs(page, "admin");
   await visit(page, "/admin/reports", "Reports");
-  for (const area of ["job-orders", "employers", "seekers", "ai", "revenue", "chat"]) await visit(page, `/admin/reports?area=${area}`, "Reports");
+  for (const area of ["job-orders", "employers", "seekers", "ai", "revenue"]) {
+    const r = await page.request.get(`/admin/reports?area=${area}`);
+    expect(await r.text()).not.toContain("Could not load every report");
+  }
+  await visit(page, "/admin/reports?area=chat", "Reports");
   await page.getByRole("button", { name: "All time" }).click();
   await expect(page).toHaveURL(/from=all/);
   await page.getByRole("link", { name: /New seekers/ }).click();
@@ -114,4 +118,15 @@ test("admin browses reports and exports CSV", async ({ page }) => {
   expect((await download).suggestedFilename()).toBe("seekers_detail_all.csv");
   const res = await page.request.get("/admin/reports/csv?report=placements_detail");
   expect(await res.text()).toMatch(/^Hired,Candidate,Code/);
+});
+
+test("admin opens user management", async ({ page }) => {
+  await signInAs(page, "admin");
+  await visit(page, "/admin/users", "Users");
+  await page.getByRole("searchbox", { name: "Search users" }).fill("hana");
+  await page.getByRole("button", { name: /^Change role for / }).first().click();
+  await page.getByRole("dialog").getByLabel("Role").selectOption("staff");
+  await expect(page.getByText(/recruiting back office/)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
