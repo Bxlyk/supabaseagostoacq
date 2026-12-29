@@ -72,7 +72,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
     if (item.title) {
       const isActive =
         item.isActive ??
-        (pathname === item.href || (!!item.href && item.href !== "/staff" && item.href !== "/admin" && pathname.startsWith(`${item.href}/`)));
+        (pathname === item.href || (!!item.href && item.href !== "/staff" && item.href !== "/admin" && pathname.startsWith(`${item.href}/`) || (item.href === "/staff/timesheets" && pathname === "/staff/invoices")));
 
       return (
         <SidebarGroup key={item.title} className="p-0">

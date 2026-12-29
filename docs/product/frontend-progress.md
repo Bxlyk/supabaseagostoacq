@@ -33,6 +33,7 @@ All backend migrations are applied on the live project and demo data is seeded. 
 | FE-051 Pipeline and reviews | `/staff/pipeline` kanban with drag to move, `/staff/pipeline/[id]` and `/staff/reviews/[id]` application detail: submit with recruiter note, schedule interview, redacted resume, staff notes, history. |
 | FE-052 Interviews | `/staff/interviews` with Calendar 08 and Datatable 10: schedule, reschedule, completed, no-show and cancel. |
 | FE-053 Staff inbox | `/staff/messages` and `/staff/messages/[id]`: waiting and mine filters, replies, read state, Combobox 11 assignment. |
+| FE-054 Billing, tasks, assessments | `/staff/timesheets` (log, submit, bill), `/staff/invoices` (send drafts), `/staff/tasks` and `/staff/tasks/[id]`, `/staff/assessments` question bank and attempt detail with regrade. |
 
 ## Needs backend
 
@@ -40,7 +41,8 @@ All backend migrations are applied on the live project and demo data is seeded. 
 - Hand-written cover letters can't be linked to a match or application; only `generateCoverLetter` sets that link.
 - Outreach messages can't be written by hand; only `generateOutreach` creates them.
 - Staff can't create, edit or reassign a job order; only `setJobOrderStatus` and `matchJobOrder` exist.
+- FE-054: no server action to edit or reassign an existing task, or to cancel or edit a draft invoice.
 
 ## Next
 
-FE-054 Timesheets, invoices, tasks and assessment bank.
+FE-055 Admin reports.

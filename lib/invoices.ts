@@ -16,6 +16,7 @@ export type Invoice = {
   jobTitle: string | null;
   candidateCode: string | null;
   lines: InvoiceLine[];
+  client?: string;
 };
 
 export const INVOICE_COLUMNS = "id, invoice_number, description, amount, status, invoice_type, due_date, created_at, sent_at, paid_at, job_order_id, placement_id, line_items";

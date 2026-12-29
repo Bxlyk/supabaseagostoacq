@@ -75,6 +75,7 @@ export function InvoiceDialog({ invoice, onClose, jobHref, children }: { invoice
         <Detail label="Type">{humanize(invoice.type)}</Detail>
         <Detail label="Issued">{formatDate(invoice.issuedAt)}</Detail>
         <Detail label={invoice.paidAt ? "Paid" : "Due"}>{formatDate(invoice.paidAt ?? invoice.dueDate)}</Detail>
+        {invoice.client && <Detail label="Client">{invoice.client}</Detail>}
         {invoice.jobTitle && <Detail label="Job order">{invoice.jobTitle}</Detail>}
         {invoice.candidateCode && <Detail label="Placement">{invoice.candidateCode}</Detail>}
       </dl>
@@ -90,19 +91,20 @@ export function InvoiceDialog({ invoice, onClose, jobHref, children }: { invoice
 }
 
 /** Promoted `table-02`: searchable, paginated invoice table. */
-export function InvoiceTable({ invoices, jobHref }: { invoices: Invoice[]; jobHref: string }) {
+export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice[]; jobHref: string; actions?: (invoice: Invoice) => ReactNode }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
-  const [open, setOpen] = useState<Invoice | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = invoices.find((i) => i.id === openId);
   const statuses = ["All", ...new Set(invoices.map((i) => i.status))];
   const label = (v: string) => (v === "All" ? "All" : v === "sent" ? "Unpaid" : humanize(v));
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return invoices.filter(
-      (i) => (status === "All" || i.status === status) && (!q || `${i.number} ${i.description ?? ""} ${i.jobTitle ?? ""} ${i.candidateCode ?? ""}`.toLowerCase().includes(q)),
+      (i) => (status === "All" || i.status === status) && (!q || `${i.number} ${i.description ?? ""} ${i.jobTitle ?? ""} ${i.candidateCode ?? ""} ${i.client ?? ""}`.toLowerCase().includes(q)),
     );
   }, [invoices, search, status]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
@@ -204,6 +206,7 @@ export function InvoiceTable({ invoices, jobHref }: { invoices: Invoice[]; jobHr
                     <div className="max-w-64">
                       <p className="truncate text-sm! font-medium">{inv.jobTitle ?? inv.description ?? humanize(inv.type)}</p>
                       <p className="text-xs text-muted-foreground">
+                        {inv.client ? `${inv.client} · ` : ""}
                         {humanize(inv.type)}
                         {inv.candidateCode ? ` · ${inv.candidateCode}` : ""}
                       </p>
@@ -213,7 +216,7 @@ export function InvoiceTable({ invoices, jobHref }: { invoices: Invoice[]; jobHr
                 <TableCell className="font-medium">{formatMoney(inv.amount)}</TableCell>
                 <TableCell>{formatDate(inv.dueDate)}</TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={`View ${inv.number}`} onClick={() => setOpen(inv)}>
+                  <Button variant="ghost" size="icon-sm" className="cursor-pointer" aria-label={`View ${inv.number}`} onClick={() => setOpenId(inv.id)}>
                     <Eye />
                   </Button>
                 </TableCell>
@@ -237,7 +240,11 @@ export function InvoiceTable({ invoices, jobHref }: { invoices: Invoice[]; jobHr
           </button>
         </div>
       </div>
-      {open && <InvoiceDialog invoice={open} jobHref={jobHref} onClose={() => setOpen(null)} />}
+      {open && (
+        <InvoiceDialog invoice={open} jobHref={jobHref} onClose={() => setOpenId(null)}>
+          {actions?.(open)}
+        </InvoiceDialog>
+      )}
     </Card>
   );
 }

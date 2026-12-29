@@ -68,3 +68,35 @@ test("staff replies to and assigns a conversation", async ({ page }) => {
   await page.getByRole("option", { name: current === "Unassigned" ? /Jordan Reyes/ : "Unassigned" }).click();
   await expect(page.getByText(/Conversation (un)?assigned\./)).toBeVisible();
 });
+
+test("staff manages timesheets, invoices, tasks and assessments", async ({ page }) => {
+  await signInAs(page, "staff");
+  await visit(page, "/staff/timesheets", "Timesheets");
+  await page.getByRole("button", { name: "Log hours" }).click();
+  await page.getByLabel("Week of", { exact: true }).fill("2025-01-08");
+  await expect(page.getByLabel("Week of", { exact: true })).toHaveValue("2025-01-06");
+  await page.getByLabel("Hours", { exact: true }).fill("12");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByText("Draft saved.")).toBeVisible();
+  await visit(page, "/staff/invoices", "Invoices");
+  await page.getByRole("button", { name: /^View / }).first().click();
+  await expect(page.getByRole("dialog").getByText("Client")).toBeVisible();
+
+  await visit(page, "/staff/tasks", "Tasks");
+  const title = `Call back ${Date.now()}`;
+  await page.getByRole("button", { name: "New task" }).click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Create task" }).click();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await page.getByRole("button", { name: "Cancelled" }).click();
+  await expect(page.getByText("Task updated.")).toBeVisible();
+  await visit(page, new URL(page.url()).pathname, title);
+
+  await visit(page, "/staff/assessments", "Assessments");
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  await page.getByRole("button", { name: "Save question" }).click();
+  await expect(page.getByText("Question saved.")).toBeVisible();
+  const attempt = page.locator('a[href^="/staff/assessments/"]').first();
+  if (await attempt.count()) await visit(page, (await attempt.getAttribute("href"))!, /.+/);
+});
