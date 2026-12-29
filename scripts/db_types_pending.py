@@ -10,6 +10,7 @@ typechecked against them. After they are applied, run `pnpm db:types` again.
 """
 import json
 import os
+import re
 import sys
 
 from remote_sql import ROOT, pending_migrations, run_in_rollback
@@ -55,7 +56,7 @@ select jsonb_build_object(
                 join pg_attribute a on a.attrelid = con.confrelid and a.attnum = k.n),
       'one', exists (
         select 1 from pg_index i
-         where i.indrelid = con.conrelid and i.indisunique
+         where i.indrelid = con.conrelid and i.indisunique and i.indpred is null
            and (select array_agg(x order by x) from unnest(i.indkey::int2[]) x)
              = (select array_agg(x order by x) from unnest(con.conkey) x))
     )), '[]')
@@ -113,12 +114,26 @@ def ts_type(ty, cat, et=None):
     return SCALARS.get(ty, "unknown")
 
 
+def col_type(c):
+    t = ts_type(c["ty"], c["cat"], c["et"])
+    if not c["nn"]:
+        return t + " | null"
+    return "NonNullable<Json>" if t == "Json" else t
+
+
 def obj(fields, indent):
     pad = " " * indent
     if not fields:
         return "{}"
     lines = "\n".join(f"{pad}  {k}: {v}" for k, v in fields)
     return "{\n" + lines + "\n" + pad + "}"
+
+
+def inline(fields, indent, key):
+    one = "{ " + "; ".join(f"{k}: {v}" for k, v in fields) + " }"
+    if len(f"{' ' * indent}{key}: {one}") <= 80:
+        return one
+    return obj(fields, indent)
 
 
 def relationships(fks, indent):
@@ -180,13 +195,9 @@ def render(cat):
             out.append("    Tables: {")
             for t, cs in tables:
                 cs = sorted(cs, key=lambda c: c["c"])
-                row = [(c["c"], ts_type(c["ty"], c["cat"], c["et"]) + ("" if c["nn"] else " | null")) for c in cs]
-                ins = [
-                    (c["c"] + ("?" if (not c["nn"] or c["def"]) else ""),
-                     ts_type(c["ty"], c["cat"], c["et"]) + ("" if c["nn"] else " | null"))
-                    for c in cs
-                ]
-                up = [(c["c"] + "?", ts_type(c["ty"], c["cat"], c["et"]) + ("" if c["nn"] else " | null")) for c in cs]
+                row = [(c["c"], col_type(c)) for c in cs]
+                ins = [(c["c"] + ("?" if (not c["nn"] or c["def"]) else ""), col_type(c)) for c in cs]
+                up = [(c["c"] + "?", col_type(c)) for c in cs]
                 tfks = [f for f in fks if f["s"] == s and f["t"] == t and f["rs"] == s]
                 out += [
                     f"      {t}: {{",
@@ -206,7 +217,7 @@ def render(cat):
             out.append("    Views: {")
             for t, cs in views:
                 cs = sorted(cs, key=lambda c: c["c"])
-                field = lambda c: ts_type(c["ty"], c["cat"], c["et"]) + ("" if c["nn"] else " | null")
+                field = col_type
                 out += [f"      {t}: {{", "        Row: " + obj([(c["c"], field(c)) for c in cs], 8),
                         "        ComputedFields: never"]
                 mask = upd.get((s, t), 0)
@@ -239,16 +250,20 @@ def render(cat):
                     opt = i >= len(ins) - ndef
                     args.append((a["name"] + ("?" if opt else ""), ts_type(a["ty"], a["cat"], a["et"])))
                 args.sort(key=lambda x: x[0].rstrip("?"))
-                args_ts = obj(args, 10) if args else "Record<PropertyKey, never>"
+                args_ts = inline(args, 8, "Args") if args else "Record<PropertyKey, never>"
                 if outs and (f["retset"] or f["rt"] == "record"):
-                    cols_ts = obj(sorted((a["name"], ts_type(a["ty"], a["cat"], a["et"])) for a in outs), 10)
+                    cols_ts = obj(sorted((a["name"], ts_type(a["ty"], a["cat"], a["et"])) for a in outs), 8)
                     ret = cols_ts + ("[]" if f["retset"] else "")
                 elif f["rtt"] == "c" and f["rrel"]:
                     rc = sorted((c for c in cols if c["s"] == f["rrels"] and c["t"] == f["rrel"]), key=lambda c: c["c"])
-                    ret = obj([(c["c"], ts_type(c["ty"], c["cat"], c["et"]) + ("" if c["nn"] else " | null")) for c in rc], 10)
+                    ret = obj([(c["c"], col_type(c)) for c in rc], 8)
                     ret += "[]" if f["retset"] else ""
                 else:
                     ret = ts_type(f["rt"], f["rcat"], f["ret"]) + ("[]" if f["retset"] else "")
+                one = f"      {f['name']}: {{ Args: {args_ts}; Returns: {ret} }}"
+                if "\n" not in one and len(one) <= 80:
+                    out.append(one)
+                    continue
                 out += [f"      {f['name']}: {{", f"        Args: {args_ts}", f"        Returns: {ret}", "      }"]
             out.append("    }")
         out.append("    Enums: " + never_block(4))
@@ -264,13 +279,57 @@ def tail_from_existing():
     return text[i:]
 
 
+def entries(text):
+    """Splits the file into (key, block) pairs, keyed by schema, section and entry name."""
+    out, schema, section, cur = [], None, None, None
+    for line in text.split("\n"):
+        m = re.match(r"^  (\w+): \{$", line)
+        if m:
+            schema = m.group(1)
+        m = re.match(r"^    (\w+): ", line)
+        if m:
+            section = m.group(1)
+        m = re.match(r"^      (\w+): \{", line)
+        if m and schema in SCHEMAS:
+            cur = [(schema, section, m.group(1)), [line]]
+            out.append(cur)
+            if line.endswith("}"):
+                cur = None
+            continue
+        if cur:
+            cur[1].append(line)
+            if line == "      }":
+                cur = None
+            continue
+        out.append([None, [line]])
+    return [(k, "\n".join(v)) for k, v in out]
+
+
+def shape(block):
+    return re.sub(r"[\s;]", "", block)
+
+
+def keep_unchanged(new, old):
+    """Keeps the official generator's output for entries the pending migrations do not touch."""
+    before = {k: v for k, v in entries(old) if k}
+    out = []
+    for k, block in entries(new):
+        prev = before.get(k) if k else None
+        if prev is not None:
+            view = k[1] == "Views"
+            if shape(prev) == shape(block) or (view and shape(prev.split("ComputedFields")[0]) == shape(block.split("ComputedFields")[0])):
+                block = prev
+        out.append(block)
+    return "\n".join(out)
+
+
 def main():
     pending = pending_migrations()
     for f in pending:
         print(f"pending migration included: {os.path.basename(f)}", file=sys.stderr)
     schemas_sql = "array[" + ", ".join(f"'{s}'" for s in SCHEMAS) + "]::name[]"
     payload = run_in_rollback("", CATALOG_SQL.replace("%(schemas)s", schemas_sql), pending)
-    text = render(json.loads(payload)) + "\n" + tail_from_existing()
+    text = keep_unchanged(render(json.loads(payload)), open(TARGET).read()) + "\n" + tail_from_existing()
     if "--stdout" in sys.argv:
         sys.stdout.write(text)
     else:

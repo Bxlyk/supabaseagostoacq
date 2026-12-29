@@ -33,6 +33,14 @@ export type Database = {
         }
         Returns: string
       }
+      admin_record_staff_invite: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      admin_set_account_active: {
+        Args: { p_active: boolean; p_reason?: string; p_user_id: string }
+        Returns: undefined
+      }
       admin_set_placement_rates: {
         Args: {
           p_bill_rate?: number
@@ -227,6 +235,21 @@ export type Database = {
           status: string
         }[]
       }
+      learning_catalog: {
+        Args: { p_slug?: string }
+        Returns: {
+          id: string
+          is_locked: boolean
+          is_premium: boolean
+          kind: string
+          published_at: string
+          slug: string
+          sort_order: number
+          summary: string
+          tags: string[]
+          title: string
+        }[]
+      }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_thread_read: { Args: { p_thread_id: string }; Returns: undefined }
       my_plan_usage: {
@@ -335,6 +358,14 @@ export type Database = {
         Args: { p_assessment_id: string; p_feedback: string; p_grades: Json }
         Returns: number
       }
+      server_resume_share_comments: {
+        Args: { p_token: string }
+        Returns: {
+          author_name: string
+          body: string
+          created_at: string
+        }[]
+      }
       set_primary_resume: { Args: { p_resume_id: string }; Returns: undefined }
       staff_assessment_detail: {
         Args: { p_assessment_id: string }
@@ -427,6 +458,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_events: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          email: string
+          event: string
+          id: string
+          reason: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          email: string
+          event: string
+          id?: string
+          reason?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          email?: string
+          event?: string
+          id?: string
+          reason?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_events_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage: {
         Row: {
           period_start: string
@@ -2252,6 +2329,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string | null
+          deactivated_at: string | null
           email: string
           full_name: string | null
           id: string
@@ -2264,6 +2342,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
+          deactivated_at?: string | null
           email: string
           full_name?: string | null
           id: string
@@ -2275,6 +2354,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string | null
+          deactivated_at?: string | null
           email?: string
           full_name?: string | null
           id?: string
@@ -2338,6 +2418,7 @@ export type Database = {
           seeker_id: string
           share_id: string
           updated_at: string
+          visible_on_link: boolean
         }
         ComputedFields: never
         Insert: {
@@ -2349,6 +2430,7 @@ export type Database = {
           seeker_id: string
           share_id: string
           updated_at?: string
+          visible_on_link?: boolean
         }
         Update: {
           author_name?: string
@@ -2359,6 +2441,7 @@ export type Database = {
           seeker_id?: string
           share_id?: string
           updated_at?: string
+          visible_on_link?: boolean
         }
         Relationships: [
           {
@@ -3406,6 +3489,39 @@ export type Database = {
       }
     }
     Functions: {
+      chat_summary_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          avg_first_reply_minutes: number | null
+          employer_conversations: number | null
+          seeker_conversations: number | null
+          unanswered: number | null
+        }[]
+      }
+      employers_summary_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          active_employers: number | null
+          employer_no: number | null
+          employer_yes: number | null
+          employers: number | null
+          employers_without_job_orders: number | null
+          yes_rate_pct: number | null
+        }[]
+      }
+      hiring_funnel_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          client_company: string | null
+          employer_no: number | null
+          employer_yes: number | null
+          hired: number | null
+          interviews: number | null
+          job_order_id: string | null
+          submitted: number | null
+          title: string | null
+        }[]
+      }
       kpis: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -3416,6 +3532,52 @@ export type Database = {
           rewrite_revenue_cents: number
           rewrites_paid: number
           unanswered_threads: number
+        }[]
+      }
+      resume_score_changes_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          candidate_code: string | null
+          first_score: number | null
+          latest_score: number | null
+          score_change: number | null
+          scores: number | null
+          seeker_id: string | null
+        }[]
+      }
+      revenue_summary_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          coaching_requests: number | null
+          invoices_outstanding: number | null
+          invoices_overdue: number | null
+          invoices_paid: number | null
+          placement_fees: number | null
+          premium_active: number | null
+          premium_mrr_cents: number | null
+          rewrite_revenue_cents: number | null
+          rewrites_paid: number | null
+          rewrites_refunded: number | null
+          subscriptions_canceled: number | null
+          timesheet_billing: number | null
+        }[]
+      }
+      seekers_by_stage_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          search_stage: string | null
+          seekers: number | null
+        }[]
+      }
+      time_to_fill_by_client_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          avg_days_to_fill: number | null
+          client_company: string | null
+          client_id: string | null
+          hires: number | null
+          max_days_to_fill: number | null
+          min_days_to_fill: number | null
         }[]
       }
     }
