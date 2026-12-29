@@ -4,23 +4,35 @@ import { fail, type ActionResult } from "@/lib/actions/result";
 import { zonedDateKey } from "@/lib/backoffice/time";
 import { loadStaffInvoices, loadStaffJobOrders, loadStaffTimesheets, type JobOrderFilter } from "@/lib/data/backoffice";
 import { toCsv, type CsvFile } from "@/lib/data/csv";
-import { isReportName, loadReport, readReport, type DateRange } from "@/lib/data/reports";
+import { isReportName, loadReport, readReport, type DateRange, type ReportFilters } from "@/lib/data/reports";
 import { loader, stop } from "@/lib/data/shared";
+import { findReport } from "@/lib/reports/catalog";
 
 const stamp = () => zonedDateKey(new Date());
 
 /** Admin: fetch a report from a client component, for example when the date range changes. */
-export async function getReport(name: string, range: DateRange = {}) {
-  return loadReport(name, range);
+export async function getReport(name: string, range: DateRange = {}, filters: ReportFilters = {}) {
+  return loadReport(name, range, filters);
 }
 
-/** Admin: a report as CSV. */
-export async function exportReportCsv(name: string, range: DateRange = {}): Promise<ActionResult<CsvFile & { truncated: boolean }>> {
+/** Admin: a report as CSV. `labeled` uses the report page's column names and shows cents as dollars. */
+export async function exportReportCsv(
+  name: string,
+  range: DateRange = {},
+  options: { filters?: ReportFilters; labeled?: boolean } = {},
+): Promise<ActionResult<CsvFile & { truncated: boolean }>> {
   return loader(["admin"], "Could not export the report.", async (db) => {
     if (!isReportName(name)) stop("Pick a report.");
-    const report = await readReport(db, name, range);
-    const span = report.from || report.to ? `${report.from ?? "start"}_to_${report.to ?? stamp()}` : stamp();
-    return { ...toCsv(`${name}_${span}.csv`, report.rows), truncated: report.truncated };
+    const report = await readReport(db, name, range, options?.filters ?? {});
+    const view = options?.labeled ? findReport(name) : null;
+    const span = report.from || report.to ? `${report.from ?? "start"}_to_${report.to ?? stamp()}` : view ? "all" : stamp();
+    const fileName = `${name}_${span}.csv`;
+    if (!view) return { ...toCsv(fileName, report.rows), truncated: report.truncated };
+    const headers = view.columns.map((col) => (col.kind === "cents" ? `${col.label} (USD)` : col.label));
+    const records = report.rows.map((r) =>
+      Object.fromEntries(view.columns.map((col, i) => [headers[i], col.kind === "cents" && r[col.key] != null ? Number(r[col.key]) / 100 : r[col.key]])),
+    );
+    return { ...toCsv(fileName, records, headers), truncated: report.truncated };
   });
 }
 

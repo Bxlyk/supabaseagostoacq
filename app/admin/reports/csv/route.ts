@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { exportReportCsv } from "@/lib/actions/exports";
 import { getCurrentUser } from "@/lib/auth/session";
-import { findReport, readFilters, toCsv } from "@/lib/reports/catalog";
-import { loadReport, readRange } from "@/lib/reports/load";
+import { findReport, readFilters, readRange, toDateRange } from "@/lib/reports/catalog";
 
 /** Admin CSV export of one reporting view. */
 export async function GET(request: NextRequest) {
@@ -11,13 +11,12 @@ export async function GET(request: NextRequest) {
   const report = findReport(params.get("report"));
   if (!report) return NextResponse.json({ error: "Unknown report." }, { status: 404 });
   const range = readRange(params.get("from"), params.get("to"));
-  const { rows, error } = await loadReport(report, { ...range, filters: readFilters(report, (k) => params.get(k)) });
-  if (error) return NextResponse.json({ error: "Could not export this report." }, { status: 500 });
-  const suffix = report.date && range.from !== "all" ? `${range.from}_${range.to}` : "all";
-  return new Response(toCsv(report, rows), {
+  const result = await exportReportCsv(report.view, toDateRange(range), { filters: readFilters(report, (k) => params.get(k)), labeled: true });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 500 });
+  return new Response(result.data.content, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${report.view}_${suffix}.csv"`,
+      "Content-Disposition": `attachment; filename="${result.data.fileName}"`,
       "Cache-Control": "private, no-store",
     },
   });

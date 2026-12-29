@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
+import { loadReport, loadReportOverview } from "@/lib/data/reports";
 import { formatCents, formatDate, formatMoney, humanize } from "@/lib/format";
-import { areaOf, drillHref, findReport, formatCell, formatMonth, readFilters, REPORT_AREAS, REPORTS, reportSearch, type Report, type ReportRow } from "@/lib/reports/catalog";
-import { loadReport, readRange } from "@/lib/reports/load";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
+import { areaOf, drillHref, findReport, formatCell, formatMonth, readFilters, readRange, REPORT_AREAS, REPORTS, reportSearch, toDateRange, type Report, type ReportRow } from "@/lib/reports/catalog";
 import { cn } from "@/lib/utils";
 import { BackOfficePage } from "@/components/space/backoffice/page";
 import { CsvLink, RangePicker, ReportTable } from "@/components/space/backoffice/report-table";
@@ -40,15 +38,20 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
   const area = single ? areaOf(single.view) : (REPORT_AREAS.find((a) => a.id === get("area")) ?? REPORT_AREAS[0]);
   const filters = single ? readFilters(single, get) : {};
   const views = single ? [single.view] : area.reports;
-  const supabase = await createClient();
-  const [kpis, loaded] = await Promise.all([
-    single
-      ? Promise.resolve({ data: null, error: null })
-      : supabase.schema("reporting").rpc("kpis", range.from === "all" ? { p_from: "2000-01-01", p_to: "2100-01-01" } : { p_from: range.from, p_to: range.to }),
-    Promise.all(views.map(async (v) => ({ report: REPORTS[v], ...(await loadReport(REPORTS[v], { ...range, filters })) }))),
+  const dates = toDateRange(range);
+  const [overview, loaded] = await Promise.all([
+    single ? Promise.resolve(null) : loadReportOverview(range.from === "all" ? { from: "2000-01-01", to: "2100-01-01" } : dates),
+    Promise.all(
+      views.map(async (v) => {
+        const r = await loadReport(v, dates, filters);
+        return r.ok
+          ? { report: REPORTS[v], rows: r.data.rows as ReportRow[], dated: Boolean(r.data.dateColumn), monthly: r.data.monthly, error: null }
+          : { report: REPORTS[v], rows: [], dated: false, monthly: false, error: r.error };
+      }),
+    ),
   ]);
-  const error = kpis.error ?? loaded.find((l) => l.error)?.error ?? null;
-  const k = kpis.data?.[0];
+  const error = (overview && !overview.ok ? overview.error : null) ?? loaded.find((l) => l.error)?.error ?? null;
+  const k = overview?.ok ? overview.data.kpis : null;
   const rangeLabel = range.from === "all" ? "All time" : `${formatDate(range.from)} – ${formatDate(range.to)}`;
   const to = (report: string, f: Record<string, string> = {}) => `/admin/reports?${reportSearch({ report, ...range, filters: f })}`;
   const base = reportSearch({ ...(single ? { report: single.view, filters } : { area: area.id }), from: "", to: "" });
@@ -88,7 +91,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
           </div>
         )}
       </div>
-      <LoadError message={loadError(error, "Could not load every report.")} />
+      <LoadError message={error ? "Could not load every report." : null} />
       {k && (
         <StatCards
           items={[
@@ -105,21 +108,22 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
         <BarChartCard
           title={area.chart.title}
           total={area.chart.unit === "Dollars" ? formatMoney(chartTotal) : String(chartTotal)}
-          caption={chartSource.report.date ? rangeLabel : "All time"}
+          caption={chartSource.dated ? rangeLabel : "All time"}
           unit={area.chart.unit}
           data={points}
         />
       )}
-      {loaded.map(({ report, rows, error: e }) => {
+      {loaded.map(({ report, rows, dated, monthly, error: e }) => {
         if (e) return null;
-        const scope = report.date ? (report.date.kind === "month" && range.from !== "all" ? `${rangeLabel} (whole months)` : rangeLabel) : "All time";
+        const scope = dated ? (monthly && range.from !== "all" ? `${rangeLabel} (whole months)` : rangeLabel) : "All time";
+        const keepRange = dated && !monthly;
         if (report.summary) {
           const row = rows[0] ?? {};
           return (
             <Panel key={report.view} title={report.title} eyebrow={report.description} action={<CsvLink href={csv(report)} label={report.title} />}>
               <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
                 {report.columns.map((col) => {
-                  const href = drillHref(report, col, row, range);
+                  const href = drillHref(keepRange, col, row, range);
                   const text = formatCell(col, row[col.key] ?? null);
                   return (
                     <div key={col.key} className="rounded-2xl border p-3">
@@ -140,7 +144,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
             description={`${report.description} ${scope}.`}
             csv={csv(report)}
             columns={report.columns.map((col) => ({ key: col.key, label: col.label }))}
-            rows={rows.map((row) => report.columns.map((col) => ({ text: formatCell(col, row[col.key] ?? null), href: row[col.key] == null ? null : drillHref(report, col, row, range) })))}
+            rows={rows.map((row) => report.columns.map((col) => ({ text: formatCell(col, row[col.key] ?? null), href: row[col.key] == null ? null : drillHref(keepRange, col, row, range) })))}
           />
         );
       })}

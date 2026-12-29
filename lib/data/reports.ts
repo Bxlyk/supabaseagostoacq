@@ -2,6 +2,7 @@ import "server-only";
 import { isDate } from "@/lib/actions/validate";
 import { zonedDateKey, zonedMidnight } from "@/lib/backoffice/time";
 import { allRows, loader, rows, stop, type Db } from "@/lib/data/shared";
+import { findReport } from "@/lib/reports/catalog";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Views = Database["reporting"]["Views"];
@@ -41,6 +42,7 @@ export const REPORTS: Record<ReportName, Spec> = {
 export const MAX_REPORT_ROWS = 20_000;
 
 export type DateRange = { from?: string | null; to?: string | null };
+export type ReportFilters = Record<string, string>;
 
 export function isReportName(value: unknown): value is ReportName {
   return typeof value === "string" && Object.hasOwn(REPORTS, value);
@@ -61,6 +63,7 @@ function midnight(day: string, plusDays = 0): string {
 }
 
 type LooseQuery = {
+  eq(c: string, v: string): LooseQuery;
   gte(c: string, v: string): LooseQuery;
   lte(c: string, v: string): LooseQuery;
   lt(c: string, v: string): LooseQuery;
@@ -68,9 +71,12 @@ type LooseQuery = {
   range(a: number, b: number): PromiseLike<{ data: Record<string, unknown>[] | null; error: { message: string; code?: string } | null }>;
 };
 
-export async function readReport(db: Db, name: ReportName, range: DateRange | undefined) {
+export async function readReport(db: Db, name: ReportName, range: DateRange | undefined, filters: ReportFilters = {}) {
   const spec = REPORTS[name];
   const { from, to } = parseRange(range);
+  const allowed = findReport(name)?.filters ?? [];
+  const where = Object.entries(filters ?? {});
+  for (const [key, value] of where) if (!allowed.includes(key) || typeof value !== "string" || value.length > 100) stop("That filter is not valid.");
   const records = await allRows((a, b) => {
     let q = db.schema("reporting").from(name).select("*") as unknown as LooseQuery;
     if (spec.date) {
@@ -78,6 +84,7 @@ export async function readReport(db: Db, name: ReportName, range: DateRange | un
       if (to) q = spec.instant ? q.lt(spec.date, midnight(to, 1)) : q.lte(spec.date, to);
       q = q.order(spec.date, { ascending: false });
     }
+    for (const [key, value] of where) q = q.eq(key, value);
     if (spec.order !== spec.date) q = q.order(spec.order);
     return q.range(a, b);
   }, MAX_REPORT_ROWS);
@@ -85,6 +92,7 @@ export async function readReport(db: Db, name: ReportName, range: DateRange | un
     name,
     label: spec.label,
     dateColumn: spec.date ?? null,
+    monthly: Boolean(spec.month),
     from: spec.date ? from : null,
     to: spec.date ? to : null,
     rows: records,
@@ -99,10 +107,10 @@ export async function listReports() {
 }
 
 /** One admin report. The date range is ignored by reports without a date column. */
-export async function loadReport(name: string, range: DateRange = {}) {
+export async function loadReport(name: string, range: DateRange = {}, filters: ReportFilters = {}) {
   return loader(["admin"], "Could not load the report.", async (db) => {
     if (!isReportName(name)) stop("Pick a report.");
-    return readReport(db, name, range);
+    return readReport(db, name, range, filters);
   });
 }
 
