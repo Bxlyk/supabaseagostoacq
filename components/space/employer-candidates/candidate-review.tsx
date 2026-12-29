@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Check, ExternalLink, FileText, MessageSquareText, X } from "lucide-react";
 import { reviewCandidate } from "@/lib/actions/employer";
-import { getRedactedResumeUrl } from "@/lib/actions/resumes";
+import { getRedactedResumeFile } from "@/lib/actions/employer-portal";
+import { fileBlob } from "@/lib/download";
 import type { EmployerCandidate } from "@/lib/employer/data";
 import { formatDate } from "@/lib/format";
 import { CandidateCard, CandidateTabs, SkillChips } from "@/components/space/candidate-profile/candidate-profile";
@@ -19,6 +20,9 @@ export function CandidateReview({ candidate: c }: { candidate: EmployerCandidate
   const file = useAction();
   const [note, setNote] = useState("");
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  useEffect(() => () => {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+  }, [fileUrl]);
 
   const decide = (decision: "yes" | "no") =>
     run(() => reviewCandidate(c.review_id, decision, note), {
@@ -79,7 +83,7 @@ export function CandidateReview({ candidate: c }: { candidate: EmployerCandidate
                         Open resume file <ExternalLink className="size-4" />
                       </a>
                     ) : (
-                      <ActionButton variant="outline" className="w-fit" pending={file.pending} onClick={() => file.run(() => getRedactedResumeUrl(c.review_id), { then: (r) => setFileUrl(r.data.url) })}>
+                      <ActionButton variant="outline" className="w-fit" pending={file.pending} onClick={() => file.run(() => getRedactedResumeFile(c.review_id), { then: (r) => setFileUrl(URL.createObjectURL(fileBlob(r.data))) })}>
                         <FileText /> Get resume file
                       </ActionButton>
                     ))}

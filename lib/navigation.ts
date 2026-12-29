@@ -79,7 +79,7 @@ export function settingsHrefForRole(role: AppRole): string | null {
     case "seeker":
       return "/app/settings";
     case "client":
-      return null;
+      return "/employer/settings";
     case "staff":
     case "admin":
       return "/staff/settings";

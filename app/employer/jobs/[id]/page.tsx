@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
-import { loadEmployerJobOrder } from "@/lib/employer/job-order";
-import { formatDate, formatDateTime, formatPay, humanize, isUuid } from "@/lib/format";
+import { loadEmployerJobOrder } from "@/lib/data/employer";
+import { formatDate, formatDateTime, formatPay, humanize } from "@/lib/format";
 import { isOpenJobOrder } from "@/lib/job-orders";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { CancelJobOrder } from "@/components/space/employer-jobs/cancel-job-order";
 import { JobOrderStatusBar } from "@/components/space/job-orders/status-bar";
@@ -16,25 +14,14 @@ import { Detail, LoadError, PageHeading, Panel, StatusBadge } from "@/components
 export const metadata: Metadata = { title: "Job order" };
 
 export default async function EmployerJobOrderPage({ params }: PageProps<"/employer/jobs/[id]">) {
-  const user = await requireRole(["client"]);
+  await requireRole(["client"]);
   const { id } = await params;
-  if (!isUuid(id)) notFound();
-  const supabase = await createClient();
-  const api = supabase.schema("api");
-  const [order, summaries, reviews, interviews, placements] = await Promise.all([
-    loadEmployerJobOrder(id, user.id),
-    api.rpc("employer_job_orders"),
-    api.rpc("employer_review_queue"),
-    api.rpc("employer_interviews"),
-    api.rpc("employer_placements"),
-  ]);
-  if (order.error) return <LoadError message={loadError(order.error, "Could not load this job order.")} />;
-  const o = order.data;
-  if (!o) notFound();
-  const summary = summaries.data?.find((s) => s.job_order_id === id);
-  const candidates = (reviews.data ?? []).filter((r) => r.job_order_id === id);
-  const meetings = (interviews.data ?? []).filter((i) => i.job_order_id === id);
-  const hires = (placements.data ?? []).filter((p) => p.job_order_id === id);
+  const result = await loadEmployerJobOrder(id);
+  if (!result.ok) {
+    if (result.error === "Job order not found.") notFound();
+    return <LoadError message={result.error} />;
+  }
+  const { jobOrder: o, canEdit, canCancel, counts: summary, candidates, interviews: meetings, placements: hires } = result.data;
 
   return (
     <div className="flex flex-col gap-6">
@@ -45,16 +32,15 @@ export default async function EmployerJobOrderPage({ params }: PageProps<"/emplo
         description={`Opened ${formatDate(o.created_at)} · status updated ${formatDate(o.status_changed_at)}`}
         actions={
           <>
-            {o.status === "received" && (
+            {canEdit && (
               <LinkButton href={`/employer/jobs/${id}/edit`} variant="outline">
                 <Pencil /> Edit
               </LinkButton>
             )}
-            {isOpenJobOrder(o.status) && <CancelJobOrder id={id} title={o.title} />}
+            {canCancel && <CancelJobOrder id={id} title={o.title} />}
           </>
         }
       />
-      <LoadError message={loadError(summaries.error ?? reviews.error ?? interviews.error ?? placements.error, "Could not load the pipeline for this role.")} />
 
       <Panel title="Progress">
         <JobOrderStatusBar status={o.status} />

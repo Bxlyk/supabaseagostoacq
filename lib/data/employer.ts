@@ -1,11 +1,11 @@
 import "server-only";
 import { isId, oneOf, timestamp } from "@/lib/actions/validate";
 import { PAGE_LIMIT, loader, one, rows, stop } from "@/lib/data/shared";
+import { INVOICE_COLUMNS } from "@/lib/invoices";
 
 // Employer screens read candidates only through the anonymized api.employer_* functions.
 const EMPLOYER = ["client"] as const;
 const TIMESHEET_STATUSES = ["submitted", "approved", "rejected", "billed"] as const;
-const INVOICE_COLUMNS = "id, invoice_number, invoice_type, description, amount, status, due_date, sent_at, paid_at, job_order_id, line_items";
 const JOB_COLUMNS = "id, title, job_type, openings, openings_filled, pay_min, pay_max, pay_period, start_date, location, requirements, description, required_skills, urgency, status, cancelled_reason, created_at, status_changed_at";
 
 /** FE-040. */
@@ -16,14 +16,19 @@ export async function loadEmployerDashboard() {
       api.rpc("employer_dashboard"),
       api.rpc("employer_placements"),
       api.rpc("employer_job_orders"),
-      api.rpc("employer_interviews", { p_from: new Date().toISOString() }),
+      api.rpc("employer_interviews"),
       db.from("client_profiles").select("company_name, industry, company_size, website, billing_email, onboarding_complete").eq("id", user.id).maybeSingle(),
     ]);
+    const allJobs = rows(jobs) ?? [];
+    const allInterviews = rows(interviews) ?? [];
+    const now = Date.now();
     return {
       summary: rows(summary)?.[0] ?? null,
       placements: rows(placements) ?? [],
-      jobOrders: (rows(jobs) ?? []).filter((j) => ["received", "sourcing", "interviewing"].includes(j.status)),
-      upcomingInterviews: (rows(interviews) ?? []).filter((i) => i.status === "scheduled").slice(0, 5),
+      jobOrders: allJobs.filter((j) => ["received", "sourcing", "interviewing"].includes(j.status)),
+      jobOrderCount: allJobs.length,
+      interviews: allInterviews,
+      upcomingInterviews: allInterviews.filter((i) => i.status === "scheduled" && Date.parse(i.scheduled_at) >= now).slice(0, 5),
       company: rows(company),
     };
   });
@@ -85,7 +90,18 @@ export async function loadEmployerInvoices() {
       await db.from("invoices").select(INVOICE_COLUMNS).eq("client_id", user.id).neq("status", "draft").order("created_at", { ascending: false }).limit(PAGE_LIMIT),
     );
     const unpaid = invoices.filter((i) => i.status === "sent" || i.status === "overdue");
-    return { invoices, unpaidTotal: Math.round(unpaid.reduce((sum, i) => sum + i.amount, 0) * 100) / 100 };
+    const api = db.schema("api");
+    const [jobs, placements] = await Promise.all([api.rpc("employer_job_orders"), api.rpc("employer_placements")]);
+    const titles = new Map((rows(jobs) ?? []).map((j) => [j.job_order_id, j.title]));
+    const codes = new Map((rows(placements) ?? []).map((p) => [p.placement_id, p.candidate_code]));
+    return {
+      invoices: invoices.map((i) => ({
+        ...i,
+        jobTitle: i.job_order_id ? (titles.get(i.job_order_id) ?? null) : null,
+        candidateCode: i.placement_id ? (codes.get(i.placement_id) ?? null) : null,
+      })),
+      unpaidTotal: Math.round(unpaid.reduce((sum, i) => sum + i.amount, 0) * 100) / 100,
+    };
   });
 }
 

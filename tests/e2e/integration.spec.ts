@@ -69,3 +69,24 @@ test("seeker opens application history and manages a share link", async ({ page 
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete link" }).click();
   await expect(page.getByText("Link deleted.")).toBeVisible();
 });
+
+test("employer opens the redacted resume file and saves the company profile", async ({ page }) => {
+  await signInAs(page, "client");
+  await visit(page, "/employer/candidates", "Candidates to review");
+  const filters = await page.locator('a[href^="/employer/candidates?job="]').evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+  const get = page.getByRole("button", { name: "Get resume file" });
+  for (const href of filters) {
+    if (await get.count()) break;
+    await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1, name: "Candidates to review" })).toBeVisible();
+  }
+  if (await get.count()) {
+    await get.click();
+    const open = page.getByRole("link", { name: "Open resume file" });
+    await expect(open).toHaveAttribute("href", /^blob:/);
+  }
+
+  await visit(page, "/employer/settings", "Settings");
+  await page.getByRole("button", { name: "Save company profile" }).click();
+  await expect(page.getByText("Company profile saved.")).toBeVisible();
+});

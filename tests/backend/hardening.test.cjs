@@ -154,8 +154,9 @@ test("identity is found in text, phone formats and PDF properties", async () => 
 test("the redacted resume link never carries the storage path", async () => {
   const path = `${ids.seeker}/redacted-x.pdf`;
   setup("client", { rpcs: { employer_redacted_resume_path: path } }, { files: { [path]: new Uint8Array([1, 2, 3]) } });
-  const r = await resumes.getRedactedResumeUrl(ids.a);
-  assert.equal(r.data.url, "data:application/pdf;base64,AQID");
+  const r = await load("lib/actions/employer-portal.ts").getRedactedResumeFile(ids.a);
+  assert.equal(r.data.base64, "AQID");
+  assert.equal(JSON.stringify(r.data).includes(ids.seeker), false);
 });
 
 test("approved timesheets stay put and omitted notes are kept", async () => {

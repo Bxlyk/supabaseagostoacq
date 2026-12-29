@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth/session";
+import { loadCandidateQueue, loadNextCandidate } from "@/lib/data/employer";
 import { formatDate, isUuid } from "@/lib/format";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
 import { CandidateReview } from "@/components/space/employer-candidates/candidate-review";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { LinkButton } from "@/components/space/kit/link-button";
@@ -14,12 +13,10 @@ export default async function EmployerCandidatesPage({ searchParams }: PageProps
   await requireRole(["client"]);
   const { job } = await searchParams;
   const jobId = typeof job === "string" && isUuid(job) ? job : undefined;
-  const supabase = await createClient();
-  const api = supabase.schema("api");
   // Anonymized by the database: candidate code, match and skills only. No names or contact details.
-  const [next, queue] = await Promise.all([api.rpc("employer_next_candidate", jobId ? { p_job_order_id: jobId } : {}), api.rpc("employer_review_queue")]);
-  const candidate = next.data?.[0];
-  const rows = queue.data ?? [];
+  const [next, queue] = await Promise.all([loadNextCandidate(jobId), loadCandidateQueue()]);
+  const candidate = next.ok ? next.data.candidate : null;
+  const rows = queue.ok ? queue.data : [];
   const jobs = [...new Map(rows.filter((r) => r.decision === "pending" || r.job_order_id === jobId).map((r) => [r.job_order_id, r.job_title])).entries()];
   const decided = rows
     .filter((r) => r.decision !== "pending" && (!jobId || r.job_order_id === jobId))
@@ -35,7 +32,7 @@ export default async function EmployerCandidatesPage({ searchParams }: PageProps
           </LinkButton>
         }
       />
-      <LoadError message={loadError(next.error ?? queue.error, "Could not load candidates.")} />
+      <LoadError message={!next.ok ? next.error : !queue.ok ? queue.error : null} />
       {(jobs.length > 1 || jobId) && (
         <SubNav
           current={jobId ? `/employer/candidates?job=${jobId}` : "/employer/candidates"}
@@ -45,7 +42,7 @@ export default async function EmployerCandidatesPage({ searchParams }: PageProps
       {candidate ? (
         <CandidateReview key={candidate.review_id} candidate={candidate} />
       ) : (
-        !next.error && (
+        next.ok && (
           <EmptyState
             title="You're all caught up"
             description="Bria will send new candidates here as soon as they're ready."

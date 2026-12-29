@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { ArrowRight, Plus } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
+import { loadEmployerDashboard } from "@/lib/data/employer";
 import { splitInterviews } from "@/lib/employer/data";
 import { formatDate, formatMoney, humanize } from "@/lib/format";
-import { isOpenJobOrder } from "@/lib/job-orders";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
+
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { LinkButton } from "@/components/space/kit/link-button";
 import { LoadError, PageHeading, StatusBadge } from "@/components/space/kit/page";
@@ -18,20 +17,13 @@ export const metadata: Metadata = { title: "Hiring overview" };
 
 export default async function EmployerHomePage() {
   const user = await requireRole(["client"]);
-  const supabase = await createClient();
-  const api = supabase.schema("api");
-  const [dash, jobs, placements, interviews, company] = await Promise.all([
-    api.rpc("employer_dashboard"),
-    api.rpc("employer_job_orders"),
-    api.rpc("employer_placements"),
-    api.rpc("employer_interviews"),
-    supabase.from("client_profiles").select("company_name").eq("id", user.id).maybeSingle(),
-  ]);
-  const d = dash.data?.[0];
-  const orders = jobs.data ?? [];
-  const open = orders.filter((o) => isOpenJobOrder(o.status));
-  const schedule = splitInterviews(interviews.data ?? []);
-  const name = company.data?.company_name ?? user.fullName ?? "there";
+  const result = await loadEmployerDashboard();
+  const data = result.ok ? result.data : null;
+  const d = data?.summary;
+  const open = data?.jobOrders ?? [];
+  const placements = data?.placements ?? [];
+  const schedule = splitInterviews(data?.interviews ?? []);
+  const name = data?.company?.company_name ?? user.fullName ?? "there";
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,7 +36,7 @@ export default async function EmployerHomePage() {
           </LinkButton>
         }
       />
-      <LoadError message={loadError(dash.error ?? jobs.error ?? placements.error ?? interviews.error, "Could not load your overview.")} />
+      <LoadError message={result.ok ? null : result.error} />
 
       {d && (
         <>
@@ -86,7 +78,7 @@ export default async function EmployerHomePage() {
         </>
       )}
 
-      {!jobs.error && orders.length === 0 ? (
+      {result.ok && result.data.jobOrderCount === 0 ? (
         <EmptyState
           title="No job orders yet"
           description="Tell Bria who you need and candidates will start showing up here."
@@ -130,7 +122,7 @@ export default async function EmployerHomePage() {
             <ListWidget
               title="Placements"
               empty="No placements yet."
-              items={(placements.data ?? []).slice(0, 5).map((p) => ({
+              items={placements.slice(0, 5).map((p) => ({
                 id: p.placement_id,
                 title: p.candidate_code,
                 description: `${p.job_title} · ${p.start_date ? `starts ${formatDate(p.start_date)}` : humanize(p.job_type)}`,

@@ -16,7 +16,6 @@ import {
   isResumeMime,
 } from "@/lib/resume/extract";
 import { containsIdentity, redactResumeDraft } from "@/lib/resume/redact";
-import { readRedactedResumeFile } from "@/lib/resume/redacted-file";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { consumeAiUsage } from "@/lib/usage";
@@ -294,17 +293,4 @@ export async function saveRedactedResume(formData: FormData): Promise<ActionResu
   }
   revalidatePath("/staff", "layout");
   return { ok: true };
-}
-
-/**
- * Employer: the redacted file as a data URL. A storage link would reveal the seeker's
- * account id, so prefer `getRedactedResumeFile` in `lib/actions/employer-portal.ts`.
- */
-export async function getRedactedResumeUrl(reviewId: string): Promise<ActionResult<{ url: string }>> {
-  const who = await actor(["client"]);
-  if ("error" in who) return fail(who.error);
-  if (!isId(reviewId)) return fail("Candidate not found.");
-  const file = await readRedactedResumeFile(reviewId);
-  if (!file.ok) return file;
-  return { ok: true, data: { url: `data:${file.data.mimeType};base64,${file.data.base64}` } };
 }
