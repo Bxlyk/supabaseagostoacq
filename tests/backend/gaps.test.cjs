@@ -98,3 +98,47 @@ test("summary reports use the date-range function and fall back while it is pend
   assert.equal(r.data.from, null);
   assert.equal(r.data.rows.length, 1);
 });
+
+const share = load("lib/resume/share.ts");
+const seekerData = load("lib/data/seeker.ts");
+
+test("public share links include only the safe comment fields", async () => {
+  const token = "a".repeat(48);
+  const opened = [{ share_id: ids.a, title: "R", content: {}, resume_text: "x", owner_first_name: "Jo", allow_comments: true, expires_at: null }];
+  setup(null, {}, { rpcs: { server_open_resume_share: opened, server_resume_share_comments: [{ author_name: "Sam", body: "Nice", created_at: "2027-01-01T00:00:00Z", seeker_id: ids.seeker }] } });
+  const r = await share.openResumeShare(token);
+  assert.deepEqual(r.comments, [{ author: "Sam", body: "Nice", at: "2027-01-01T00:00:00Z" }]);
+  assert.equal(JSON.stringify(r).includes(ids.a), false);
+
+  setup(null, {}, { rpcs: { server_open_resume_share: opened, server_resume_share_comments: missingFn } });
+  assert.equal((await share.openResumeShare(token)).comments, null);
+
+  setup(null, {}, { rpcs: { server_open_resume_share: [{ ...opened[0], allow_comments: false }] } });
+  assert.equal((await share.openResumeShare(token)).comments, null);
+  assert.equal(state.admin.calls.some((c) => c.rpc === "server_resume_share_comments"), false);
+});
+
+test("locked premium lessons never load their content", async () => {
+  const entry = { id: ids.a, slug: "pro", kind: "lesson", title: "Pro", summary: "S", tags: [], is_premium: true, is_locked: true, sort_order: 1, published_at: null };
+  let db = setup("seeker", { rpcs: { learning_catalog: [entry] }, tables: { learning_content: [{ id: ids.a, body: "secret" }] } });
+  let r = await seekerData.loadLearningItem("pro");
+  assert.equal(r.data.locked, true);
+  assert.equal(r.data.body, null);
+  assert.equal(db.calls.some((c) => c.table === "learning_content"), false);
+
+  db = setup("seeker", { rpcs: { learning_catalog: [{ ...entry, is_locked: false }] }, tables: { learning_content: [{ id: ids.a, body: "open", url: null }] } });
+  r = await seekerData.loadLearningItem("pro");
+  assert.equal(r.data.body, "open");
+
+  const row = { ...entry, position: 1, body: "secret", url: "https://x.test" };
+  setup("seeker", { rpcs: { learning_catalog: missingFn }, tables: { learning_content: [row] } });
+  r = await seekerData.loadLearningItem("pro");
+  assert.equal(r.data.locked, true);
+  assert.equal(r.data.url, null);
+  const hub = await seekerData.loadLearningHub();
+  assert.equal(hub.data[0].locked, true);
+
+  setup("seeker", { rpcs: { learning_catalog: missingFn }, tables: { learning_content: [row], subscriptions: [{ seeker_id: ids.seeker, plan: "premium", status: "active" }] } });
+  r = await seekerData.loadLearningItem("pro");
+  assert.equal(r.data.locked, false);
+});

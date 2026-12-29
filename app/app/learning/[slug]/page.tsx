@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink, Lock } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
+import { loadLearningItem } from "@/lib/data/seeker";
 import { safeHttpUrl } from "@/lib/format";
 import { kindLabel } from "@/lib/learning";
-import { hasPremium } from "@/lib/seeker/learning-data";
-import { loadError } from "@/lib/seeker/unavailable";
-import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/space/kit/actions";
 import { LinkButton } from "@/components/space/kit/link-button";
@@ -16,18 +14,16 @@ import { CompleteButton } from "@/components/space/learning/learning-hub";
 export const metadata: Metadata = { title: "Learning hub" };
 
 export default async function LessonPage({ params }: PageProps<"/app/learning/[slug]">) {
-  const user = await requireRole(["seeker"]);
+  await requireRole(["seeker"]);
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data: item, error } = await supabase.from("learning_content").select("id, kind, title, summary, body, url, tags, is_premium").eq("slug", slug).eq("is_published", true).maybeSingle();
-  if (error) return <LoadError message={loadError(error, "Could not load this lesson.")} />;
-  if (!item) notFound();
-  const [progress, premium] = await Promise.all([
-    supabase.from("learning_progress").select("completed_at").eq("user_id", user.id).eq("content_id", item.id).maybeSingle(),
-    item.is_premium ? hasPremium(user.id) : Promise.resolve(true),
-  ]);
+  const result = await loadLearningItem(slug);
+  if (!result.ok) {
+    if (result.error === "Lesson not found.") notFound();
+    return <LoadError message={result.error} />;
+  }
+  const item = result.data;
   const url = safeHttpUrl(item.url);
-  const done = Boolean(progress.data?.completed_at);
+  const done = Boolean(item.completedAt);
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeading title={item.title} description={item.summary ?? undefined} eyebrow={kindLabel(item.kind)} back={{ href: "/app/learning", label: "Learning hub" }} />
@@ -40,7 +36,7 @@ export default async function LessonPage({ params }: PageProps<"/app/learning/[s
           ))}
         </div>
       )}
-      {!premium ? (
+      {item.locked ? (
         <Panel title="Premium content">
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Lock className="size-4" /> This {kindLabel(item.kind).toLowerCase()} is included with Premium.

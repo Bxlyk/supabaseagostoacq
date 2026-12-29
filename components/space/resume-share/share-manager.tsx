@@ -28,7 +28,7 @@ export type ShareLink = {
 
 const noop = () => () => {};
 
-export function ShareManager({ shares, resumes }: { shares: ShareLink[]; resumes: { id: string; title: string; hasFile: boolean }[] }) {
+export function ShareManager({ shares, resumes, commentsVisible = false }: { shares: ShareLink[]; resumes: { id: string; title: string; hasFile: boolean }[]; commentsVisible?: boolean }) {
   const { pending, run, call } = useAction();
   const [creating, setCreating] = useState(false);
   const [extending, setExtending] = useState<ShareLink | null>(null);
@@ -131,13 +131,13 @@ export function ShareManager({ shares, resumes }: { shares: ShareLink[]; resumes
           );
         })}
       </ul>
-      {creating && <NewShare resumes={resumes} onClose={() => setCreating(false)} />}
+      {creating && <NewShare resumes={resumes} commentsVisible={commentsVisible} onClose={() => setCreating(false)} />}
       {extending && <ShareExpiry share={extending} onClose={() => setExtending(null)} />}
     </Panel>
   );
 }
 
-function NewShare({ resumes, onClose }: { resumes: { id: string; title: string; hasFile: boolean }[]; onClose: () => void }) {
+function NewShare({ resumes, commentsVisible, onClose }: { resumes: { id: string; title: string; hasFile: boolean }[]; commentsVisible: boolean; onClose: () => void }) {
   const { pending, error, run } = useAction();
   const [resumeId, setResumeId] = useState(resumes[0].id);
   const [days, setDays] = useState("30");
@@ -156,7 +156,7 @@ function NewShare({ resumes, onClose }: { resumes: { id: string; title: string; 
       <SelectField label="Resume" value={resumeId} onChange={(e) => setResumeId(e.target.value)} options={resumes.map((r) => ({ value: r.id, label: r.title }))} />
       {resume?.hasFile && <p className="rounded-lg bg-chart-3/10 p-3 text-sm">The text from your uploaded file will be visible, including any phone number or email in it.</p>}
       <SelectField label="Link lasts" value={days} onChange={(e) => setDays(e.target.value)} options={["7", "30", "90"].map((d) => ({ value: d, label: `${d} days` }))} />
-      <ToggleRow title="Allow comments" description="Reviewers can leave feedback only you can see." checked={comments} onCheckedChange={setComments} />
+      <ToggleRow title="Allow comments" description={commentsVisible ? "Reviewers can leave feedback. Everyone with the link sees open comments until you resolve them." : "Reviewers can leave feedback only you can see."} checked={comments} onCheckedChange={setComments} />
     </FormDialog>
   );
 }

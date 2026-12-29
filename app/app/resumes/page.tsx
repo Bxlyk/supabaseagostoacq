@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth/session";
-import { loadResumeShares } from "@/lib/data/seeker";
+import { loadResumeShares, loadShareCommentsVisible } from "@/lib/data/seeker";
 import { loadResumes } from "@/lib/seeker/resumes-data";
 import { LoadError } from "@/components/space/kit/page";
 import { ShareManager } from "@/components/space/resume-share/share-manager";
@@ -12,7 +12,7 @@ export default async function ResumesPage({ searchParams }: PageProps<"/app/resu
   const user = await requireRole(["seeker"]);
   const params = await searchParams;
   const selectedId = typeof params.id === "string" ? params.id : null;
-  const [data, shares] = await Promise.all([loadResumes(user.id, user.fullName), loadResumeShares()]);
+  const [data, shares, visible] = await Promise.all([loadResumes(user.id, user.fullName), loadResumeShares(), loadShareCommentsVisible()]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,6 +26,7 @@ export default async function ResumesPage({ searchParams }: PageProps<"/app/resu
       />
       <LoadError message={shares.ok ? null : shares.error} />
       <ShareManager
+        commentsVisible={visible.ok && visible.data}
         resumes={data.resumes.map((r) => ({ id: r.id, title: r.title, hasFile: r.hasFile }))}
         shares={(shares.ok ? shares.data : []).map((s) => ({
           id: s.id,

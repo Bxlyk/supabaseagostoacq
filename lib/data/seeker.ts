@@ -1,7 +1,9 @@
 import "server-only";
+import { isMissingSchema } from "@/lib/actions/result";
 import { isId, isObject, oneOf } from "@/lib/actions/validate";
 import { RETAKE_DAYS } from "@/lib/assessments";
-import { PAGE_LIMIT, loader, one, rows, stop } from "@/lib/data/shared";
+import type { CurrentUser } from "@/lib/auth/session";
+import { PAGE_LIMIT, loader, one, rows, stop, type Db } from "@/lib/data/shared";
 
 const SEEKER = ["seeker"] as const;
 const ASSESSMENT_TYPES = ["skills", "problem_solving", "critical_thinking"] as const;
@@ -212,28 +214,80 @@ export async function loadResumeShares(resumeId?: string | null) {
   });
 }
 
+/** Whether comments on a share link are shown to everyone holding that link. */
+export async function loadShareCommentsVisible() {
+  return loader(SEEKER, "Could not check share settings.", async (db, user) => {
+    const probe = await db.from("resume_share_comments").select("visible_on_link").eq("seeker_id", user.id).limit(1);
+    return !isMissingSchema(probe.error);
+  });
+}
+
+type LearningEntry = {
+  id: string;
+  slug: string;
+  kind: string;
+  title: string;
+  summary: string | null;
+  tags: string[];
+  is_premium: boolean;
+  locked: boolean;
+  position: number;
+  published_at: string | null;
+};
+
+/** Fallback premium check, used only until the database gates premium content. */
+async function hasPremiumPlan(db: Db, user: CurrentUser) {
+  if (user.role !== "seeker") return false;
+  const s = rows(await db.from("subscriptions").select("plan, status").eq("seeker_id", user.id).maybeSingle());
+  return Boolean(s && ["premium", "coaching"].includes(s.plan) && ["active", "trialing"].includes(s.status));
+}
+
+/** Titles and summaries of published content. Locked premium items are listed without their content. */
+async function learningCatalog(db: Db, user: CurrentUser, slug?: string): Promise<LearningEntry[]> {
+  const catalog = await db.schema("api").rpc("learning_catalog", slug ? { p_slug: slug } : {});
+  if (!isMissingSchema(catalog.error)) {
+    return (rows(catalog) ?? []).map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      kind: c.kind,
+      title: c.title,
+      summary: c.summary ?? null,
+      tags: c.tags ?? [],
+      is_premium: c.is_premium,
+      locked: c.is_locked,
+      position: c.sort_order,
+      published_at: c.published_at ?? null,
+    }));
+  }
+  let q = db.from("learning_content").select("id, slug, kind, title, summary, tags, is_premium, position, published_at").eq("is_published", true).order("position").order("title").limit(PAGE_LIMIT);
+  if (slug) q = q.eq("slug", slug);
+  const list = rows(await q);
+  const premium = list.some((c) => c.is_premium) ? await hasPremiumPlan(db, user) : false;
+  return list.map((c) => ({ ...c, locked: c.is_premium && !premium }));
+}
+
 /** FE-063: published learning content for the signed-in seeker or employer. */
 export async function loadLearningHub(filter: { kind?: string | null } = {}) {
   return loader(["seeker", "client"], "Could not load the learning hub.", async (db, user) => {
     const kind = filter?.kind || null;
     if (kind && !oneOf(LEARNING_KINDS, kind)) stop("Pick a content type.");
-    let q = db.from("learning_content").select("id, slug, kind, title, summary, tags, url, is_premium, position, published_at").eq("is_published", true).order("position").order("title").limit(PAGE_LIMIT);
-    if (kind) q = q.eq("kind", kind);
-    const [content, progress] = await Promise.all([q, db.from("learning_progress").select("content_id, completed_at").eq("user_id", user.id)]);
+    const [content, progress] = await Promise.all([learningCatalog(db, user), db.from("learning_progress").select("content_id, completed_at").eq("user_id", user.id)]);
     const done = new Map(rows(progress).map((p) => [p.content_id, p.completed_at]));
-    return rows(content).map((c) => ({ ...c, completedAt: done.get(c.id) ?? null }));
+    return content.filter((c) => !kind || c.kind === kind).map((c) => ({ ...c, completedAt: done.get(c.id) ?? null }));
   });
 }
 
 export async function loadLearningItem(slug: string) {
   return loader(["seeker", "client"], "Could not load this lesson.", async (db, user) => {
     if (typeof slug !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 100) stop("Lesson not found.");
-    const item = one(
-      await db.from("learning_content").select("id, slug, kind, title, summary, body, url, tags, is_premium, published_at").eq("slug", slug).eq("is_published", true).maybeSingle(),
-      "Lesson not found.",
-    );
-    const progress = rows(await db.from("learning_progress").select("completed_at").eq("user_id", user.id).eq("content_id", item.id).maybeSingle());
-    return { ...item, completedAt: progress?.completed_at ?? null };
+    const [entry] = await learningCatalog(db, user, slug);
+    if (!entry) stop("Lesson not found.");
+    const [content, progress] = await Promise.all([
+      entry.locked ? null : db.from("learning_content").select("body, url").eq("id", entry.id).eq("is_published", true).maybeSingle(),
+      db.from("learning_progress").select("completed_at").eq("user_id", user.id).eq("content_id", entry.id).maybeSingle(),
+    ]);
+    const body = content ? rows(content) : null;
+    return { ...entry, locked: entry.locked || !body, body: body?.body ?? null, url: body?.url ?? null, completedAt: rows(progress)?.completed_at ?? null };
   });
 }
 

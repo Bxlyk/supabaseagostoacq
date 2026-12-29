@@ -118,7 +118,7 @@ export default async function SharedResumePage({ params }: PageProps<"/r/[token]
       <aside className="flex flex-col gap-4 rounded-3xl border bg-background p-5 lg:sticky lg:top-6">
         <h2 className="text-lg font-semibold">Feedback</h2>
         {share.allowComments ? (
-          <ShareCommentForm token={token} owner={owner} />
+          <ShareCommentForm token={token} owner={owner} comments={share.comments} />
         ) : (
           <p className="text-sm text-muted-foreground">Comments are turned off for this link.</p>
         )}

@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { commentOnSharedResume } from "@/lib/actions/seeker-tools";
+import { formatDateTime } from "@/lib/format";
+import type { SharedComment } from "@/lib/resume/share";
 import { ActionButton, AreaField, FormError, TextField } from "@/components/space/kit/actions";
 
 /** Posts feedback without refreshing the page, so each visit counts one view. */
-export function ShareCommentForm({ token, owner }: { token: string; owner: string }) {
+export function ShareCommentForm({ token, owner, comments = null }: { token: string; owner: string; comments?: SharedComment[] | null }) {
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,21 @@ export function ShareCommentForm({ token, owner }: { token: string; owner: strin
         });
       }}
     >
-      <p className="text-sm text-muted-foreground">Only {owner} sees your comments.</p>
+      <p className="text-sm text-muted-foreground">
+        {comments ? `Anyone with this link can see open comments until ${owner} resolves them.` : `Only ${owner} sees your comments.`}
+      </p>
+      {comments && comments.length > 0 && (
+        <ul aria-label="Earlier comments" className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+          {comments.map((c, i) => (
+            <li key={`${c.at}-${i}`} className="rounded-xl bg-muted/60 p-3 text-sm">
+              <p className="font-medium wrap-break-word">
+                {c.author} <span className="text-xs font-normal text-muted-foreground">{formatDateTime(c.at)}</span>
+              </p>
+              <p className="whitespace-pre-line wrap-break-word">{c.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       {sent.map((s, i) => (
         <p key={i} role="status" className="rounded-xl bg-mint/10 p-3 text-sm">
           <span className="block text-xs font-medium text-[#04855f]">Comment sent</span>
