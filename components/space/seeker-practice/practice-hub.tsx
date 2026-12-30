@@ -87,7 +87,7 @@ export function PracticeHub({
                 aria-checked={mode === option.id}
                 onClick={() => setMode(option.id)}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 text-sm font-medium transition-colors",
+                  "flex min-h-11 cursor-pointer flex-col items-center gap-2 rounded-2xl border p-4 text-sm font-medium transition-colors",
                   mode === option.id ? "border-dashed border-foreground bg-foreground/5" : "border-border text-muted-foreground hover:border-foreground/40",
                 )}
               >
@@ -98,7 +98,7 @@ export function PracticeHub({
           </div>
           <FormError message={error} />
           <div className="flex flex-wrap items-center gap-3">
-            <ActionButton type="submit" pending={pending} className="h-10 px-6">
+            <ActionButton type="submit" pending={pending} className="h-11 px-6">
               {!pending && <Play />}
               Start interview
             </ActionButton>

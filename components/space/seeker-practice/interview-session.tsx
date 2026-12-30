@@ -54,6 +54,10 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
   const [drafts, setDrafts] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
   const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
   const current = answers[index];
+  const previousFeedback = answers
+    .slice(0, index)
+    .reverse()
+    .find((answer) => answer.graded && answer.feedback);
 
   const dictation = useDictation(
     (text) => {
@@ -125,7 +129,7 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
     <div className="flex flex-col gap-6">
       <PageHeading
         back={{ href: "/app/practice", label: "Practice" }}
-        eyebrow={`Mock interview · ${session.roleTitle}`}
+        eyebrow={<span className="num text-xs tracking-widest uppercase">Mock interview · {session.roleTitle}</span>}
         title={finished ? "Your feedback" : `Question ${index + 1} of ${answers.length}`}
         actions={
           finished ? (
@@ -183,9 +187,12 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
               nextDisabled={index === answers.length - 1 && !answered.some(Boolean)}
               onBack={() => go(index - 1)}
               onNext={() => (index === answers.length - 1 ? finish() : go(index + 1))}
+              hideMeter
             >
               <div className="flex flex-col gap-3">
-                <Label htmlFor="answer">Your answer</Label>
+                <Label htmlFor="answer" className="text-base font-semibold">
+                  Your answer
+                </Label>
                 <Textarea
                   id="answer"
                   rows={7}
@@ -194,7 +201,7 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
                   value={drafts[current.id] ?? ""}
                   onChange={(event) => setDrafts((d) => ({ ...d, [current.id]: event.target.value }))}
                   placeholder="Tell the story in a few sentences."
-                  className="min-h-36 rounded-lg border-border bg-transparent shadow-none focus-visible:ring-1"
+                  className="min-h-36 rounded-3xl border-border bg-card shadow-none focus-visible:ring-1"
                 />
                 {current.graded ? (
                   <div className="flex flex-col gap-3 rounded-2xl border border-border p-4" aria-live="polite">
@@ -215,13 +222,13 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
                           type="button"
                           variant={dictation.listening ? "destructive" : "outline"}
                           onClick={dictation.listening ? dictation.stop : dictation.start}
-                          className="h-10 w-fit cursor-pointer rounded-full px-5"
+                          className="h-11 w-fit cursor-pointer rounded-full px-5"
                         >
                           <Mic />
                           {dictation.listening ? "Stop listening" : "Answer by voice"}
                         </Button>
                       )}
-                      <ActionButton variant="outline" className="h-10" disabled={pending || !answered[index]} onClick={grade}>
+                      <ActionButton variant="outline" className="h-11" disabled={pending || !answered[index]} onClick={grade}>
                         <Sparkles /> Score this answer
                       </ActionButton>
                     </div>
@@ -233,6 +240,14 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
             </StepCard>
           ) : (
             <Panel title="This session has no questions">{remove}</Panel>
+          )}
+          {previousFeedback?.feedback && (
+            <Panel
+              eyebrow={`Feedback on Q${previousFeedback.position}`}
+              action={previousFeedback.score != null ? <ScoreChip score={previousFeedback.score} /> : null}
+            >
+              <AnswerFeedback feedback={previousFeedback.feedback} />
+            </Panel>
           )}
         </div>
 
