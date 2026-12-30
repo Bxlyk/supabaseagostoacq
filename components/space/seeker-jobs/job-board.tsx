@@ -70,14 +70,16 @@ export function JobBoard({
   matches,
   lastUpdatedAt,
   primaryResume,
+  initialQuery = "",
 }: {
   matches: JobBoardMatch[];
   lastUpdatedAt: string | null;
   primaryResume: { id: string; content: ResumeContent } | null;
+  initialQuery?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [pill, setPill] = useState<Pill>("all");
   const [filters, setFilters] = useState<JobFilterState>(EMPTY_JOB_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);

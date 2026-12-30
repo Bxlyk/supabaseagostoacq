@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FileText, MessageCircle, Mic, PenLine, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, FileText, MessageCircle, Mic, PenLine, Search, Users, type LucideIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { loadSeekerHome } from "@/lib/seeker/home-data";
 import { EmptyState } from "@/components/space/empty-state-03/empty-state";
@@ -9,6 +9,7 @@ import { TargetRoleForm } from "@/components/space/seeker-home/target-form";
 import { MatchRing } from "@/components/space/seeker-jobs/match-ring";
 import { QualificationBadge } from "@/components/space/seeker-jobs/qualification-badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/format";
 import { PRACTICE_TOOLS } from "@/lib/seeker/tools";
 
@@ -44,12 +45,18 @@ export default async function SeekerHomePage() {
 
   return (
     <div className="flex flex-col gap-5 lg:gap-4">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">
-          {home.greeting}
-          {home.firstName ? `, ${home.firstName}` : ""}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Your search plan</h1>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">
+            {home.greeting}
+            {home.firstName ? `, ${home.firstName}` : ""}
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Your search plan</h1>
+        </div>
+        <form action="/app/jobs" role="search" className="relative hidden w-full max-w-sm lg:block lg:pr-14">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input name="q" type="search" placeholder="Search jobs, skills or companies" aria-label="Search jobs, skills or companies" className="h-11 rounded-full bg-background pl-10" />
+        </form>
       </div>
 
       {home.planError && (

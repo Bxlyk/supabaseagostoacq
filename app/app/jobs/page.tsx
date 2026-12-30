@@ -8,8 +8,10 @@ import { MatchingReadiness } from "@/components/space/seeker-jobs/matching-readi
 
 export const metadata: Metadata = { title: "Jobs" };
 
-export default async function JobsPage() {
+export default async function JobsPage({ searchParams }: PageProps<"/app/jobs">) {
   const user = await requireRole(["seeker"]);
+  const { q } = await searchParams;
+  const initialQuery = typeof q === "string" ? q : "";
   const [board, resumes, readiness] = await Promise.all([loadJobBoard(), loadResumes(user.id, user.fullName), loadMatchingReadiness()]);
   const primary = resumes.resumes.find((resume) => resume.isPrimary) ?? resumes.resumes[0] ?? null;
 
@@ -23,6 +25,7 @@ export default async function JobsPage() {
         matches={board.matches}
         lastUpdatedAt={board.lastUpdatedAt}
         primaryResume={primary ? { id: primary.id, content: primary.content } : null}
+        initialQuery={initialQuery}
       />
     </div>
   );
