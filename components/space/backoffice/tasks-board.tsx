@@ -47,7 +47,7 @@ export type TaskOptions = {
 const COLUMNS: KanbanColumnDef[] = [
   { id: "pending", title: "To do", icon: Circle, iconClassName: "text-chart-3" },
   { id: "in_progress", title: "In progress", icon: CircleDot, iconClassName: "text-brand" },
-  { id: "done", title: "Done", icon: CircleCheck, iconClassName: "text-mint" },
+  { id: "done", title: "Done", icon: CircleCheck, iconClassName: "text-mint-ink" },
 ];
 
 export function TasksBoard({ tasks, options, me, today }: { tasks: TaskItem[]; options: TaskOptions; me: string; today: string }) {

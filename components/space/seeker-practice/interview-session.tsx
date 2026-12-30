@@ -25,7 +25,7 @@ function AnswerFeedback({ feedback }: { feedback: NonNullable<PracticeAnswer["fe
       {feedback.feedback && <p>{feedback.feedback}</p>}
       {feedback.strengths.map((s) => (
         <p key={s} className="flex gap-2">
-          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint" />
+          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint-ink" />
           {s}
         </p>
       ))}

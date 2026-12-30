@@ -52,7 +52,7 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
           <button
             type="button"
             onClick={() => setShowAll((value) => !value)}
-            className="min-h-11 text-sm font-medium text-mint hover:underline"
+            className="min-h-11 text-sm font-medium text-mint-ink hover:underline"
           >
             {showAll ? "Show less" : "See all"}
           </button>
@@ -77,7 +77,7 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
                 className="flex size-11 shrink-0 items-center justify-center rounded-full"
               >
                 {item.done ? (
-                  <span className="flex size-6 items-center justify-center rounded-full bg-mint text-white">
+                  <span className="flex size-6 items-center justify-center rounded-full bg-mint text-mint-foreground">
                     <Check className="size-3.5" strokeWidth={2.5} />
                   </span>
                 ) : (

@@ -82,7 +82,7 @@ export function Panel({
 
 export function IconChip({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint/10 text-mint", className)}>
+    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint/10 text-mint-ink", className)}>
       <Icon className="size-5" strokeWidth={1.75} />
     </span>
   );

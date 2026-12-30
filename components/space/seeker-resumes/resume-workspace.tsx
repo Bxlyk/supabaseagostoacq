@@ -34,7 +34,7 @@ const SECTION_LABELS = {
 function healthLabel(health: string | undefined): { label: string; className: string } {
   switch (health) {
     case "good":
-      return { label: "Strong", className: "bg-mint/15 text-mint" };
+      return { label: "Strong", className: "bg-mint/15 text-mint-ink" };
     case "needs_work":
       return { label: "To improve", className: "bg-chart-4/15 text-chart-4" };
     case "missing":
@@ -214,7 +214,7 @@ export function ResumeWorkspace({
               type="button"
               variant={active ? "default" : "outline"}
               onClick={() => router.push(`/app/resumes?id=${resume.id}`)}
-              className={cn("rounded-full h-9 px-4 text-sm font-medium cursor-pointer", !active && "bg-background text-muted-foreground hover:text-foreground")}
+              className={cn("rounded-full h-11 px-4 text-sm font-medium cursor-pointer lg:h-9", !active && "bg-background text-muted-foreground hover:text-foreground")}
             >
               {resume.isPrimary ? "Main resume" : resume.title}
             </Button>

@@ -62,7 +62,7 @@ export function SidebarUserMenu({ user }: { user: ShellUser }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left hover:bg-sidebar-accent" />
+            <button type="button" aria-label="Account menu" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left hover:bg-sidebar-accent" />
           }
         >
           <Avatar className="size-9">

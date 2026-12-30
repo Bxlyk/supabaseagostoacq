@@ -59,7 +59,7 @@ export function StepCard({
               stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
-              className="text-mint"
+              className="text-mint-ink"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: step / Math.max(total, 1) }}
               transition={{ duration: 0.4, ease: EASE }}

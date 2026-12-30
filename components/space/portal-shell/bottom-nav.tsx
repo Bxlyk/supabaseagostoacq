@@ -30,7 +30,7 @@ export function BottomNav({ items, rootHref }: { items: NavItem[]; rootHref: str
                 <span
                   className={cn(
                     "flex h-11 w-14 items-center justify-center rounded-full transition-colors",
-                    active ? "bg-accent text-mint" : "text-muted-foreground",
+                    active ? "bg-accent text-mint-ink" : "text-muted-foreground",
                   )}
                 >
                   <Icon className="size-5" strokeWidth={1.75} />

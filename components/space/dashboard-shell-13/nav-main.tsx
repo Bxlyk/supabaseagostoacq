@@ -48,7 +48,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                   render={
                     <SidebarMenuButton
                       tooltip={item.title}
-                      className="rounded-xl text-sm px-3 py-2 h-9 cursor-pointer"
+                      className="rounded-xl text-sm px-3 py-2 h-9 cursor-pointer max-lg:h-11"
                     >
                       {item.icon && <item.icon size={16} />}
                       <span>{item.title}</span>
@@ -82,7 +82,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 tooltip={item.title}
                 render={<Link href={item.href ?? "#"} />}
                 className={cn(
-                  "rounded-lg text-sm px-3 py-2 h-9 ",
+                  "rounded-lg text-sm px-3 py-2 h-9 max-lg:h-11",
                   isActive
                     ? "bg-primary hover:bg-primary dark:bg-blue-500 text-white dark:hover:bg-blue-500 hover:text-white"
                     : "",
@@ -106,7 +106,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
         <SidebarMenuSubItem key={item.title}>
           <Collapsible>
             <CollapsibleTrigger className="w-full">
-              <SidebarMenuSubButton className="rounded-xl text-sm px-3 py-2 h-9">
+              <SidebarMenuSubButton className="rounded-xl text-sm px-3 py-2 h-9 max-lg:h-11">
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>
                 <ChevronRight className="ml-auto transition-transform duration-200 data-[state=open]:rotate-90" />

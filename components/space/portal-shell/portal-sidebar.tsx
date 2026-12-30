@@ -51,9 +51,9 @@ export function PortalSidebar({
                 active ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
               )}
             >
-              <Icon className={cn("size-4", active && "text-mint")} strokeWidth={1.75} />
+              <Icon className={cn("size-4", active && "text-mint-ink")} strokeWidth={1.75} />
               <span className="flex-1">{item.label}</span>
-              {badge && <span className="num rounded-full bg-mint/10 px-2 py-0.5 text-[11px] text-mint">{badge}</span>}
+              {badge && <span className="num rounded-full bg-mint/10 px-2 py-0.5 text-[11px] text-mint-ink">{badge}</span>}
             </Link>
           );
         })}

@@ -22,7 +22,7 @@ export function PlanCards({ plans }: { plans: PlanCard[] }) {
           transition={{ delay: index * 0.1, duration: 0.5 }}
           className={cn("relative flex flex-col gap-6 rounded-2xl border bg-background p-6 duration-300", plan.highlight ? "border-2 border-mint shadow-lg" : "border-border")}
         >
-          {plan.highlight && <Badge className="absolute -top-3 left-6 bg-mint text-white">{plan.highlight}</Badge>}
+          {plan.highlight && <Badge className="absolute -top-3 left-6 bg-mint text-mint-foreground">{plan.highlight}</Badge>}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading text-2xl font-semibold text-foreground">{plan.name}</h3>
@@ -38,7 +38,7 @@ export function PlanCards({ plans }: { plans: PlanCard[] }) {
           <ul className="flex grow flex-col gap-3">
             {plan.features.map((f) => (
               <li key={f} className="flex items-start gap-3 text-muted-foreground">
-                <Check className={cn("mt-0.5 size-5 shrink-0", plan.highlight && "text-mint")} />
+                <Check className={cn("mt-0.5 size-5 shrink-0", plan.highlight && "text-mint-ink")} />
                 <span className="text-sm tracking-tight">{f}</span>
               </li>
             ))}

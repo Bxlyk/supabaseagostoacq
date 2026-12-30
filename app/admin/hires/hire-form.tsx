@@ -45,7 +45,7 @@ export function HireForm({ applicationId, isTimesheetJob }: { applicationId: str
   const today = zonedDateKey(new Date());
 
   if (state.ok) {
-    return <p className="text-sm font-medium text-mint">Marked as hired. Placement, job order, invoice and employer notice are updated.</p>;
+    return <p className="text-sm font-medium text-mint-ink">Marked as hired. Placement, job order, invoice and employer notice are updated.</p>;
   }
 
   return (
@@ -74,7 +74,7 @@ export function HireForm({ applicationId, isTimesheetJob }: { applicationId: str
           id={`pay_period-${applicationId}`}
           name="pay_period"
           defaultValue=""
-          className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+          className="h-11 rounded-lg border border-input bg-background px-2.5 text-sm lg:h-8"
         >
           <option value="">Not set</option>
           {PAY_PERIODS.map((p) => (

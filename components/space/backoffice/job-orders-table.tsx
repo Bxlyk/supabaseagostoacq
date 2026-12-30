@@ -76,7 +76,7 @@ export function JobOrdersTable({ orders }: { orders: StaffJobOrder[] }) {
           id: "action",
           header: "Action",
           cell: (o) => (
-            <Link href={`/staff/job-orders/${o.id}`} aria-label={`Open ${o.title}`} className="inline-flex p-1 hover:text-foreground/70">
+            <Link href={`/staff/job-orders/${o.id}`} aria-label={`Open ${o.title}`} className="inline-flex size-11 items-center justify-center hover:text-foreground/70 lg:size-8">
               <Eye size={16} />
             </Link>
           ),

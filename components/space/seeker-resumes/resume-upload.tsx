@@ -189,7 +189,7 @@ export function ResumeUploadCompact() {
               <p className="truncate text-sm font-medium">{file.name}</p>
               <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
             </div>
-            <Button size="icon" variant="ghost" aria-label="Remove file" className="size-8 shrink-0 cursor-pointer" onClick={() => setFile(null)}>
+            <Button size="icon" variant="ghost" aria-label="Remove file" className="size-11 shrink-0 cursor-pointer lg:size-8" onClick={() => setFile(null)}>
               <X className="size-4" />
             </Button>
           </>

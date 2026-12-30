@@ -31,9 +31,9 @@ function Column({ column, count, children }: { column: KanbanColumnDef; count: n
 function Item({ id, label, disabled, children }: { id: string; label: string; disabled: boolean; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id, disabled });
   return (
-    <Card ref={setNodeRef} className={cn("relative w-full shrink-0 gap-0 p-3 shadow-xs", isDragging && "opacity-40")}>
+    <Card ref={setNodeRef} className={cn("relative w-full shrink-0 gap-0 p-3 pr-12 shadow-xs", isDragging && "opacity-40")}>
       {!disabled && (
-        <button type="button" {...attributes} {...listeners} aria-label={`Drag ${label}`} className="absolute top-2 right-2 cursor-grab touch-none text-muted-foreground">
+        <button type="button" {...attributes} {...listeners} aria-label={`Drag ${label}`} className="absolute top-1 right-1 flex size-11 cursor-grab touch-none items-center justify-center text-muted-foreground lg:top-2 lg:right-2 lg:size-8">
           <GripVertical className="size-4" />
         </button>
       )}

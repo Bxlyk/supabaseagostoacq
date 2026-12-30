@@ -20,7 +20,7 @@ export function CourseCard({ course, index }: { course: Course; index: number })
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.1 }} className="relative">
             <Art name="course" width={500} height={220} className="h-36 w-full rounded-t-3xl object-cover" />
             <Badge className="absolute top-3 left-3 bg-background text-foreground">{course.kind}</Badge>
-            {course.done && <CircleCheck aria-label="Completed" className="absolute top-3 right-3 size-6 rounded-full bg-background text-mint" />}
+            {course.done && <CircleCheck aria-label="Completed" className="absolute top-3 right-3 size-6 rounded-full bg-background text-mint-ink" />}
             {course.premium && (
               <Badge className="absolute bottom-3 left-3 bg-ink text-white">
                 {course.locked && <Lock />} Premium

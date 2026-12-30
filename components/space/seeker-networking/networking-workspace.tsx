@@ -129,12 +129,12 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
           <p className="text-sm text-muted-foreground">{[contact.roleTitle, contact.company, contact.relationship && humanize(contact.relationship)].filter(Boolean).join(" · ")}</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             {contact.email && (
-              <a href={`mailto:${contact.email}`} className="flex items-center gap-1 text-brand">
+              <a href={`mailto:${contact.email}`} className="flex min-h-11 items-center gap-1 text-brand">
                 <Mail className="size-3.5" /> {contact.email}
               </a>
             )}
             {linkedin && (
-              <a href={linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-brand">
+              <a href={linkedin} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1 text-brand">
                 <ExternalLink className="size-3.5" /> LinkedIn
               </a>
             )}

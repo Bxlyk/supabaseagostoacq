@@ -17,6 +17,7 @@
   --font-heading: var(--font-bricolage);
   --color-ink: var(--ink);
   --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
   --color-mint-foreground: var(--mint-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -62,7 +63,8 @@
 :root {
   --ink: #172023;
   --mint: #07be8a;
-  --mint-foreground: #ffffff;
+  --mint-ink: #067a59;
+  --mint-foreground: #172023;
   --brand: #0040ff;
   --brand-foreground: #ffffff;
 
@@ -144,6 +146,25 @@
   h3,
   h4 {
     @apply font-heading tracking-tight;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  [data-slot="table"] a,
+  [data-slot="table"] button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
   }
 }
 

@@ -33,7 +33,7 @@ const COLUMNS: KanbanColumnDef[] = [
   { id: "reviewing", title: "Reviewing", icon: Eye, iconClassName: "text-brand" },
   { id: "interview", title: "Interview", icon: CalendarCheck, iconClassName: "text-chart-4" },
   { id: "offer", title: "Offer", icon: FileSignature, iconClassName: "text-sky-500" },
-  { id: "hired", title: "Hired", icon: CircleCheck, iconClassName: "text-mint", droppable: false },
+  { id: "hired", title: "Hired", icon: CircleCheck, iconClassName: "text-mint-ink", droppable: false },
 ];
 
 export function PipelineBoard({ cards, initialJob }: { cards: PipelineCard[]; initialJob?: string }) {

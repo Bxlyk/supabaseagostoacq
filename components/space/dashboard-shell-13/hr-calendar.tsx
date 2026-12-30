@@ -234,7 +234,7 @@ function AddEventForm({
       <button
         type="submit"
         disabled={!applicationId || chosenStart === null || pending}
-        className="mt-1 flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900"
+        className="mt-1 flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 lg:h-9 dark:bg-white dark:text-zinc-900"
       >
         <Plus size={15} />
         Add to schedule

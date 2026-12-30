@@ -78,7 +78,7 @@ export function NotificationsPopover({
         </div>
         <Tabs defaultValue="all" className="gap-0">
           <div className="border-b px-4 py-2">
-            <TabsList className="h-8 w-full">
+            <TabsList className="h-11 w-full lg:h-8">
               <TabsTrigger value="all" className="flex-1 text-xs">
                 All
               </TabsTrigger>

@@ -374,13 +374,13 @@ export function JobBoard({
                         )}
                         {expanded && (
                           <div className="flex flex-wrap gap-2">
-                            <Button type="button" variant="ghost" onClick={() => setDetail(role)} className="h-10 rounded-full px-3">
+                            <Button type="button" variant="ghost" onClick={() => setDetail(role)} className="h-11 rounded-full px-3">
                               View details
                             </Button>
-                            <Button type="button" variant="ghost" onClick={() => tailor(role)} disabled={pending} className="h-10 rounded-full px-3">
+                            <Button type="button" variant="ghost" onClick={() => tailor(role)} disabled={pending} className="h-11 rounded-full px-3">
                               Tailor resume
                             </Button>
-                            <Button type="button" variant="ghost" onClick={() => router.push(`/app/cover-letters?job=match:${role.id}`)} className="h-10 rounded-full px-3">
+                            <Button type="button" variant="ghost" onClick={() => router.push(`/app/cover-letters?job=match:${role.id}`)} className="h-11 rounded-full px-3">
                               Cover letter
                             </Button>
                           </div>
@@ -433,13 +433,13 @@ export function JobBoard({
                     {selected.whyQualified.length > 0
                       ? selected.whyQualified.map((item) => (
                           <li key={item} className="flex gap-2">
-                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint" />
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint-ink" />
                             {item}
                           </li>
                         ))
                       : selected.mustHaveHits.map((item) => (
                           <li key={item} className="flex gap-2">
-                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint" />
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint-ink" />
                             {item}
                           </li>
                         ))}

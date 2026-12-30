@@ -105,7 +105,7 @@ export function PracticeHub({
             {remaining != null && (
               <span className="num text-xs text-muted-foreground">
                 {remaining} left this month ·{" "}
-                <Link href="/app/plans" className="text-brand">
+                <Link href="/app/plans" className="inline-flex min-h-11 min-w-11 items-center justify-center text-brand">
                   Plans
                 </Link>
               </span>

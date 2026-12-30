@@ -11,7 +11,7 @@ import { SectionHeader, TabFooter } from "@/components/space/user-profile-01/sha
 import { ChipGroup } from "@/components/space/user-profile-02/sidebar";
 import { JOB_TYPE_OPTIONS, type SeekerSettingsData } from "@/components/space/seeker-settings/types";
 
-const fieldClass = "h-9 dark:border-border dark:bg-background";
+const fieldClass = "h-11 lg:h-9 dark:border-border dark:bg-background";
 
 function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: ReactNode }) {
   return (
@@ -107,7 +107,7 @@ export function SeekerProfileForm({ data }: { data: SeekerSettingsData }) {
               id="job_type_preference"
               name="job_type_preference"
               defaultValue={data.jobTypePreference}
-              className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
+              className="h-11 rounded-lg border border-input bg-background px-2.5 text-sm lg:h-9"
             >
               <option value="">Any</option>
               {JOB_TYPE_OPTIONS.map((t) => (
@@ -131,11 +131,11 @@ export function SeekerProfileForm({ data }: { data: SeekerSettingsData }) {
           type="button"
           variant="outline"
           onClick={discard}
-          className="h-9 cursor-pointer rounded-lg px-4 hover:bg-background/80 dark:border-border dark:bg-background dark:hover:bg-background/80"
+          className="h-11 cursor-pointer rounded-lg px-4 hover:bg-background/80 lg:h-9 dark:border-border dark:bg-background dark:hover:bg-background/80"
         >
           Discard
         </Button>
-        <Button type="submit" disabled={pending} className="h-9 cursor-pointer rounded-lg px-4 hover:bg-primary/80">
+        <Button type="submit" disabled={pending} className="h-11 cursor-pointer rounded-lg px-4 hover:bg-primary/80 lg:h-9">
           {pending ? "Saving…" : "Save changes"}
         </Button>
       </TabFooter>

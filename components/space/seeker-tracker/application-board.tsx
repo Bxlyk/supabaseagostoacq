@@ -197,7 +197,7 @@ export function ApplicationBoard({
       <div className="grid grid-cols-4 gap-2 md:gap-3">
         {COLUMNS.map((column) => (
           <div key={column.id} className="rounded-2xl border bg-card px-2 py-3 text-center md:px-4">
-            <p className={cn("num text-2xl font-semibold", column.id === "interview" && counts.interview > 0 && "text-mint")}>
+            <p className={cn("num text-2xl font-semibold", column.id === "interview" && counts.interview > 0 && "text-mint-ink")}>
               {counts[column.id as keyof typeof counts]}
             </p>
             <p className="text-[11px] text-muted-foreground md:text-xs">{column.title}</p>

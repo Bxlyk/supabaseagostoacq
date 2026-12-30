@@ -108,7 +108,7 @@ export default async function SeekerHomePage() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Top matches today</h2>
-              <Link href="/app/jobs" className="min-h-11 text-sm font-medium text-mint hover:underline">
+              <Link href="/app/jobs" className="min-h-11 text-sm font-medium text-mint-ink hover:underline">
                 All jobs
               </Link>
             </div>
@@ -199,7 +199,7 @@ export default async function SeekerHomePage() {
 function Stat({ label, value, highlight }: { label: string; value: number | string; highlight?: boolean }) {
   return (
     <div className="rounded-2xl border border-border bg-card px-2 py-3 text-center md:px-4 md:py-4">
-      <p className={`num text-xl font-semibold md:text-2xl ${highlight ? "text-mint" : ""}`}>{value}</p>
+      <p className={`num text-xl font-semibold md:text-2xl ${highlight ? "text-mint-ink" : ""}`}>{value}</p>
       <p className="mt-1 text-[11px] text-muted-foreground md:text-xs">{label}</p>
     </div>
   );
@@ -218,7 +218,7 @@ function Tool({
 }) {
   return (
     <Link href={href} className="flex min-h-11 items-start gap-3 rounded-3xl border border-border bg-card p-4 hover:bg-muted">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint/10 text-mint">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint/10 text-mint-ink">
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
       <span>

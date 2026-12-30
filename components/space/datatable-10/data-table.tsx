@@ -33,7 +33,7 @@ function DraggableHeader<T extends { id: string }>({ header, label }: { header: 
       <div className="flex w-fit items-center gap-2">
         <span>{label}</span>
         {!isAction && (
-          <button type="button" {...attributes} {...listeners} aria-label={`Move ${label} column`} className="cursor-grab touch-none max-lg:flex max-lg:size-11 max-lg:items-center max-lg:justify-center">
+          <button type="button" {...attributes} {...listeners} aria-label={`Move ${label} column`} className="flex size-8 cursor-grab touch-none items-center justify-center max-lg:size-11">
             <GripVertical className="text-muted-foreground" size={16} />
           </button>
         )}
