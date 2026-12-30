@@ -61,7 +61,7 @@ export function EventCalendar({
         <div className="flex w-full items-center justify-between px-1">
           <div className="text-sm font-medium">{date.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })}</div>
           {onAdd && (
-            <Button variant="ghost" size="icon" className="size-6 cursor-pointer" title="Add interview" onClick={() => onAdd(day)}>
+            <Button variant="ghost" size="icon" className="size-11 cursor-pointer lg:size-8" title="Add interview" aria-label="Add interview" onClick={() => onAdd(day)}>
               <PlusIcon />
               <span className="sr-only">Add interview</span>
             </Button>
@@ -75,13 +75,13 @@ export function EventCalendar({
             const body = (
               <>
                 <span className={`size-1.5 shrink-0 rounded-full ${c.dot}`} />
-                <span className="flex-1 truncate text-left text-sm font-medium">{event.title}</span>
-                <span className={`shrink-0 text-xs font-medium ${c.time}`}>
+                <span className="min-w-0 flex-1 wrap-break-word text-left text-sm font-medium">{event.title}</span>
+                <span className={`num shrink-0 text-xs font-medium ${c.time}`}>
                   {formatTime(event.start)} – {formatTime(end)}
                 </span>
               </>
             );
-            const cls = `flex items-center gap-3 rounded-lg px-3 py-2 transition-opacity hover:opacity-80 ${c.bg}`;
+            const cls = `flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2 transition-opacity hover:opacity-80 ${c.bg}`;
             return onSelectEvent ? (
               <button key={event.id} type="button" className={cn(cls, "cursor-pointer")} onClick={() => onSelectEvent(event.id)}>
                 {body}

@@ -22,13 +22,13 @@ export function StatCards({ items, className }: { items: StatCard[]; className?:
       {items.map((item, i) => {
         const tone = PALETTE[i % PALETTE.length];
         const card = (
-          <Card className={cn("h-full w-full py-5 shadow-none ring-0 transition-all duration-300 hover:scale-[1.03] hover:shadow-lg", tone.bg)}>
+          <Card className={cn("h-full w-full rounded-3xl py-5 shadow-none ring-0 transition-shadow duration-300 hover:shadow-md", tone.bg)}>
             <CardContent className="px-3">
               <div className="flex flex-col items-center justify-center gap-3 text-center">
                 <Art name={item.art} width={48} height={48} className="size-10 sm:size-12" />
-                <div className={cn("flex flex-col items-center gap-1", tone.text)}>
-                  <p className="text-sm font-semibold">{item.title}</p>
-                  <p className="text-xl font-bold tracking-tight">{item.value}</p>
+                <div className={cn("flex min-w-0 flex-col items-center gap-1", tone.text)}>
+                  <p className="text-sm font-semibold wrap-break-word">{item.title}</p>
+                  <p className="num text-xl font-bold tracking-tight wrap-break-word">{item.value}</p>
                   {item.hint && <p className="text-xs text-muted-foreground">{item.hint}</p>}
                 </div>
               </div>
@@ -36,7 +36,7 @@ export function StatCards({ items, className }: { items: StatCard[]; className?:
           </Card>
         );
         return item.href ? (
-          <Link key={item.title} href={item.href} className="rounded-xl">
+          <Link key={item.title} href={item.href} className="min-h-11 rounded-3xl">
             {card}
           </Link>
         ) : (

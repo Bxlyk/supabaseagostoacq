@@ -112,7 +112,7 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
   const shown = filtered.slice((current - 1) * perPage, current * perPage);
 
   return (
-    <Card className="w-full min-w-0 gap-6 rounded-md border-0 p-4 sm:p-6">
+    <Card className="w-full min-w-0 gap-6 rounded-3xl border-0 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <p>Show</p>
@@ -124,7 +124,7 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
               setPage(1);
             }}
           >
-            <SelectTrigger aria-label="Rows per page" className="w-16 cursor-pointer data-[size=default]:h-9">
+            <SelectTrigger aria-label="Rows per page" className="h-11 w-16 cursor-pointer rounded-full data-[size=default]:h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="cursor-pointer">
@@ -146,9 +146,9 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
               }}
               placeholder="Search invoices"
               aria-label="Search invoices"
-              className="h-9 pl-10"
+              className="h-11 rounded-full pl-10"
             />
-            <Search size={14} className="absolute top-2.5 left-3 text-gray-400" />
+            <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400" />
           </div>
           <Select
             value={status}
@@ -158,7 +158,7 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
               setPage(1);
             }}
           >
-            <SelectTrigger aria-label="Invoice status" className="w-32 cursor-pointer data-[size=default]:h-9">
+            <SelectTrigger aria-label="Invoice status" className="h-11 w-32 cursor-pointer rounded-full data-[size=default]:h-11">
               <SelectValue>{(v: string) => label(v)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -172,8 +172,8 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
         </div>
       </div>
 
-      <div className="rounded-md border">
-        <Table>
+      <div className="overflow-x-auto rounded-md border">
+        <Table className="min-w-[44rem]">
           <TableHeader>
             <TableRow className="hover:bg-transparent!">
               <TableHead>ID</TableHead>
