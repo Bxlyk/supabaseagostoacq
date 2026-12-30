@@ -196,7 +196,10 @@
       "http://localhost:3100/auth/callback",
       "http://localhost:3100/auth/callback?next=/reset-password",
       "http://localhost:3000/auth/invite",
-      "http://localhost:3100/auth/invite"
+      "http://localhost:3100/auth/invite",
+      "https://agosto-acq.vercel.app/auth/callback",
+      "https://agosto-acq.vercel.app/auth/callback?next=/reset-password",
+      "https://agosto-acq.vercel.app/auth/invite"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
