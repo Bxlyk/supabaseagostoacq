@@ -15,7 +15,7 @@ export default async function SeekerChatPage() {
   if (error || !threadId) {
     return (
       <>
-        <h1 className="sr-only">Chat with Bria</h1>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Chat with Bria</h1>
         <LoadError message="Could not open your conversation. Try again shortly." />
       </>
     );
@@ -30,8 +30,6 @@ export default async function SeekerChatPage() {
     .order("created_at", { ascending: true });
 
   return (
-    <>
-      <h1 className="sr-only">Chat with Bria</h1>
     <ChatThread
       threadId={threadId}
       fill
@@ -43,6 +41,5 @@ export default async function SeekerChatPage() {
         createdAt: row.created_at,
       }))}
     />
-    </>
   );
 }
