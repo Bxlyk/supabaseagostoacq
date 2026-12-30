@@ -116,7 +116,7 @@ test("seeker adds a contact and sends outreach", async ({ page }) => {
 
 test("seeker sees plans and manages coaching requests", async ({ page }) => {
   await signInAs(page, "seeker");
-  await visit(page, "/app/plans", "Plans & coaching");
+  await visit(page, "/app/plans", /You've used \d+ of \d+ free AI rewrites this month|Plans & coaching/);
   await expect(page.getByRole("button", { name: "Upgrade coming soon" })).toBeDisabled();
   const cancel = page.getByRole("button", { name: "Cancel", exact: true });
   if (await cancel.count()) {

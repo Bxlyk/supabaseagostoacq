@@ -37,14 +37,14 @@ export default function InterviewTracker({ interviews }: { interviews: Interview
     const s = seconds % 60;
 
     return (
-        <Card className="flex h-full flex-col gap-4 rounded-2xl p-5">
+        <Card className="flex h-full flex-col gap-4 rounded-3xl p-5">
             <div className="flex items-center justify-between">
                 <p className="text-base font-medium text-foreground">Interviews today</p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-(--hr-accent) p-4 text-zinc-900">
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-(--hr-accent) p-4 text-zinc-900">
                 <div className="min-w-0">
-                    <p className="truncate text-xs text-zinc-600">
+                    <p className="wrap-break-word text-xs text-zinc-600">
                         {next
                             ? `Next · ${next.title} · ${next.candidate}`
                             : !interviews.length
@@ -83,7 +83,7 @@ export default function InterviewTracker({ interviews }: { interviews: Interview
                             <Icon size={16} className="text-foreground" />
                         </span>
                         <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-foreground">{q.title} · {q.candidate}</p>
+                            <p className="wrap-break-word text-sm font-medium text-foreground">{q.title} · {q.candidate}</p>
                             <p className="text-xs text-muted-foreground">{range(q)}</p>
                         </div>
                     </div>

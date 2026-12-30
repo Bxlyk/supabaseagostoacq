@@ -47,8 +47,8 @@ function TonePicker({ value, onChange }: { value: string; onChange: (tone: strin
       <span className="text-sm font-medium">Tone</span>
       <div role="radiogroup" aria-label="Tone" className="flex flex-wrap gap-3">
         {TONES.map((tone) => (
-          <button key={tone.id} type="button" role="radio" aria-checked={value === tone.id} onClick={() => onChange(tone.id)} className="flex cursor-pointer items-center gap-2 text-sm">
-            <span className={cn("flex size-7 items-center justify-center rounded-full", dotClasses[tone.color])}>
+          <button key={tone.id} type="button" role="radio" aria-checked={value === tone.id} onClick={() => onChange(tone.id)} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-sm">
+            <span className={cn("flex size-8 items-center justify-center rounded-full", dotClasses[tone.color])}>
               {value === tone.id && <Check size={18} className="text-white" />}
             </span>
             {tone.label}

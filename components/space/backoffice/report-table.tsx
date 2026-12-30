@@ -44,7 +44,7 @@ export function ReportTable({ id, title, description, columns, rows, csv }: { id
               {cell.text}
             </Link>
           ) : (
-            <span className="whitespace-nowrap">{cell.text}</span>
+            <span className="whitespace-nowrap max-lg:whitespace-normal max-lg:wrap-break-word">{cell.text}</span>
           );
         },
       }))}
@@ -71,13 +71,13 @@ export function RangePicker({ from, to, base }: { from: string; to: string; base
         if (start && end) go(start, end);
       }}
     >
-      <Input type="date" aria-label="From" value={start} onChange={(e) => setStart(e.target.value)} className="h-9 w-36 bg-background" />
+      <Input type="date" aria-label="From" value={start} onChange={(e) => setStart(e.target.value)} className="h-11 w-36 rounded-full bg-background" />
       <span className="text-sm text-muted-foreground">to</span>
-      <Input type="date" aria-label="To" value={end} onChange={(e) => setEnd(e.target.value)} className="h-9 w-36 bg-background" />
-      <Button type="submit" variant="outline" disabled={!start || !end} className="h-9 cursor-pointer rounded-full px-4">
+      <Input type="date" aria-label="To" value={end} onChange={(e) => setEnd(e.target.value)} className="h-11 w-36 rounded-full bg-background" />
+      <Button type="submit" variant="outline" disabled={!start || !end} className="h-11 cursor-pointer rounded-full px-4">
         Apply
       </Button>
-      <Button type="button" variant={all ? "default" : "ghost"} onClick={() => go("all", "all")} className="h-9 cursor-pointer rounded-full px-4">
+      <Button type="button" variant={all ? "default" : "ghost"} onClick={() => go("all", "all")} className="h-11 cursor-pointer rounded-full px-4">
         All time
       </Button>
     </form>

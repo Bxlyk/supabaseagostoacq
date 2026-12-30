@@ -49,7 +49,7 @@ function Rings({ formats }: { formats: Format[] }) {
 export default function WorkingFormat({ split }: { split: JobTypeSplit }) {
     const formats = formatsFor(split);
     return (
-        <Card className="flex h-full flex-col gap-4 rounded-2xl p-5">
+        <Card className="flex h-full flex-col gap-4 rounded-3xl p-5">
             <div className="flex items-center justify-between">
                 <p className="text-base font-medium text-foreground">Job types</p>
             </div>

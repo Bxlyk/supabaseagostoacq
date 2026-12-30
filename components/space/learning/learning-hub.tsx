@@ -15,8 +15,8 @@ export function LearningHub({ courses }: { courses: (Course & { kindId: string }
   const shown = courses.filter((c) => (kind === "all" || c.kindId === kind) && (!q || `${c.title} ${c.summary ?? ""} ${c.tags.join(" ")}`.toLowerCase().includes(q)));
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchInput value={query} onChange={setQuery} label="Search lessons" />
+      <div className="flex flex-col gap-3">
+        <SearchInput value={query} onChange={setQuery} label="Search lessons" className="sm:w-full" />
         <PillTabs label="Type" value={kind} onChange={setKind} items={[{ value: "all", label: "All" }, ...LEARNING_KINDS.filter((k) => courses.some((c) => c.kindId === k.value)).map((k) => ({ value: k.value, label: `${kindLabel(k.value)}s` }))]} />
       </div>
       {shown.length === 0 && <p className="text-sm text-muted-foreground">Nothing matches your search.</p>}

@@ -51,7 +51,7 @@ export function ForgotPasswordForm({ expired }: { expired: boolean }) {
 
           {state.message ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted p-6 text-center">
-              <MailCheck className="size-6 text-mint" />
+              <MailCheck className="size-6 text-mint-ink" />
               <p role="status" className="text-sm text-foreground">
                 {state.message}
               </p>

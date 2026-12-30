@@ -43,7 +43,7 @@ export default function FileUploadCompactInput() {
               size="icon"
               variant="ghost"
               aria-label="Remove file"
-              className="size-8 shrink-0 cursor-pointer"
+              className="size-8 shrink-0 cursor-pointer max-lg:size-11"
               onClick={() => setFile(null)}
             >
               <X className="size-4" />

@@ -29,6 +29,8 @@ export function ChatThread({
   subtitle = "Direct messages stay in this thread.",
   headingLevel = 1,
   headerAction,
+  fill = false,
+  className,
 }: {
   threadId: string;
   initialMessages: ChatLine[];
@@ -37,6 +39,8 @@ export function ChatThread({
   subtitle?: string;
   headingLevel?: 1 | 2;
   headerAction?: ReactNode;
+  fill?: boolean;
+  className?: string;
 }) {
   const router = useRouter();
   const Heading = headingLevel === 1 ? "h1" : "h2";
@@ -84,7 +88,7 @@ export function ChatThread({
   };
 
   return (
-    <div className="flex min-h-[28rem] flex-col overflow-hidden rounded-3xl border border-border bg-card">
+    <div className={cn("flex flex-col overflow-hidden rounded-3xl border border-border bg-card", fill ? "h-[calc(100svh-16rem)] min-h-[28rem] lg:h-[calc(100svh-9rem)]" : "min-h-[28rem]", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0">
           <Heading className="text-xl font-semibold wrap-break-word">{title}</Heading>
@@ -92,16 +96,16 @@ export function ChatThread({
         </div>
         {headerAction}
       </div>
-      <ScrollArea className="h-[min(28rem,50svh)] flex-1">
+      <ScrollArea className={fill ? "min-h-0 flex-1" : "h-[min(28rem,50svh)] flex-1"}>
         <div className="flex flex-col gap-4 px-5 py-5">
           {messages.length === 0 && <p className="text-sm text-muted-foreground">{emptyHint}</p>}
           {messages.map((message) => (
             <div key={message.id} className={cn("flex", message.mine ? "justify-end" : "justify-start")}>
-              <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", message.mine ? "bg-blue-500/10" : "bg-muted")}>
-                {message.author && <p className="mb-0.5 text-xs font-medium text-muted-foreground">{message.author}</p>}
+              <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm", message.mine ? "bg-ink text-white" : "bg-muted")}>
+                {message.author && <p className={cn("mb-0.5 text-xs font-medium", message.mine ? "text-white/70" : "text-muted-foreground")}>{message.author}</p>}
                 <p className="whitespace-pre-wrap wrap-break-word">{message.body}</p>
                 {message.createdAt && (
-                  <p className="num mt-1 text-[11px] text-muted-foreground">{formatDateTime(message.createdAt)}</p>
+                  <p className={cn("num mt-1 text-[11px]", message.mine ? "text-white/70" : "text-muted-foreground")}>{formatDateTime(message.createdAt)}</p>
                 )}
               </div>
             </div>
@@ -122,9 +126,9 @@ export function ChatThread({
           placeholder="Type here"
           aria-label="Message"
           maxLength={5000}
-          className="rounded-full border-0 shadow-none"
+          className="h-11 rounded-full border-0 shadow-none"
         />
-        <Button type="submit" size="icon" disabled={pending} className="rounded-full" aria-label="Send">
+        <Button type="submit" size="icon" disabled={pending} className="size-11 rounded-full" aria-label="Send">
           <Send />
         </Button>
       </form>

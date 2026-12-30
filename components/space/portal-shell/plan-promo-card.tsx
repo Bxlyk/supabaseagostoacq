@@ -27,7 +27,7 @@ export function PlanPromoCard({
         <CardDescription className="text-sm text-foreground">{body}</CardDescription>
       </CardHeader>
       <CardContent className="px-4">
-        <Button nativeButton={false} render={<Link href={href} />} className="rounded-full">
+        <Button nativeButton={false} render={<Link href={href} />} className="h-10 w-full rounded-full">
           {cta}
         </Button>
       </CardContent>

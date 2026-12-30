@@ -28,7 +28,7 @@ export function CandidateCard({
 }) {
   return (
     <div className="w-full shrink-0 lg:w-92">
-      <div className="overflow-hidden rounded-xl border border-border bg-card lg:sticky lg:top-6">
+        <div className="overflow-hidden rounded-3xl border border-border bg-card lg:sticky lg:top-6">
         <div className="relative h-24 w-full bg-linear-to-r from-teal-400 via-sky-400 to-blue-500">
           <div className="absolute top-4 right-4 flex items-center gap-1.5">
             <Badge className="h-7 gap-1.5 rounded-full bg-background px-3 py-1 text-foreground">

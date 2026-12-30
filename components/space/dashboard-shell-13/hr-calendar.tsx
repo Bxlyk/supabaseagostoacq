@@ -234,7 +234,7 @@ function AddEventForm({
       <button
         type="submit"
         disabled={!applicationId || chosenStart === null || pending}
-        className="mt-1 flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900"
+        className="mt-1 flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 lg:h-9 dark:bg-white dark:text-zinc-900"
       >
         <Plus size={15} />
         Add to schedule
@@ -291,7 +291,7 @@ export default function HRCalendar({ weekStart, todayIndex, schedule, schedulabl
   const nextEvent = dayEvents.find((e) => e.id === nextId);
 
   return (
-    <Card className="flex h-full flex-col gap-4 rounded-2xl p-5">
+    <Card className="flex h-full flex-col gap-4 rounded-3xl p-5">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-base font-medium text-foreground">Hiring schedule</p>
@@ -307,7 +307,7 @@ export default function HRCalendar({ weekStart, todayIndex, schedule, schedulabl
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter events"
               aria-label="Filter events"
-              className="h-8 w-36 rounded-full"
+              className="h-11 w-36 rounded-full lg:h-8"
               autoFocus
             />
           )}
@@ -318,14 +318,14 @@ export default function HRCalendar({ weekStart, todayIndex, schedule, schedulabl
               setQuery("");
             }}
             aria-pressed={searching}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground lg:size-8"
             aria-label="Search"
           >
             <Search size={16} />
           </button>
           <Popover open={adding} onOpenChange={setAdding}>
             <PopoverTrigger
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground lg:size-8"
               aria-label="Schedule an interview"
             >
               <Plus size={16} />
@@ -350,7 +350,7 @@ export default function HRCalendar({ weekStart, todayIndex, schedule, schedulabl
             type="button"
             onClick={() => downloadIcs(events)}
             disabled={events.length === 0}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 lg:size-8"
             aria-label="Export week to calendar"
           >
             <Download size={16} />
@@ -478,11 +478,11 @@ export default function HRCalendar({ weekStart, todayIndex, schedule, schedulabl
                         }}
                       >
                         <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 truncate text-xs font-semibold">
+                          <p className="flex items-center gap-1.5 wrap-break-word text-xs font-semibold">
                             {isNext && <span className="rounded-full bg-zinc-900 px-1.5 text-[9px] font-semibold uppercase leading-4 text-white">Next</span>}
                             {e.title}
                           </p>
-                          <p className={cn("truncate text-[11px]", isNext ? "text-zinc-600" : "text-muted-foreground")}>
+                          <p className={cn("wrap-break-word text-[11px]", isNext ? "text-zinc-600" : "text-muted-foreground")}>
                             {fmt(e.startHour)} – {fmt(e.endHour)}
                             {e.note && ` · ${e.note}`}
                           </p>

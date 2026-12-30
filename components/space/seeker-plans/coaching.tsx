@@ -44,7 +44,7 @@ export function Coaching({ packages, sessions }: { packages: CoachingPackage[]; 
                 {p.description && <p className="text-sm text-muted-foreground">{p.description}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
-                <ActionButton className="bg-mint text-white hover:bg-mint/90" disabled={open} onClick={() => setBooking(p)}>
+                <ActionButton disabled={open} onClick={() => setBooking(p)}>
                   {open ? "Requested" : "Request a session"}
                 </ActionButton>
                 <LinkButton href="/app/chat" variant="outline">

@@ -34,8 +34,8 @@ export function ReviewsTable({ reviews }: { reviews: ReviewRow[] }) {
         { id: "decision", header: "Decision", cell: (r) => <StatusBadge status={r.decision} /> },
         { id: "submitted", header: "Submitted", cell: (r) => formatDate(r.submittedAt) },
         { id: "reviewed", header: "Reviewed", cell: (r) => formatDate(r.reviewedAt) },
-        { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-56 truncate text-muted-foreground">{r.clientNote ?? "—"}</span> },
-        { id: "action", header: "Action", cell: (r) => <Link href={`/staff/reviews/${r.id}`} aria-label={`Open review for ${r.name}`} className="inline-flex p-1"><Eye size={16} /></Link> },
+        { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-56 wrap-break-word text-muted-foreground max-lg:max-w-36">{r.clientNote ?? "—"}</span> },
+        { id: "action", header: "Action", cell: (r) => <Link href={`/staff/reviews/${r.id}`} aria-label={`Open review for ${r.name}`} className="inline-flex size-11 items-center justify-center lg:size-8"><Eye size={16} /></Link> },
       ]}
     />
   );

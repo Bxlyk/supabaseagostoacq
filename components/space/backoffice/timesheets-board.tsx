@@ -44,9 +44,9 @@ export function TimesheetsBoard({ placements, sheets, billable, thisWeek, isAdmi
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       {billable.length > 0 && (
-        <Panel title="Ready to bill" eyebrow="Approved weeks">
+        <Panel title="Ready to bill" eyebrow="Approved weeks" className="max-lg:gap-3 max-lg:p-4">
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {billable.map((b) => (
               <li key={b.clientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
@@ -99,7 +99,7 @@ export function TimesheetsBoard({ placements, sheets, billable, thisWeek, isAdmi
           { id: "week", header: "Week of", cell: (r) => <span className="whitespace-nowrap">{formatDate(r.weekStart)}</span> },
           { id: "hours", header: "Hours", cell: (r) => <span className="num">{r.hours}</span> },
           { id: "status", header: "Status", cell: (r) => <StatusBadge status={r.status} /> },
-          { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-48 truncate text-muted-foreground">{r.clientNote ?? "—"}</span> },
+          { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-48 wrap-break-word text-muted-foreground">{r.clientNote ?? "—"}</span> },
           {
             id: "action",
             header: "Action",

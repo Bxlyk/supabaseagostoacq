@@ -55,7 +55,7 @@ const NotificationDropdown = ({
   return (
     <div className="flex items-center justify-center">
       <DropdownMenu defaultOpen={defaultOpen}>
-        <DropdownMenuTrigger>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}>{trigger}</DropdownMenuTrigger>
 
         <DropdownMenuContent
           align={align}
@@ -110,7 +110,7 @@ const NotificationDropdown = ({
           {unreadCount > 0 && (
             <div className="mx-1.5 my-1 p-2">
               <Button
-                className="rounded-xl w-full cursor-pointer h-9 hover:bg-primary/80"
+                className="h-11 w-full cursor-pointer rounded-xl hover:bg-primary/80 lg:h-9"
                 disabled={pending}
                 onClick={() => startTransition(async () => void (await markNotificationsRead()))}
               >

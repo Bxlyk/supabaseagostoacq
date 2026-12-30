@@ -38,6 +38,8 @@ export type SeekerHomeData = {
   reviewing: number;
   interviews: number;
   resumeScore: number | null;
+  weeklyApplied: number;
+  weeklyGoal: number;
   matches: HomeMatch[];
   nextInterview: HomeInterview | null;
 };
@@ -54,7 +56,7 @@ export async function loadSeekerHome(fullName: string | null): Promise<SeekerHom
   const [plan, progress, applications, matches, interview] = await Promise.all([
     supabase.from("search_plans").select("target_title, stage, checklist").maybeSingle(),
     supabase.schema("api").rpc("my_search_progress"),
-    supabase.from("applications").select("status"),
+    supabase.from("applications").select("status, applied_at"),
     supabase
       .from("job_matches")
       .select("id, job_title, company, location, match_percentage, qualification_tag")
@@ -73,10 +75,13 @@ export async function loadSeekerHome(fullName: string | null): Promise<SeekerHom
   ]);
 
   const counts = { applied: 0, reviewing: 0, interviews: 0 };
+  const weekAgo = Date.now() - 7 * 86_400_000;
+  let weeklyApplied = 0;
   for (const row of applications.data ?? []) {
     if (row.status === "applied") counts.applied += 1;
     if (row.status === "reviewing") counts.reviewing += 1;
     if (row.status === "interview") counts.interviews += 1;
+    if (row.applied_at && Date.parse(row.applied_at) >= weekAgo) weeklyApplied += 1;
   }
 
   const progressRow = progress.data?.[0];
@@ -111,6 +116,8 @@ export async function loadSeekerHome(fullName: string | null): Promise<SeekerHom
     reviewing: counts.reviewing,
     interviews: progressRow?.interviews_upcoming ?? counts.interviews,
     resumeScore: progressRow?.primary_resume_score ?? null,
+    weeklyApplied,
+    weeklyGoal: 5,
     matches: (matches.data ?? []).map((m) => ({
       id: m.id,
       title: m.job_title,

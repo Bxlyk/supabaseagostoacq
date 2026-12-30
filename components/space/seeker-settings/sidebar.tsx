@@ -30,8 +30,8 @@ export function SeekerSettingsSidebar({ data }: { data: SeekerSettingsData }) {
 
   return (
     <div className="w-full shrink-0 lg:w-92">
-      <div className="overflow-hidden rounded-xl border border-border bg-card lg:sticky lg:top-6">
-        <div className="relative h-24 w-full bg-linear-to-r from-mint via-sky-400 to-brand" />
+      <div className="overflow-hidden rounded-3xl border border-border bg-card lg:sticky lg:top-6">
+        <div className="relative h-24 w-full bg-ink" />
 
         <div className="relative flex flex-col gap-5 px-5 pt-13 pb-5">
           <div className="absolute -top-11 left-5 flex size-22 items-center justify-center overflow-hidden rounded-full border-[3px] border-background bg-ink text-2xl font-medium text-white">

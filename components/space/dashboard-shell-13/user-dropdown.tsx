@@ -59,7 +59,7 @@ const UserDropdown = ({ trigger, user, defaultOpen, align = "end" }: Props) => {
   return (
     <div className="flex items-center justify-center">
       <DropdownMenu defaultOpen={defaultOpen}>
-        <DropdownMenuTrigger>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label="Account menu">{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent
           align={align}
           className="w-3xs rounded-2xl data-open:slide-in-from-bottom-20! data-closed:slide-out-to-bottom-20 data-open:fade-in-0 data-closed:fade-out-0 data-closed:zoom-out-100 duration-400"

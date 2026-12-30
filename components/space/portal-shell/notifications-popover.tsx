@@ -46,7 +46,7 @@ export function NotificationsPopover({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="outline" size="icon" className="relative cursor-pointer rounded-full" />}
+        render={<Button variant="outline" size="icon" className="relative size-11 cursor-pointer rounded-full lg:size-10" />}
       >
         <BellIcon className="h-4 w-4" />
         {unreadCount > 0 && (
@@ -78,7 +78,7 @@ export function NotificationsPopover({
         </div>
         <Tabs defaultValue="all" className="gap-0">
           <div className="border-b px-4 py-2">
-            <TabsList className="h-8 w-full">
+            <TabsList className="h-11 w-full lg:h-8">
               <TabsTrigger value="all" className="flex-1 text-xs">
                 All
               </TabsTrigger>

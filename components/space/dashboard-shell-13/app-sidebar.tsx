@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Sidebar,
@@ -17,7 +18,6 @@ import { SiteHeader } from "@/components/space/dashboard-shell-13/site-header";
 import type { ShellNotification, ShellUser } from "@/components/space/dashboard-shell-13/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "@/components/brand-mark";
 
 type AppSidebarProps = {
   user: ShellUser;
@@ -38,9 +38,15 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
           <SidebarHeader className="py-0 px-4">
             <SidebarMenu>
               <SidebarMenuItem>
-                <Link href={homeHref} className="flex h-10 w-full items-center gap-2.5">
-                  <BrandMark />
-                  <span className="font-heading text-lg font-semibold text-foreground">Agosto ACQ</span>
+                <Link href={homeHref} className="relative block h-[4.5rem] w-full overflow-hidden px-1" aria-label="Agosto ACQ home">
+                  <Image
+                    src="/brand/agosto-acquisitions-wordmark.png"
+                    alt="Agosto Acquisitions"
+                    fill
+                    sizes="220px"
+                    className="object-cover object-[center_48%]"
+                    priority
+                  />
                 </Link>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -55,7 +61,7 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
             </ScrollArea>
             {/* card */}
             <div className="pt-4 px-4">
-              <Card className="shadow-none ring-0 bg-blue-500/10 px-4 py-6">
+              <Card className="rounded-3xl bg-ink/5 px-4 py-6 shadow-none ring-0">
                 <CardContent className="p-0 flex flex-col gap-3 items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element -- Space CDN art */}
                   <img
@@ -74,7 +80,7 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
                       href={promo.href}
                       className={cn(
                         buttonVariants(),
-                        "w-fit px-4 py-2 shadow-none cursor-pointer rounded-xl bg-blue-500 font-medium hover:bg-blue-500/80 h-9",
+                        "h-11 w-fit cursor-pointer rounded-full bg-ink px-4 py-2 font-medium text-white shadow-none hover:bg-ink/90",
                       )}
                     >
                       {promo.cta}

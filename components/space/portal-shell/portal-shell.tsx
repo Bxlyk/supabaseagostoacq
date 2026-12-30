@@ -48,7 +48,7 @@ export function PortalShell({
         />
 
         <header className="relative flex items-center justify-between gap-3 px-5 pt-5 lg:absolute lg:top-0 lg:right-0 lg:z-10 lg:px-10 lg:pt-8">
-          <Link href={rootHref} className="flex items-center gap-2 lg:hidden" aria-label="Home">
+          <Link href={rootHref} className="flex size-11 items-center justify-center lg:hidden" aria-label="Home">
             <BrandMark className="size-8" />
           </Link>
           <div className="ml-auto flex items-center gap-3">
@@ -59,7 +59,7 @@ export function PortalShell({
           </div>
         </header>
 
-        <main className="relative flex-1 px-5 pt-5 pb-44 lg:px-10 lg:pt-8 lg:pb-24">{children}</main>
+        <main className="relative flex-1 px-5 pt-5 pb-52 lg:px-10 lg:pt-8 lg:pb-28">{children}</main>
       </div>
 
       <BottomNav items={nav} rootHref={rootHref} />

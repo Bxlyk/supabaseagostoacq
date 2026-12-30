@@ -114,7 +114,7 @@ export function TextField({ label, hint, className, ...props }: FieldProps & Com
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={props.id ?? id}>{label}</Label>
-      <Input id={id} {...props} className="h-10" />
+      <Input id={id} {...props} className="h-11 rounded-full" />
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -142,7 +142,7 @@ export function SelectField({
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={props.id ?? id}>{label}</Label>
-      <NativeSelect id={id} {...props} className="w-full [&_select]:h-10">
+      <NativeSelect id={id} {...props} className="w-full [&_select]:h-11 [&_select]:rounded-full">
         {options.map((option) => {
           const o = typeof option === "string" ? { value: option, label: option } : option;
           return (

@@ -14,7 +14,7 @@ export default function BackOfficeHome({ data, role }: { data: BackOfficeHomeDat
     return (
         // --hr-accent is the single highlight colour (cards, today marker); change it here to retheme the shell
         <div
-            className="w-full contain-layout max-w-7xl mx-auto p-6 [--hr-accent:var(--color-teal-100)] [--hr-accent-strong:var(--color-teal-400)] dark:[--hr-accent:var(--color-teal-200)] dark:[--hr-accent-strong:var(--color-teal-300)]"
+            className="contain-layout mx-auto w-full max-w-7xl p-4 md:p-6 [--hr-accent:var(--color-teal-100)] [--hr-accent-strong:var(--color-teal-400)] dark:[--hr-accent:var(--color-teal-200)] dark:[--hr-accent-strong:var(--color-teal-300)]"
             id="dashboard-shell-13"
         >
             <div className="grid grid-cols-12 gap-4">

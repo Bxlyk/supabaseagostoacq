@@ -40,7 +40,7 @@ export default function WorkActivity({ counts, total }: { counts: number[][]; to
     const entered = useEntered();
 
     return (
-        <Card className="flex h-full flex-col gap-5 rounded-2xl p-5">
+        <Card className="flex h-full flex-col gap-5 rounded-3xl p-5">
             <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <p className="text-base font-medium text-foreground">Chat activity</p>

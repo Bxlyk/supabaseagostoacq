@@ -74,7 +74,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
                 key={a.id}
                 href={`/admin/reports?${reportSearch({ area: a.id, ...range })}`}
                 aria-current={a.id === area.id ? "page" : undefined}
-                className={cn("rounded-full border px-4 py-1.5 text-sm font-medium", a.id === area.id ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-foreground")}
+                className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", a.id === area.id ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-foreground")}
               >
                 {a.title}
               </Link>

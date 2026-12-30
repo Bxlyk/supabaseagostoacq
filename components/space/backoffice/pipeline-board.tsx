@@ -33,7 +33,7 @@ const COLUMNS: KanbanColumnDef[] = [
   { id: "reviewing", title: "Reviewing", icon: Eye, iconClassName: "text-brand" },
   { id: "interview", title: "Interview", icon: CalendarCheck, iconClassName: "text-chart-4" },
   { id: "offer", title: "Offer", icon: FileSignature, iconClassName: "text-sky-500" },
-  { id: "hired", title: "Hired", icon: CircleCheck, iconClassName: "text-mint", droppable: false },
+  { id: "hired", title: "Hired", icon: CircleCheck, iconClassName: "text-mint-ink", droppable: false },
 ];
 
 export function PipelineBoard({ cards, initialJob }: { cards: PipelineCard[]; initialJob?: string }) {
@@ -110,8 +110,8 @@ export function PipelineBoard({ cards, initialJob }: { cards: PipelineCard[]; in
             <li key={c.id}>
               <Link href={`/staff/pipeline/${c.id}`} className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3">
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{c.name} · {c.code}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{c.title} · {c.company}</span>
+                  <span className="block wrap-break-word text-sm font-medium">{c.name} · {c.code}</span>
+                  <span className="block wrap-break-word text-xs text-muted-foreground">{c.title} · {c.company}</span>
                 </span>
                 <StatusBadge status={c.status} />
               </Link>

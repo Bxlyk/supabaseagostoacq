@@ -6,9 +6,9 @@ import { loadHireCandidates, loadPlacements } from "@/lib/data/backoffice";
 import { formatDate, formatMoney } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader } from "@/components/app-shell/page-header";
 import { HireForm } from "@/app/admin/hires/hire-form";
 import { PlacementStatusForm } from "@/app/admin/hires/placement-status-form";
+import { BackOfficePage } from "@/components/space/backoffice/page";
 import { LoadError } from "@/components/space/kit/page";
 
 export const metadata: Metadata = { title: "Mark as hired" };
@@ -30,21 +30,19 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
     .slice(0, 25);
 
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-6">
-      <PageHeader
-        title="Mark as hired"
-        description={
-          query
-            ? `Showing matches for "${query}".`
-            : "One step updates the application, placement, job order openings, invoice and employer notice."
-        }
-      />
-
+    <BackOfficePage
+      title="Mark as hired"
+      description={
+        query
+          ? `Showing matches for "${query}".`
+          : "One step updates the application, placement, job order openings, invoice and employer notice."
+      }
+    >
       <LoadError message={!candidates.ok ? candidates.error : !placements.ok ? placements.error : null} />
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Ready to hire</h2>
         {readyApps.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+          <div className="rounded-3xl border border-dashed border-border p-8 text-center text-muted-foreground">
             {query ? "No candidates match that search." : "No candidates in review, interview or offer on an Agosto job order."}
           </div>
         )}
@@ -52,7 +50,7 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
           const job = app.job;
           const full = job ? job.openings_filled >= job.openings : false;
           return (
-            <details key={app.id} className="group rounded-2xl border border-border bg-card">
+            <details key={app.id} className="group rounded-3xl border border-border bg-card">
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5">
                 <div className="flex flex-col gap-0.5">
                   <span className="font-medium">
@@ -86,8 +84,9 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
 
       <section className="mt-12 flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Recent placements</h2>
-        <div className="overflow-hidden rounded-2xl border border-border">
-          <Table>
+        <p className="text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
+        <div className="overflow-x-auto rounded-3xl border border-border">
+          <Table className="min-w-[40rem]">
             <TableHeader>
               <TableRow>
                 <TableHead>Candidate</TableHead>
@@ -130,6 +129,6 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
           </Table>
         </div>
       </section>
-    </div>
+    </BackOfficePage>
   );
 }

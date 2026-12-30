@@ -24,8 +24,8 @@ export function SeekerSettings({ data }: { data: SeekerSettingsData }) {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-medium tracking-tight text-foreground md:text-3xl">Settings</h1>
-        <p className="text-base text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">Settings</h1>
+        <p className="text-muted-foreground">
           Manage your profile and what you&apos;re looking for. Employers only ever see your candidate code.
         </p>
       </div>
@@ -33,7 +33,7 @@ export function SeekerSettings({ data }: { data: SeekerSettingsData }) {
       <div className="flex w-full flex-col gap-6 lg:flex-row">
         <SeekerSettingsSidebar data={data} />
 
-        <div className="w-full min-w-0 flex-1 self-start overflow-hidden rounded-xl border border-border bg-card">
+        <div className="w-full min-w-0 flex-1 self-start overflow-hidden rounded-3xl border border-border bg-card">
           <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabId)} className="flex flex-col gap-0">
             <div className="scrollbar-none w-full touch-pan-x overflow-x-auto border-b border-border">
               <TabsList

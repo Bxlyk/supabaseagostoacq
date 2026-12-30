@@ -3,7 +3,7 @@
 import { LinkButton } from "@/components/space/kit/link-button";
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, Mic, Minus, Plus, RotateCcw, Sparkles, Square } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Lock, Mic, Minus, Plus, RotateCcw, Sparkles, Square } from "lucide-react";
 import { deleteMockInterview, finishMockInterview, saveInterviewAnswer } from "@/lib/actions/seeker-tools";
 import { gradeInterviewAnswer, type AnswerFeedbackResult } from "@/lib/actions/seeker-workspace";
 import { formatDate } from "@/lib/format";
@@ -25,7 +25,7 @@ function AnswerFeedback({ feedback }: { feedback: NonNullable<PracticeAnswer["fe
       {feedback.feedback && <p>{feedback.feedback}</p>}
       {feedback.strengths.map((s) => (
         <p key={s} className="flex gap-2">
-          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint" />
+          <Plus className="mt-0.5 size-4 shrink-0 rounded-full bg-mint/15 p-0.5 text-mint-ink" />
           {s}
         </p>
       ))}
@@ -40,7 +40,7 @@ function AnswerFeedback({ feedback }: { feedback: NonNullable<PracticeAnswer["fe
 }
 
 function ScoreChip({ score }: { score: number }) {
-  return <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm text-[#04855f]">{score} / 100</span>;
+  return <span className="num rounded-full bg-mint/10 px-3 py-1 text-sm text-mint-ink">{score} / 100</span>;
 }
 
 export function InterviewSession({ session, answers: loaded, past }: { session: PracticeSession; answers: PracticeAnswer[]; past: PracticeSession[] }) {
@@ -48,12 +48,16 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
   const [graded, setGraded] = useState<Record<string, AnswerFeedbackResult>>({});
   const answers = loaded.map((a) => (graded[a.id] ? { ...a, graded: true, score: graded[a.id].score, feedback: graded[a.id] } : a));
   const finished = session.status !== "in_progress";
-  const firstOpen = Math.max(0, answers.findIndex((a) => !a.answer.trim()));
-  const [index, setIndex] = useState(firstOpen);
+  const firstOpen = answers.findIndex((a) => !a.graded);
+  const [index, setIndex] = useState(firstOpen < 0 ? 0 : firstOpen);
   const [direction, setDirection] = useState(1);
   const [drafts, setDrafts] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
   const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(answers.map((a) => [a.id, a.answer])));
   const current = answers[index];
+  const previousFeedback = answers
+    .slice(0, index)
+    .reverse()
+    .find((answer) => answer.graded && answer.feedback);
 
   const dictation = useDictation(
     (text) => {
@@ -122,10 +126,12 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <PageHeading
         back={{ href: "/app/practice", label: "Practice" }}
-        eyebrow={`Mock interview · ${session.roleTitle}`}
+        backClassName={finished ? undefined : "max-lg:hidden"}
+        className={finished ? undefined : "max-lg:gap-2"}
+        eyebrow={<span className="num text-xs tracking-widest uppercase">Mock interview · {session.roleTitle}</span>}
         title={finished ? "Your feedback" : `Question ${index + 1} of ${answers.length}`}
         actions={
           finished ? (
@@ -141,8 +147,8 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
       {!finished && <StepProgress states={answered} current={index} />}
       <FormError message={error} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           {finished ? (
             <>
               <StepDone
@@ -171,6 +177,7 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
               ))}
             </>
           ) : current ? (
+            <>
             <StepCard
               step={index + 1}
               total={answers.length}
@@ -183,19 +190,77 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
               nextDisabled={index === answers.length - 1 && !answered.some(Boolean)}
               onBack={() => go(index - 1)}
               onNext={() => (index === answers.length - 1 ? finish() : go(index + 1))}
-            >
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="answer">Your answer</Label>
+              hideMeter
+              hideActions
+            />
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!pending && !(index === answers.length - 1 && !answered.some(Boolean))) {
+                    if (index === answers.length - 1) finish();
+                    else go(index + 1);
+                  }
+                }}
+              >
+                <Label htmlFor="answer" className="text-base font-semibold">
+                  Your answer
+                </Label>
                 <Textarea
                   id="answer"
-                  rows={7}
+                  rows={4}
                   maxLength={10000}
                   disabled={current.graded}
                   value={drafts[current.id] ?? ""}
                   onChange={(event) => setDrafts((d) => ({ ...d, [current.id]: event.target.value }))}
                   placeholder="Tell the story in a few sentences."
-                  className="min-h-36 rounded-lg border-border bg-transparent shadow-none focus-visible:ring-1"
+                  className="min-h-20 rounded-3xl border-border bg-card px-4 py-3 shadow-none focus-visible:ring-1 sm:min-h-36"
                 />
+                {!current.graded && (
+                  <div className="flex flex-wrap items-center gap-2 max-lg:pr-16">
+                    {index > 0 && (
+                      <Button type="button" variant="outline" onClick={() => go(index - 1)} disabled={pending} className="h-11 cursor-pointer rounded-full px-5">
+                        <ArrowLeft className="size-3.5" />
+                        Back
+                      </Button>
+                    )}
+                    {dictation.supported && (
+                      <Button
+                        type="button"
+                        variant={dictation.listening ? "destructive" : "outline"}
+                        onClick={dictation.listening ? dictation.stop : dictation.start}
+                        className="h-11 w-fit cursor-pointer rounded-full px-5"
+                      >
+                        <Mic />
+                        {dictation.listening ? "Stop listening" : "Answer by voice"}
+                      </Button>
+                    )}
+                    <Button
+                      type="submit"
+                      disabled={pending || (index === answers.length - 1 && !answered.some(Boolean))}
+                      className="ml-auto h-11 cursor-pointer rounded-full bg-foreground px-5 text-background hover:bg-foreground/80 disabled:cursor-not-allowed"
+                    >
+                      {index === answers.length - 1 ? "Get feedback" : "Save & next"}
+                      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
+                    </Button>
+                  </div>
+                )}
+                {current.graded && (
+                  <div className="flex items-center justify-between gap-2 max-lg:pr-16">
+                    <Button type="button" variant="outline" onClick={() => go(index - 1)} disabled={index === 0 || pending} className="h-11 cursor-pointer rounded-full px-5 disabled:cursor-not-allowed">
+                      <ArrowLeft className="size-3.5" />
+                      Back
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={pending || (index === answers.length - 1 && !answered.some(Boolean))}
+                      className="h-11 cursor-pointer rounded-full bg-foreground px-5 text-background hover:bg-foreground/80 disabled:cursor-not-allowed"
+                    >
+                      {index === answers.length - 1 ? "Get feedback" : "Save & next"}
+                      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
+                    </Button>
+                  </div>
+                )}
                 {current.graded ? (
                   <div className="flex flex-col gap-3 rounded-2xl border border-border p-4" aria-live="polite">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -209,30 +274,25 @@ export function InterviewSession({ session, answers: loaded, past }: { session: 
                   </div>
                 ) : (
                   <>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {dictation.supported && (
-                        <Button
-                          type="button"
-                          variant={dictation.listening ? "destructive" : "outline"}
-                          onClick={dictation.listening ? dictation.stop : dictation.start}
-                          className="h-10 w-fit cursor-pointer rounded-full px-5"
-                        >
-                          <Mic />
-                          {dictation.listening ? "Stop listening" : "Answer by voice"}
-                        </Button>
-                      )}
-                      <ActionButton variant="outline" className="h-10" disabled={pending || !answered[index]} onClick={grade}>
-                        <Sparkles /> Score this answer
-                      </ActionButton>
-                    </div>
+                    <ActionButton variant="outline" className="h-11 w-fit" disabled={pending || !answered[index]} onClick={grade}>
+                      <Sparkles /> Score this answer
+                    </ActionButton>
                     {!dictation.supported && session.mode === "voice" && <p className="text-xs text-muted-foreground">Voice input isn&apos;t supported in this browser. Type your answer instead.</p>}
-                    <p className="text-xs text-muted-foreground">Scoring an answer locks it. Answers you skip are scored when you finish.</p>
+                    <p className="hidden text-xs text-muted-foreground sm:block">Scoring an answer locks it. Answers you skip are scored when you finish.</p>
                   </>
                 )}
-              </div>
-            </StepCard>
+              </form>
+            </>
           ) : (
             <Panel title="This session has no questions">{remove}</Panel>
+          )}
+          {previousFeedback?.feedback && (
+            <Panel
+              eyebrow={`Feedback on Q${previousFeedback.position}`}
+              action={previousFeedback.score != null ? <ScoreChip score={previousFeedback.score} /> : null}
+            >
+              <AnswerFeedback feedback={previousFeedback.feedback} />
+            </Panel>
           )}
         </div>
 

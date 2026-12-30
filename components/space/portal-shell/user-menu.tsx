@@ -62,7 +62,7 @@ export function SidebarUserMenu({ user }: { user: ShellUser }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left hover:bg-sidebar-accent" />
+            <button type="button" aria-label="Account menu" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left hover:bg-sidebar-accent" />
           }
         >
           <Avatar className="size-9">
@@ -85,8 +85,8 @@ export function HeaderUserMenu({ user }: { user: ShellUser }) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu" />}>
-          <Avatar className="size-8">
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 rounded-full lg:size-10" aria-label="Account menu" />}>
+          <Avatar className="size-9">
             <AvatarFallback>{user.initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>

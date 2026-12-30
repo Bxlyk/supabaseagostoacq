@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { SectionHeader, TabFooter } from "@/components/space/user-profile-01/shared";
 import type { AccountSettingsData } from "@/components/space/account-settings/types";
 
-const fieldClass = "h-9 dark:border-border dark:bg-background";
+const fieldClass = "h-11 lg:h-9 dark:border-border dark:bg-background";
 
 function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: ReactNode }) {
   return (
@@ -57,10 +57,10 @@ export function AccountProfileForm({ data }: { data: AccountSettingsData }) {
         </div>
       </div>
       <TabFooter note={`Signed in as ${data.roleLabel}.`}>
-        <Button type="button" variant="outline" onClick={discard} className="h-9 cursor-pointer rounded-lg px-4">
+        <Button type="button" variant="outline" onClick={discard} className="h-11 cursor-pointer rounded-lg px-4 lg:h-9">
           Discard
         </Button>
-        <Button type="submit" disabled={pending} className="h-9 cursor-pointer rounded-lg px-4 hover:bg-primary/80">
+        <Button type="submit" disabled={pending} className="h-11 cursor-pointer rounded-lg px-4 hover:bg-primary/80 lg:h-9">
           {pending ? "Saving…" : "Save changes"}
         </Button>
       </TabFooter>

@@ -22,14 +22,19 @@ export function TimesheetList({ timesheets }: { timesheets: EmployerTimesheet[] 
   const statuses = [...new Set(timesheets.map((t) => t.status))];
 
   return (
-    <div className="flex flex-col gap-6">
-      <Panel title="Waiting for your approval">
+    <div className="flex flex-col gap-4 lg:gap-6">
+      <Panel title="Waiting for your approval" className="max-lg:gap-3 max-lg:p-4">
         {waiting.length === 0 && <p className="text-sm text-muted-foreground">No timesheets need approval.</p>}
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {waiting.map((t) => (
             <li key={t.timesheet_id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border p-4">
               <div className="flex items-start justify-between gap-3">
-                <TitleCell icon={Clock} title={t.candidate_code} subtitle={`${t.job_title} · week of ${formatDate(t.week_start)}`} />
+                <div className="min-w-0">
+                  <p className="num text-sm font-semibold">{t.candidate_code}</p>
+                  <p className="text-sm wrap-break-word text-muted-foreground">
+                    {t.job_title} · week of {formatDate(t.week_start)}
+                  </p>
+                </div>
                 <span className="num shrink-0 text-lg font-semibold">{t.hours}h</span>
               </div>
               {t.notes && <p className="text-sm text-muted-foreground">{t.notes}</p>}

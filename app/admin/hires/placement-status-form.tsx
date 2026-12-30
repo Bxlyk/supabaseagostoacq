@@ -22,7 +22,7 @@ export function PlacementStatusForm({ placementId, current }: { placementId: str
         name="status"
         defaultValue={current}
         aria-label="Placement status"
-        className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
+        className="h-11 rounded-lg border border-input bg-background px-2 text-sm lg:h-8"
       >
         {PLACEMENT_STATUSES.map((s) => (
           <option key={s.value} value={s.value}>{s.label}</option>

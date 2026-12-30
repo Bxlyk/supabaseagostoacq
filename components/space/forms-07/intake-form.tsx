@@ -51,7 +51,7 @@ export function IntakeForm({
 
   return (
     <div className="w-full max-w-2xl">
-      <Card className="gap-0 rounded-2xl border border-border bg-background p-0 ring-0">
+      <Card className="gap-0 rounded-3xl border border-border bg-background p-0 ring-0">
         <CardContent className="flex flex-col gap-6 p-5 sm:p-8">
           {!done && (
             <div className="flex items-center justify-end">
@@ -136,7 +136,7 @@ export function IntakeForm({
                       setStep((s) => Math.max(1, s - 1));
                     }}
                     disabled={step === 1 || pending}
-                    className="h-10 cursor-pointer rounded-full px-6 disabled:cursor-not-allowed"
+                    className="h-11 cursor-pointer rounded-full px-6 disabled:cursor-not-allowed"
                   >
                     <ArrowLeft className="size-3.5" />
                     Back
@@ -145,7 +145,7 @@ export function IntakeForm({
                     <Button
                       type="submit"
                       disabled={!current.valid || pending}
-                      className="h-10 cursor-pointer rounded-full bg-foreground px-6 text-background hover:bg-foreground/80 disabled:cursor-not-allowed"
+                      className="h-11 cursor-pointer rounded-full bg-foreground px-6 text-background hover:bg-foreground/80 disabled:cursor-not-allowed"
                     >
                       {pending && <Loader2 className="animate-spin" />}
                       {step === total ? submitLabel : "Continue"}
