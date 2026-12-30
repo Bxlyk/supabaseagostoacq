@@ -15,6 +15,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import type { NavItem } from "@/components/space/dashboard-shell-13/nav-data";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,10 @@ import { usePathname } from "next/navigation";
 
 export function NavMain({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   // Recursive render function
   const renderItem = (item: NavItem) => {
@@ -80,7 +85,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip={item.title}
-                render={<Link href={item.href ?? "#"} />}
+                render={<Link href={item.href ?? "#"} onClick={closeMobile} />}
                 className={cn(
                   "rounded-lg text-sm px-3 py-2 h-9 max-lg:h-11",
                   isActive
@@ -126,7 +131,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
         <SidebarMenuSubItem key={item.title} className="w-full">
           <SidebarMenuSubButton
             className="w-full"
-            render={<Link href={item.href ?? "#"}>{item.title}</Link>}
+            render={<Link href={item.href ?? "#"} onClick={closeMobile}>{item.title}</Link>}
           />
         </SidebarMenuSubItem>
       );

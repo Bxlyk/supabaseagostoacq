@@ -88,8 +88,27 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
 
       <section className="mt-12 flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Recent placements</h2>
-        <p className="text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
-        <div className="overflow-x-auto rounded-3xl border border-border">
+        <div className="flex flex-col gap-3 lg:hidden">
+          {recentPlacements.length === 0 && <p className="rounded-3xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No placements yet.</p>}
+          {recentPlacements.map((p) => (
+            <article key={p.id} className="rounded-3xl border border-border bg-card p-4">
+              <Link href={`/staff/placements/${p.id}`} className="font-medium text-brand hover:underline">
+                {nameOf(p.candidate)}
+              </Link>
+              <p className="num text-xs text-muted-foreground">{p.candidate?.candidateCode}</p>
+              <p className="mt-2 text-sm">{p.jobTitle}</p>
+              <p className="text-xs text-muted-foreground">{companyOf(p.employer)}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="num">{formatDate(p.hire_date)}</span>
+                <span className="num">{p.fee_amount != null ? formatMoney(p.fee_amount) : p.bill_rate != null ? `${formatMoney(p.bill_rate)}/h` : "—"}</span>
+              </div>
+              <div className="mt-3">
+                <PlacementStatusForm key={p.status} placementId={p.id} current={p.status} />
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto rounded-3xl border border-border lg:block">
           <Table className="min-w-[40rem]">
             <TableHeader>
               <TableRow>
