@@ -29,11 +29,11 @@ type Tone = { textColor: string; bgColor: string; icon: LucideIcon };
 
 const TONES: Record<string, Tone> = {
   action: { textColor: "text-blue-500", bgColor: "bg-blue-500/10", icon: Star },
-  info: { textColor: "text-orange-400", bgColor: "bg-orange-400/10", icon: MessageCircle },
-  success: { textColor: "text-teal-400", bgColor: "bg-teal-400/10", icon: Handshake },
-  warning: { textColor: "text-red-500", bgColor: "bg-red-500/10", icon: CircleAlert },
+  info: { textColor: "text-orange-700", bgColor: "bg-orange-400/10", icon: MessageCircle },
+  success: { textColor: "text-teal-700", bgColor: "bg-teal-400/10", icon: Handshake },
+  warning: { textColor: "text-red-600", bgColor: "bg-red-500/10", icon: CircleAlert },
 };
-const DEFAULT_TONE: Tone = { textColor: "text-sky-400", bgColor: "bg-sky-400/10", icon: BellRing };
+const DEFAULT_TONE: Tone = { textColor: "text-sky-700", bgColor: "bg-sky-400/10", icon: BellRing };
 
 const timeFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 const dayFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });

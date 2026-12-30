@@ -17,6 +17,7 @@ export default function BackOfficeHome({ data, role }: { data: BackOfficeHomeDat
             className="contain-layout mx-auto w-full max-w-7xl p-4 md:p-6 [--hr-accent:var(--color-teal-100)] [--hr-accent-strong:var(--color-teal-400)] dark:[--hr-accent:var(--color-teal-200)] dark:[--hr-accent-strong:var(--color-teal-300)]"
             id="dashboard-shell-13"
         >
+            <h1 className="sr-only">{role === "admin" ? "Admin overview" : "Staff overview"}</h1>
             <div className="grid grid-cols-12 gap-4">
                 <div className="lg:col-span-9 col-span-12">
                     <HRHeader

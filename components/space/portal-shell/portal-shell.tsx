@@ -4,6 +4,7 @@ import type { NavItem } from "@/lib/navigation";
 import type { ShellData } from "@/lib/portal/shell-data";
 import { signOut } from "@/app/(auth)/actions";
 import { BrandWordmark } from "@/components/brand-mark";
+import { SkipLink } from "@/components/skip-link";
 import { BottomNav } from "@/components/space/portal-shell/bottom-nav";
 import { ChatButton } from "@/components/space/portal-shell/chat-button";
 import { HeaderChatLink } from "@/components/space/portal-shell/header-chat-link";
@@ -32,7 +33,8 @@ export function PortalShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-svh flex-1 bg-background max-lg:fixed max-lg:inset-0 max-lg:min-h-0 max-lg:overflow-hidden">
+    <div className="relative flex min-h-svh flex-1 bg-background max-lg:fixed max-lg:inset-0 max-lg:min-h-0 max-lg:overflow-hidden">
+      <SkipLink />
       <form id="portal-sign-out" action={signOut} className="hidden" />
       <PortalSidebar
         items={nav}
@@ -61,7 +63,7 @@ export function PortalShell({
           </div>
         </header>
 
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4 pb-6 lg:overflow-visible lg:px-10 lg:pt-8 lg:pb-28">{children}</main>
+        <main id="main-content" tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4 pb-6 outline-none lg:overflow-visible lg:px-10 lg:pt-8 lg:pb-28">{children}</main>
         <BottomNav items={nav} rootHref={rootHref} />
       </div>
 

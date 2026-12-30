@@ -2,7 +2,7 @@
 
 import { LinkButton } from "@/components/space/kit/link-button";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView, type Variants } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
@@ -38,14 +38,16 @@ const ROW_COUNT = 6;
 const ROTATE_MS = 1500;
 
 const EmptyStateIllustration = () => {
+  const reduceMotion = useReducedMotion();
   const [pointer, setPointer] = useState(0);
 
   useEffect(() => {
+    if (reduceMotion) return;
     const timer = setInterval(() => {
       setPointer((prev) => (prev + 1) % ROW_COUNT);
     }, ROTATE_MS);
     return () => clearInterval(timer);
-  }, []);
+  }, [reduceMotion]);
 
   const visible = [
     (pointer + ROW_COUNT - 1) % ROW_COUNT,
@@ -107,11 +109,12 @@ export function EmptyState({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
+  const reduceMotion = useReducedMotion();
 
   return (
     <div className={cn("w-full rounded-3xl border border-border bg-card", compact ? "py-8" : "py-12 sm:py-16")}>
       <div className="mx-auto w-full max-w-md px-4">
-        <motion.div ref={ref} variants={containerVariants} initial="hidden" animate={isInView ? "show" : "hidden"}>
+        <motion.div ref={ref} variants={containerVariants} initial={reduceMotion ? "show" : "hidden"} animate={isInView || reduceMotion ? "show" : "hidden"}>
           <Empty className="border-none p-0">
             <EmptyHeader className="gap-6">
               <motion.div variants={itemVariants}>
@@ -127,7 +130,7 @@ export function EmptyState({
             {action && (
               <motion.div variants={itemVariants} className="w-full">
                 <EmptyContent>
-                  <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.2, ease: EASE }} className="inline-flex">
+                  <motion.div whileHover={reduceMotion ? undefined : { scale: 1.03 }} whileTap={reduceMotion ? undefined : { scale: 0.97 }} transition={{ duration: 0.2, ease: EASE }} className="inline-flex">
                     {action.href ? (
                       <LinkButton href={action.href} className="cursor-pointer rounded-full px-4 hover:bg-primary/80">
                         {action.icon}

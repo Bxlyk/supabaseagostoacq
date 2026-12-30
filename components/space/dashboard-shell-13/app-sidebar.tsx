@@ -18,6 +18,7 @@ import { SiteHeader } from "@/components/space/dashboard-shell-13/site-header";
 import type { ShellNotification, ShellUser } from "@/components/space/dashboard-shell-13/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { BrandWordmark } from "@/components/brand-mark";
+import { SkipLink } from "@/components/skip-link";
 import { cn } from "@/lib/utils";
 
 type AppSidebarProps = {
@@ -32,7 +33,8 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
   const promo = sidebarPromo(user.role);
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="relative">
+      <SkipLink />
       <Sidebar className="py-4 px-0 bg-background">
         <div className="flex h-full min-h-0 flex-col gap-6 bg-background">
           {/* ---------------- Header ---------------- */}
@@ -100,7 +102,7 @@ const AppSidebar = ({ user, notifications, unreadCount, children }: AppSidebarPr
         <header className="sticky top-0 z-50 flex items-center border-b bg-background px-4 py-3 lg:px-6">
           <SiteHeader user={user} notifications={notifications} unreadCount={unreadCount} />
         </header>
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       </div>
     </SidebarProvider>
   );

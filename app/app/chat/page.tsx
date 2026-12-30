@@ -13,7 +13,12 @@ export default async function SeekerChatPage() {
   const { data: threadId, error } = await supabase.schema("api").rpc("ensure_my_thread");
 
   if (error || !threadId) {
-    return <LoadError message="Could not open your conversation. Try again shortly." />;
+    return (
+      <>
+        <h1 className="sr-only">Chat with Bria</h1>
+        <LoadError message="Could not open your conversation. Try again shortly." />
+      </>
+    );
   }
 
   await markThreadRead(threadId);
@@ -25,6 +30,8 @@ export default async function SeekerChatPage() {
     .order("created_at", { ascending: true });
 
   return (
+    <>
+      <h1 className="sr-only">Chat with Bria</h1>
     <ChatThread
       threadId={threadId}
       fill
@@ -36,5 +43,6 @@ export default async function SeekerChatPage() {
         createdAt: row.created_at,
       }))}
     />
+    </>
   );
 }

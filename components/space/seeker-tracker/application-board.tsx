@@ -620,7 +620,7 @@ function ApplicationDetailDialog({
         <div className="grid gap-2">
           <Label htmlFor="remind-at">Follow-up reminder</Label>
           <Input id="remind-at" type="datetime-local" value={remindAt} onChange={(event) => setRemindAt(event.target.value)} />
-          <Input value={remindNote} onChange={(event) => setRemindNote(event.target.value)} placeholder="Reminder note" />
+          <Input id="remind-note" aria-label="Reminder note" value={remindNote} onChange={(event) => setRemindNote(event.target.value)} placeholder="Reminder note" />
         </div>
         {application.reminder && (
           <p className="text-sm text-muted-foreground">

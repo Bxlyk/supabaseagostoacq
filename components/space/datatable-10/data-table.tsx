@@ -226,11 +226,11 @@ export function DataTable<T extends { id: string }>({
 }
 
 const TONES = [
-  ["text-orange-400", "bg-orange-400/20"],
-  ["text-sky-400", "bg-sky-400/20"],
-  ["text-teal-400", "bg-teal-400/20"],
-  ["text-red-500", "bg-red-500/20"],
-  ["text-blue-500", "bg-blue-500/20"],
+  ["text-orange-700", "bg-orange-400/20"],
+  ["text-sky-700", "bg-sky-400/20"],
+  ["text-teal-700", "bg-teal-400/20"],
+  ["text-red-600", "bg-red-500/20"],
+  ["text-blue-700", "bg-blue-500/20"],
 ];
 
 function toneFor(key: string) {
