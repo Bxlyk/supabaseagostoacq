@@ -13,8 +13,8 @@ export default async function EmployerTimesheetsPage() {
   const result = await loadEmployerTimesheets();
   const rows = [...(result.ok ? result.data : [])].sort((a, b) => b.week_start.localeCompare(a.week_start));
   return (
-    <div className="flex flex-col gap-4 lg:gap-6">
-      <PageHeading title="Timesheets" description="Approve weekly hours for your temp and contract placements." />
+    <div className="flex flex-col gap-3 lg:gap-6">
+      <PageHeading title="Timesheets" description="Approve weekly hours for your temp and contract placements." className="max-lg:gap-2" />
       <BillingNav current="/employer/timesheets" />
       <LoadError message={result.ok ? null : result.error} />
       {result.ok &&
