@@ -25,11 +25,11 @@ export function PlanCards({ plans }: { plans: PlanCard[] }) {
           {plan.highlight && <Badge className="absolute -top-3 left-6 bg-mint text-white">{plan.highlight}</Badge>}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-2xl font-semibold text-foreground">{plan.name}</h3>
+              <h3 className="font-heading text-2xl font-semibold text-foreground">{plan.name}</h3>
               {plan.current && <Badge variant="secondary">Current plan</Badge>}
             </div>
             <div className="flex flex-wrap items-baseline gap-1">
-              <span className="text-4xl font-medium tracking-tight text-foreground">{plan.price}</span>
+              <span className="font-heading text-4xl font-medium tracking-tight text-foreground">{plan.price}</span>
               {plan.period && <span className="text-muted-foreground">/ {plan.period}</span>}
             </div>
             <p className="leading-relaxed text-muted-foreground">{plan.description}</p>

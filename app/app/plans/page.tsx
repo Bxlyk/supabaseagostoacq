@@ -35,14 +35,19 @@ export default async function PlansPage() {
       .sort((a, b) => ORDER.indexOf(a.tool) - ORDER.indexOf(b.tool))
       .map((l) => (l.monthly_limit == null ? `Unlimited ${toolName(l.tool)}` : `${l.monthly_limit} ${toolName(l.tool, l.monthly_limit)} a month`));
   const paid = plan !== "free";
+  const rewrite = rows.find((r) => r.tool === "rewrite");
+  const heading =
+    rewrite?.monthlyLimit != null
+      ? `You've used ${rewrite.used} of ${rewrite.monthlyLimit} free AI rewrites this month`
+      : "Plans & coaching";
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        title="Plans & coaching"
+        title={heading}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            You&apos;re on {humanize(plan)}. Upgrade for unlimited tools, or add a coach.
+            Upgrade for unlimited tools, or add a coach.
             <Badge variant="secondary" className="num text-[10px] tracking-widest uppercase">
               Placeholder prices
             </Badge>
@@ -50,6 +55,49 @@ export default async function PlansPage() {
         }
       />
       <LoadError message={result.ok ? null : result.error} />
+      <PlanCards
+        plans={[
+          {
+            name: "Free",
+            price: "$0",
+            period: "month",
+            description: "Limited AI uses each month, plus the job board and tracker.",
+            features: [...features("free"), "Job board and application tracker"],
+            current: plan === "free",
+            action: (
+              <LinkButton href="/app/jobs" variant="outline" className="h-11 w-full">
+                Browse jobs
+              </LinkButton>
+            ),
+          },
+          {
+            name: plan === "coaching" ? "Coaching" : "Premium",
+            price: "$[PRICE]",
+            period: "month",
+            description: "Use every AI tool as often as you need.",
+            features: features(plan === "coaching" ? "coaching" : "premium"),
+            current: paid,
+            highlight: "Most popular",
+            action: (
+              <Button disabled className="h-11 w-full rounded-full">
+                {paid ? "Your plan" : "Upgrade coming soon"}
+              </Button>
+            ),
+          },
+          {
+            name: "Pay as you go",
+            price: "$1",
+            period: "rewrite",
+            description: "Stay on Free and unlock single AI bullet rewrites when you need them.",
+            features: ["No subscription", "Pay only for the rewrites you unlock"],
+            action: (
+              <LinkButton href="/app/resumes" variant="outline" className="h-11 w-full">
+                Go to resume
+              </LinkButton>
+            ),
+          },
+        ]}
+      />
       {rows.length > 0 && (
         <Panel title="This month" eyebrow={`${humanize(plan)} plan usage`}>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -71,49 +119,6 @@ export default async function PlansPage() {
           </ul>
         </Panel>
       )}
-      <PlanCards
-        plans={[
-          {
-            name: "Free",
-            price: "$0",
-            period: "month",
-            description: "Limited AI uses each month, plus the job board and tracker.",
-            features: [...features("free"), "Job board and application tracker"],
-            current: plan === "free",
-            action: (
-              <LinkButton href="/app/jobs" variant="outline" className="h-10 w-full">
-                Browse jobs
-              </LinkButton>
-            ),
-          },
-          {
-            name: plan === "coaching" ? "Coaching" : "Premium",
-            price: "$[PRICE]",
-            period: "month",
-            description: "Use every AI tool as often as you need.",
-            features: features(plan === "coaching" ? "coaching" : "premium"),
-            current: paid,
-            highlight: "Most popular",
-            action: (
-              <Button disabled className="h-10 w-full rounded-full bg-mint text-white">
-                {paid ? "Your plan" : "Upgrade coming soon"}
-              </Button>
-            ),
-          },
-          {
-            name: "Pay as you go",
-            price: "$1",
-            period: "rewrite",
-            description: "Stay on Free and unlock single AI bullet rewrites when you need them.",
-            features: ["No subscription", "Pay only for the rewrites you unlock"],
-            action: (
-              <Button disabled variant="outline" className="h-10 w-full rounded-full">
-                Coming soon
-              </Button>
-            ),
-          },
-        ]}
-      />
       <Coaching
         packages={data.packages.map((p) => ({ id: p.id, title: p.title, description: p.description, priceCents: p.price_cents, sessions: p.session_count }))}
         sessions={data.sessions.map((s) => ({

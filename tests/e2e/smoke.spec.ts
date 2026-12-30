@@ -105,7 +105,7 @@ test.describe("seeker", () => {
       ["/app/resumes", "Resume"],
       ["/app/applications", "Applications"],
       ["/app/practice", "Practice"],
-      ["/app/plans", "Plans & coaching"],
+      ["/app/plans", /You've used \d+ of \d+ free AI rewrites this month|Plans & coaching/],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
