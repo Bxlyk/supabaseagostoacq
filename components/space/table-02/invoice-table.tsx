@@ -112,8 +112,8 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
   const shown = filtered.slice((current - 1) * perPage, current * perPage);
 
   return (
-    <Card className="w-full min-w-0 gap-6 overflow-x-auto overflow-y-hidden rounded-3xl border-0 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <Card className="w-full min-w-0 gap-4 overflow-x-auto overflow-y-hidden rounded-3xl border-0 p-4 sm:gap-6 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <p>Show</p>
           <Select

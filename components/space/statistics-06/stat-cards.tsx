@@ -18,14 +18,14 @@ export type StatCard = { title: string; value: string | number; art: SpaceArt; h
 /** Promoted `statistics-06`: colorful KPI cards. */
 export function StatCards({ items, className }: { items: StatCard[]; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6", className)}>
+    <div className={cn("grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6", className)}>
       {items.map((item, i) => {
         const tone = PALETTE[i % PALETTE.length];
         const card = (
-          <Card className={cn("h-full w-full rounded-3xl py-5 shadow-none ring-0 transition-shadow duration-300 hover:shadow-md", tone.bg)}>
+          <Card className={cn("h-full w-full rounded-3xl py-3 shadow-none ring-0 transition-shadow duration-300 hover:shadow-md sm:py-5", tone.bg)}>
             <CardContent className="px-3">
-              <div className="flex flex-col items-center justify-center gap-3 text-center">
-                <Art name={item.art} width={48} height={48} className="size-10 sm:size-12" />
+              <div className="flex flex-col items-center justify-center gap-1.5 text-center sm:gap-3">
+                <Art name={item.art} width={48} height={48} className="size-8 sm:size-12" />
                 <div className={cn("flex min-w-0 flex-col items-center gap-1", tone.text)}>
                   <p className="text-sm font-semibold wrap-break-word">{item.title}</p>
                   <p className="num text-xl font-bold tracking-tight wrap-break-word">{item.value}</p>

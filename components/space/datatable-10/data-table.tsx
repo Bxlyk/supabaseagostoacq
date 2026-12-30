@@ -125,10 +125,10 @@ export function DataTable<T extends { id: string }>({
   };
 
   return (
-    <Card className="w-full min-w-0 gap-4 overflow-x-auto overflow-y-hidden rounded-3xl border-0 pt-6 pb-0">
+    <Card className="w-full min-w-0 gap-3 overflow-x-auto overflow-y-hidden rounded-3xl border-0 pt-4 pb-0 lg:gap-4 lg:pt-6">
       <CardHeader className="px-6 max-sm:grid-cols-1!">
         <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description && <CardDescription className="max-lg:hidden">{description}</CardDescription>}
         {action && <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-auto max-sm:justify-self-start">{action}</CardAction>}
       </CardHeader>
       {toolbar && <div className="flex flex-wrap items-start gap-3 px-6">{toolbar}</div>}

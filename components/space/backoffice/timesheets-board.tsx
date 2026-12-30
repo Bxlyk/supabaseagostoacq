@@ -44,9 +44,9 @@ export function TimesheetsBoard({ placements, sheets, billable, thisWeek, isAdmi
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       {billable.length > 0 && (
-        <Panel title="Ready to bill" eyebrow="Approved weeks">
+        <Panel title="Ready to bill" eyebrow="Approved weeks" className="max-lg:gap-3 max-lg:p-4">
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {billable.map((b) => (
               <li key={b.clientId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">

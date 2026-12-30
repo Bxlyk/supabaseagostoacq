@@ -22,8 +22,8 @@ export function TimesheetList({ timesheets }: { timesheets: EmployerTimesheet[] 
   const statuses = [...new Set(timesheets.map((t) => t.status))];
 
   return (
-    <div className="flex flex-col gap-6">
-      <Panel title="Waiting for your approval">
+    <div className="flex flex-col gap-4 lg:gap-6">
+      <Panel title="Waiting for your approval" className="max-lg:gap-3 max-lg:p-4">
         {waiting.length === 0 && <p className="text-sm text-muted-foreground">No timesheets need approval.</p>}
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {waiting.map((t) => (
