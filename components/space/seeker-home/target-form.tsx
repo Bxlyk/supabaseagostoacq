@@ -14,7 +14,7 @@ export function TargetRoleForm({ initial }: { initial: string | null }) {
 
   return (
     <form
-      className="flex flex-col gap-2 sm:flex-row"
+      className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-4 sm:flex-row sm:items-center"
       onSubmit={(event) => {
         event.preventDefault();
         startTransition(async () => {
@@ -33,9 +33,9 @@ export function TargetRoleForm({ initial }: { initial: string | null }) {
         onChange={(event) => setValue(event.target.value)}
         placeholder="Operations Analyst"
         aria-label="Target role"
-        className="rounded-full"
+        className="h-11 rounded-full"
       />
-      <Button type="submit" disabled={pending} className="rounded-full">
+      <Button type="submit" disabled={pending} className="h-11 rounded-full">
         Save target
       </Button>
     </form>

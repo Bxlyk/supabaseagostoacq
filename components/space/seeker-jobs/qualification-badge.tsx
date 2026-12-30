@@ -21,17 +21,19 @@ const LETTER_VARIANTS: Variants = {
 const MotionBadge = motion.create(Badge);
 
 /** Qualified uses Space `badge-07` Success chrome. Other tags keep the same pill density. */
-export function QualificationBadge({ tag }: { tag: string | null }) {
+export function QualificationBadge({ tag, compact = false }: { tag: string | null; compact?: boolean }) {
   if (!tag) return null;
-  if (tag === "Qualified") return <SuccessBadge label="Qualified" />;
+  if (tag === "Qualified" && !compact) return <SuccessBadge label="Qualified" />;
 
   const tone =
-    tag === "Borderline"
-      ? "border-chart-4/30 bg-chart-4/10 text-chart-4"
-      : "border-border bg-muted text-muted-foreground";
+    tag === "Qualified"
+      ? "border-mint/30 bg-mint/10 text-[#04855f]"
+      : tag === "Borderline"
+        ? "border-chart-3/40 bg-chart-3/15 text-[#9a6200]"
+        : "border-border bg-muted text-muted-foreground";
 
   return (
-    <Badge variant="outline" className={cn("h-auto rounded-full px-3 py-2 text-sm font-medium", tone)}>
+    <Badge variant="outline" className={cn("h-auto rounded-full font-medium", compact ? "px-2 py-0.5 text-[11px]" : "px-3 py-2 text-sm", tone)}>
       {tag}
     </Badge>
   );

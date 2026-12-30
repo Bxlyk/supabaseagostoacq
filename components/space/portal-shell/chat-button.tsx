@@ -17,7 +17,7 @@ export function ChatButton({ href, unread }: { href: string; unread: number }) {
     <Link
       href={href}
       aria-label={unread ? `Chat with Bria, ${unread} unread` : "Chat with Bria"}
-      className="fixed right-4 bottom-28 z-40 flex size-14 items-center justify-center rounded-full bg-mint text-mint-foreground shadow-[0_10px_30px_-8px_rgb(7_190_138/0.6)] transition-transform hover:scale-105 lg:right-8 lg:bottom-8 lg:size-auto lg:gap-2 lg:px-5 lg:py-3.5"
+      className="fixed right-4 bottom-32 z-40 flex size-14 items-center justify-center rounded-full bg-mint text-mint-foreground shadow-[0_10px_30px_-8px_rgb(7_190_138/0.6)] transition-transform hover:scale-105 lg:right-8 lg:bottom-8 lg:size-auto lg:gap-2 lg:px-5 lg:py-3.5"
     >
       <MessageCircleMore className="size-6 lg:size-5" />
       <span className="hidden text-sm font-semibold lg:inline">Chat with Bria</span>

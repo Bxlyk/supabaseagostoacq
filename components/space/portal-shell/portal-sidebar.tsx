@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "@/components/brand-mark";
+import Image from "next/image";
 import { NAV_ICONS, isActivePath } from "@/components/space/portal-shell/nav-icons";
 
 /** Desktop sidebar: wordmark, labeled nav, promo slot, user footer. Hidden on phones. */
@@ -26,9 +26,15 @@ export function PortalSidebar({
 
   return (
     <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex">
-      <Link href={rootHref} className="mb-8 flex items-center gap-2 px-2">
-        <BrandMark className="size-8" />
-        <span className="font-heading text-lg font-semibold">Agosto ACQ</span>
+      <Link href={rootHref} className="relative mb-6 block h-16 overflow-hidden px-1" aria-label="Agosto ACQ home">
+        <Image
+          src="/brand/agosto-acquisitions-wordmark.png"
+          alt="Agosto Acquisitions"
+          fill
+          sizes="220px"
+          className="scale-[2.15] object-contain"
+          priority
+        />
       </Link>
       <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
         {items.map((item) => {

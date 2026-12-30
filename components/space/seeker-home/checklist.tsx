@@ -3,37 +3,27 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheckIcon, CircleIcon } from "lucide-react";
+import { Check, ChevronRight, Circle } from "lucide-react";
 import { setChecklistItem } from "@/lib/actions/seeker-tools";
 import type { ChecklistItem } from "@/lib/seeker/home-data";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 
 const ACTIONS: Record<string, { href: string; label: string; body: string }> = {
   target_role: { href: "/app/settings", label: "Edit profile", body: "Set the role you want so matches stay relevant." },
-  resume_score: { href: "/app/resumes", label: "Open resume", body: "Upload or build a resume and get a score." },
+  resume_score: { href: "/app/resumes", label: "Open resume", body: "Resume builder · about 10 min" },
   apply_five: { href: "/app/jobs", label: "See jobs", body: "Apply to matched roles from the job board." },
-  networking: { href: "/app/networking", label: "Open networking", body: "Add contacts and send outreach to grow your referrals." },
-  mock_interview: { href: "/app/practice", label: "Start practice", body: "Run a mock interview before the real one." },
+  networking: { href: "/app/networking", label: "Open networking", body: "Applied recently · draft a message" },
+  mock_interview: { href: "/app/practice", label: "Start practice", body: "Mock interview · 6 questions" },
   negotiate: { href: "/app/chat", label: "Chat with Bria", body: "Talk through an offer with Bria." },
 };
 
-/** Next steps from Space `accordion-10`, wired to the seeker's search-plan checklist. */
+/** Next steps from the seeker's search-plan checklist, laid out like the Homely samples. */
 export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const firstOpen = items.find((item) => !item.done)?.key;
-  const [open, setOpen] = useState<string[]>(firstOpen ? [firstOpen] : []);
-  const doneCount = items.filter((item) => item.done).length;
-  const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? items : items.slice(0, 4);
 
   const toggle = (key: string, done: boolean) => {
     startTransition(async () => {
@@ -42,8 +32,6 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
         toast.error(result.error);
         return;
       }
-      const next = items.find((item) => item.key !== key && !item.done);
-      setOpen(next ? [next.key] : []);
       router.refresh();
     });
   };
@@ -57,54 +45,56 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
   }
 
   return (
-    <div className="w-full rounded-3xl border border-border bg-background">
-      <div className="flex flex-col gap-3 border-b border-border p-5">
-        <div className="flex items-center justify-between">
-          <p className="text-base font-semibold">Next steps</p>
-          <span className="num text-sm text-muted-foreground">
-            {doneCount} of {items.length} done
-          </span>
-        </div>
-        <Progress value={percent} aria-label="Search plan progress" />
+    <section className="flex w-full flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">Next steps</h2>
+        {items.length > 4 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((value) => !value)}
+            className="min-h-11 text-sm font-medium text-mint hover:underline"
+          >
+            {showAll ? "Show less" : "See all"}
+          </button>
+        )}
       </div>
-      <Accordion value={open} onValueChange={(value) => setOpen(value as string[])} className="px-5">
-        {items.map((item) => {
+      <ul className="flex flex-col gap-3">
+        {visible.map((item) => {
           const meta = ACTIONS[item.key] ?? { href: "/app", label: "Open", body: "Keep going on this step." };
           return (
-            <AccordionItem key={item.key} value={item.key}>
-              <AccordionTrigger className="cursor-pointer items-center py-4 hover:no-underline">
-                <span className="flex items-center gap-3">
-                  {item.done ? (
-                    <CircleCheckIcon className="size-5 text-teal-400" aria-label="Done" />
-                  ) : (
-                    <CircleIcon className="size-5 text-muted-foreground/50" aria-label="To do" />
-                  )}
-                  <span className={cn("text-sm font-medium", item.done && "text-muted-foreground line-through")}>
-                    {item.label}
+            <li
+              key={item.key}
+              className={cn(
+                "flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3",
+                item.done && "bg-accent/60",
+              )}
+            >
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => toggle(item.key, !item.done)}
+                aria-label={item.done ? `Mark ${item.label} as to do` : `Mark ${item.label} as done`}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full"
+              >
+                {item.done ? (
+                  <span className="flex size-6 items-center justify-center rounded-full bg-mint text-white">
+                    <Check className="size-3.5" strokeWidth={2.5} />
                   </span>
+                ) : (
+                  <Circle className="size-6 text-muted-foreground/40" strokeWidth={1.75} />
+                )}
+              </button>
+              <Link href={meta.href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block font-medium", item.done && "text-muted-foreground line-through")}>{item.label}</span>
+                  <span className="block text-sm text-muted-foreground">{meta.body}</span>
                 </span>
-              </AccordionTrigger>
-              <AccordionContent className="flex flex-col gap-3 pb-4 pl-8">
-                <p className="text-muted-foreground">{meta.body}</p>
-                <div className="flex gap-2">
-                  <Button size="sm" nativeButton={false} className="cursor-pointer rounded-full" render={<Link href={meta.href} />}>
-                    {meta.label}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => toggle(item.key, !item.done)}
-                    className="cursor-pointer"
-                  >
-                    {item.done ? "Mark as to do" : "Mark as done"}
-                  </Button>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
           );
         })}
-      </Accordion>
-    </div>
+      </ul>
+    </section>
   );
 }

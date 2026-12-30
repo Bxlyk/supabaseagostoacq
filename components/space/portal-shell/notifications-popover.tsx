@@ -46,7 +46,7 @@ export function NotificationsPopover({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="outline" size="icon" className="relative cursor-pointer rounded-full" />}
+        render={<Button variant="outline" size="icon" className="relative size-11 cursor-pointer rounded-full lg:size-10" />}
       >
         <BellIcon className="h-4 w-4" />
         {unreadCount > 0 && (

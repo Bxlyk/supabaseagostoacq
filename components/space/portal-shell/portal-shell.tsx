@@ -59,7 +59,7 @@ export function PortalShell({
           </div>
         </header>
 
-        <main className="relative flex-1 px-5 pt-5 pb-44 lg:px-10 lg:pt-8 lg:pb-24">{children}</main>
+        <main className="relative flex-1 px-5 pt-5 pb-52 lg:px-10 lg:pt-8 lg:pb-28">{children}</main>
       </div>
 
       <BottomNav items={nav} rootHref={rootHref} />

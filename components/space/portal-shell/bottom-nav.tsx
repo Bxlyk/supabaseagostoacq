@@ -25,11 +25,11 @@ export function BottomNav({ items, rootHref }: { items: NavItem[]; rootHref: str
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center gap-1 py-1 text-[11px] font-medium"
+                className="flex min-h-11 flex-col items-center gap-1 py-1 text-[11px] font-medium"
               >
                 <span
                   className={cn(
-                    "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
+                    "flex h-11 w-14 items-center justify-center rounded-full transition-colors",
                     active ? "bg-accent text-mint" : "text-muted-foreground",
                   )}
                 >

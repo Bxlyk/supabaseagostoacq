@@ -85,8 +85,8 @@ export function HeaderUserMenu({ user }: { user: ShellUser }) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full" aria-label="Account menu" />}>
-          <Avatar className="size-8">
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 rounded-full lg:size-10" aria-label="Account menu" />}>
+          <Avatar className="size-9">
             <AvatarFallback>{user.initials}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
