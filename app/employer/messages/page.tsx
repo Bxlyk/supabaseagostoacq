@@ -40,7 +40,7 @@ export default async function EmployerMessagesPage() {
             threadId={threadId}
             headingLevel={2}
             fill
-            className="h-[calc(100svh-22rem)] min-h-[24rem] lg:h-[calc(100svh-13rem)]"
+            className="h-[calc(100svh-20rem)] min-h-[20rem] lg:h-[calc(100svh-13rem)]"
             title="Bria"
             subtitle="Your Agosto recruiter"
             emptyHint="Message Bria about your roles or candidates."

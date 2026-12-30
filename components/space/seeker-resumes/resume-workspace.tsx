@@ -229,7 +229,7 @@ export function ResumeWorkspace({
         <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           <div className="flex flex-col gap-6">
             <Card className="rounded-3xl bg-card">
-              <CardContent className="flex flex-row items-center gap-4 p-5">
+              <CardContent className="flex flex-row flex-wrap items-center gap-4 p-4 sm:p-5">
                 <MatchRing
                   value={selected.score ?? 0}
                   label="Resume score"
