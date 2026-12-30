@@ -44,13 +44,6 @@ function healthLabel(health: string | undefined): { label: string; className: st
   }
 }
 
-function healthValue(health: string | undefined): number {
-  if (health === "good") return 100;
-  if (health === "needs_work") return 55;
-  if (health === "missing") return 15;
-  return 0;
-}
-
 export function ResumeWorkspace({
   resumes,
   selectedId,
@@ -207,7 +200,10 @@ export function ResumeWorkspace({
 
   return (
     <div className="flex flex-col gap-6">
-      <Header />
+      <Header
+        exportPdf={selected ? exportPdf : undefined}
+        pending={pending}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         {resumes.map((resume) => {
@@ -232,16 +228,16 @@ export function ResumeWorkspace({
       {selected && (
         <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           <div className="flex flex-col gap-6">
-            <Card className="bg-card">
-              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <Card className="rounded-3xl bg-card">
+              <CardContent className="flex flex-row items-center gap-4 p-5">
                 <MatchRing
                   value={selected.score ?? 0}
                   label="Resume score"
                   size={88}
                   stroke={8}
-                  className={selected.score != null && selected.score >= 75 ? "stroke-mint" : "stroke-chart-4"}
+                  className={selected.score != null && selected.score >= 70 ? "stroke-mint" : "stroke-chart-3"}
                 />
-                <div className="flex-1 space-y-2">
+                <div className="min-w-0 flex-1 space-y-2">
                   <h2 className="text-lg font-semibold">
                     Resume score{selected.grade ? ` · Grade ${selected.grade}` : ""}
                   </h2>
@@ -257,10 +253,6 @@ export function ResumeWorkspace({
                   <div className="flex flex-wrap gap-2 pt-1">
                     <Button type="button" onClick={score} disabled={pending} className="rounded-full cursor-pointer">
                       Score resume
-                    </Button>
-                    <Button type="button" variant="outline" onClick={exportPdf} disabled={pending} className="rounded-full cursor-pointer">
-                      <Download className="size-4" />
-                      Export PDF
                     </Button>
                     {!selected.isPrimary && (
                       <Button type="button" variant="outline" onClick={makePrimary} disabled={pending} className="rounded-full cursor-pointer">
@@ -281,26 +273,22 @@ export function ResumeWorkspace({
               </CardContent>
             </Card>
 
-            <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-4">
-              {sections.map((section) => (
-                <div key={section.id} className="flex flex-col items-center gap-2 rounded-lg border border-border bg-background p-4 text-center">
-                  <MatchRing
-                    value={healthValue(section.health)}
-                    label={section.label}
-                    className={section.health === "good" ? "stroke-mint" : section.health === "needs_work" ? "stroke-chart-4" : "stroke-muted-foreground"}
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{section.label}</p>
-                    <p className="text-xs text-muted-foreground tabular-nums">{healthLabel(section.health).label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <section className="rounded-3xl border border-border bg-card">
+              <h2 className="px-5 pt-5 text-lg font-semibold">Sections</h2>
+              <ul className="mt-2 divide-y divide-border">
+                {sections.map((section) => (
+                  <li key={section.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+                    <span className="font-medium">{section.label}</span>
+                    <Badge className={cn("rounded-full", healthLabel(section.health).className)}>{healthLabel(section.health).label}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
             <Card>
               <CardContent className="flex flex-col gap-4 p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold">Sections</h2>
+                  <h2 className="text-lg font-semibold">Edit resume</h2>
                   <Button type="button" onClick={save} disabled={pending} className="rounded-full cursor-pointer">
                     Save
                   </Button>
@@ -343,10 +331,10 @@ export function ResumeWorkspace({
             <ResumeUploadCompact />
           </div>
 
-          <Card className="h-fit">
+          <Card className="h-fit rounded-3xl">
             <CardContent className="flex flex-col gap-4 p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Preview · {draftTitle || selected.title}</span>
+                <span className="num tracking-widest uppercase">Preview · {draftTitle || selected.title}</span>
               </div>
               <div>
                 <h2 className="text-xl font-semibold">{fullName ?? "Your resume"}</h2>
@@ -413,11 +401,19 @@ export function ResumeWorkspace({
   );
 }
 
-function Header() {
+function Header({ exportPdf, pending }: { exportPdf?: () => void; pending?: boolean }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-3xl font-semibold md:text-4xl">Resume</h1>
-      <p className="text-muted-foreground">Score, versions, and the builder.</p>
+    <div className="flex flex-wrap items-start justify-between gap-3 lg:pr-16">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Resume</h1>
+        <p className="text-muted-foreground">Score, fixes and versions</p>
+      </div>
+      {exportPdf && (
+        <Button type="button" variant="outline" onClick={exportPdf} disabled={pending} className="rounded-full">
+          <Download className="size-4" />
+          Export PDF
+        </Button>
+      )}
     </div>
   );
 }
