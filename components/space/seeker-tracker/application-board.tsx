@@ -18,7 +18,7 @@ import {
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useDroppable } from "@dnd-kit/core";
-import { Bell, CircleCheck, CircleDashed, CircleDot, GitPullRequest, Plus, Search, SquareKanban, X } from "lucide-react";
+import { Bell, CircleCheck, CircleDashed, CircleDot, GitPullRequest, Plus, Search, X } from "lucide-react";
 import {
   addApplication,
   addApplicationFromLink,
@@ -62,6 +62,14 @@ const SOURCE_FILTERS = [
   { id: "manual", label: "Manual", dotClassName: "bg-chart-3" },
   { id: "external", label: "Outside", dotClassName: "bg-chart-1" },
 ] as const;
+
+function statusBar(status: string): string {
+  if (status === "applied") return "border-l-brand";
+  if (status === "reviewing") return "border-l-chart-3";
+  if (status === "interview") return "border-l-mint";
+  if (status === "offer") return "border-l-ink";
+  return "border-l-border";
+}
 
 function formatWhen(value: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -178,53 +186,42 @@ export function ApplicationBoard({
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4 lg:pr-14">
         <div className="flex flex-col gap-1">
-          <h1 className="flex items-center gap-2.5 text-lg font-semibold md:text-3xl">
-            <span className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
-              <SquareKanban className="size-4" />
-            </span>
-            Applications
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {openApps.length} open {openApps.length === 1 ? "application" : "applications"}
-            {counts.interview > 0 && (
-              <>
-                {" · "}
-                <span className="text-mint font-medium">{counts.interview} interviewing</span>
-              </>
-            )}
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Applications</h1>
+          <p className="text-muted-foreground">Apply to offer, in one place</p>
         </div>
-        <Button onClick={() => setAddOpen(true)} className="hover:cursor-pointer gap-1.5">
+        <Button onClick={() => setAddOpen(true)} className="h-11 gap-1.5 rounded-full">
           <Plus className="size-4" />
           Add from link
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 md:gap-3">
         {COLUMNS.map((column) => (
-          <div key={column.id} className="rounded-2xl border bg-card px-4 py-3 text-center">
-            <p className="num text-2xl font-semibold">{counts[column.id as keyof typeof counts]}</p>
-            <p className="text-xs text-muted-foreground">{column.title}</p>
+          <div key={column.id} className="rounded-2xl border bg-card px-2 py-3 text-center md:px-4">
+            <p className={cn("num text-2xl font-semibold", column.id === "interview" && counts.interview > 0 && "text-mint")}>
+              {counts[column.id as keyof typeof counts]}
+            </p>
+            <p className="text-[11px] text-muted-foreground md:text-xs">{column.title}</p>
           </div>
         ))}
       </div>
 
       {nextInterview && (
-        <section className="rounded-3xl bg-ink p-5 text-white">
+        <section className="rounded-3xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="num text-xs tracking-wide text-white/70 uppercase">Next interview</p>
-            <p className="text-sm text-white/70">{formatWhen(nextInterview.scheduledAt)}</p>
+            <p className="num text-[11px] tracking-widest text-muted-foreground uppercase">Next interview</p>
+            <p className="num text-xs text-muted-foreground">{formatWhen(nextInterview.scheduledAt)}</p>
           </div>
-          <h2 className="mt-2 text-xl font-semibold">{nextInterview.jobTitle}</h2>
-          <p className="text-sm text-white/70">{nextInterview.company}</p>
+          <h2 className="mt-2 text-xl font-semibold">Interview · {nextInterview.jobTitle}</h2>
+          <p className="text-sm text-muted-foreground">{nextInterview.company}</p>
           <div className="mt-4 flex gap-2">
-            <Button nativeButton={false} render={<Link href={`/app/practice?job=app:${nextInterview.applicationId}`} />} className="rounded-full bg-white text-ink hover:bg-white/90">
+            <Button nativeButton={false} render={<Link href={`/app/practice?job=app:${nextInterview.applicationId}`} />} className="rounded-full">
               Practice
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10"
+              className="rounded-full"
               onClick={() => {
                 const start = new Date(nextInterview.scheduledAt);
                 const end = new Date(start.getTime() + nextInterview.durationMinutes * 60_000);
@@ -300,7 +297,7 @@ export function ApplicationBoard({
           setItems(applications);
         }}
       >
-        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-4">
           {COLUMNS.map((column) => (
             <TrackerColumn
               key={column.id}
@@ -352,7 +349,7 @@ function TrackerColumn({
   const reminders = applications.filter((item) => item.reminder).length;
 
   return (
-    <section aria-label={`${column.title}, ${applications.length} applications`} className={cn("bg-muted/60 flex min-w-0 flex-col gap-2 rounded-xl p-2 transition-colors", isOver && "bg-muted")}>
+    <section aria-label={`${column.title}, ${applications.length} applications`} className={cn("bg-muted/60 flex w-[78vw] shrink-0 snap-start flex-col gap-2 rounded-2xl p-2 transition-colors md:w-auto md:min-w-0", isOver && "bg-muted")}>
       <div className="flex items-center gap-2 px-2 py-1.5">
         <Icon className={cn("size-4", column.iconClassName)} />
         <h3 className="text-sm font-medium">{column.title}</h3>
@@ -389,7 +386,7 @@ function ApplicationCard({ application, onOpen }: { application: TrackerApplicat
         role="button"
         tabIndex={0}
         aria-label={`${application.jobTitle} at ${application.company}`}
-        className={cn("w-full cursor-pointer gap-0 p-3 shadow-xs", application.reminder && "border-l-2 border-l-destructive")}
+        className={cn("w-full cursor-pointer gap-0 border-l-4 p-3 shadow-xs", statusBar(application.status), application.reminder && "border-l-destructive")}
         onClick={() => onOpen(application)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
@@ -415,7 +412,7 @@ function SortableApplicationCard({ application, onOpen }: { application: Tracker
       {...attributes}
       {...listeners}
       aria-label={`${application.jobTitle} at ${application.company}`}
-      className={cn("w-full cursor-grab gap-0 p-3 shadow-xs active:cursor-grabbing", application.reminder && "border-l-2 border-l-destructive", isDragging && "opacity-40")}
+      className={cn("w-full cursor-grab gap-0 border-l-4 p-3 shadow-xs active:cursor-grabbing", statusBar(application.status), application.reminder && "border-l-destructive", isDragging && "opacity-40")}
       onClick={() => onOpen(application)}
     >
       <ApplicationCardContent application={application} />
