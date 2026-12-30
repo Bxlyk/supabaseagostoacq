@@ -42,7 +42,7 @@ export default async function PlansPage() {
       : "Plans & coaching";
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeading
         title={heading}
         description={
@@ -64,6 +64,7 @@ export default async function PlansPage() {
             description: "Limited AI uses each month, plus the job board and tracker.",
             features: [...features("free"), "Job board and application tracker"],
             current: plan === "free",
+            compactOnPhone: plan === "free",
             action: (
               <LinkButton href="/app/jobs" variant="outline" className="h-11 w-full">
                 Browse jobs
@@ -78,6 +79,7 @@ export default async function PlansPage() {
             features: features(plan === "coaching" ? "coaching" : "premium"),
             current: paid,
             highlight: "Most popular",
+            compactOnPhone: paid,
             action: (
               <Button disabled className="h-11 w-full rounded-full">
                 {paid ? "Your plan" : "Upgrade coming soon"}
@@ -97,6 +99,18 @@ export default async function PlansPage() {
             ),
           },
         ]}
+      />
+      <Coaching
+        packages={data.packages.map((p) => ({ id: p.id, title: p.title, description: p.description, priceCents: p.price_cents, sessions: p.session_count }))}
+        sessions={data.sessions.map((s) => ({
+          id: s.id,
+          packageId: s.package_id,
+          title: s.coaching_packages?.title ?? "Coaching session",
+          status: s.status,
+          scheduledAt: s.scheduled_at,
+          createdAt: s.created_at,
+          note: s.seeker_note,
+        }))}
       />
       {rows.length > 0 && (
         <Panel title="This month" eyebrow={`${humanize(plan)} plan usage`}>
@@ -119,18 +133,6 @@ export default async function PlansPage() {
           </ul>
         </Panel>
       )}
-      <Coaching
-        packages={data.packages.map((p) => ({ id: p.id, title: p.title, description: p.description, priceCents: p.price_cents, sessions: p.session_count }))}
-        sessions={data.sessions.map((s) => ({
-          id: s.id,
-          packageId: s.package_id,
-          title: s.coaching_packages?.title ?? "Coaching session",
-          status: s.status,
-          scheduledAt: s.scheduled_at,
-          createdAt: s.created_at,
-          note: s.seeker_note,
-        }))}
-      />
       <p className="text-center text-xs text-muted-foreground">Prices are placeholders. Payments aren&apos;t turned on yet.</p>
     </div>
   );

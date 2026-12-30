@@ -13,6 +13,8 @@ export function PageHeading({
   back,
   actions,
   portal = true,
+  className,
+  backClassName,
 }: {
   title: string;
   description?: ReactNode;
@@ -20,11 +22,13 @@ export function PageHeading({
   back?: { href: string; label: string };
   actions?: ReactNode;
   portal?: boolean;
+  className?: string;
+  backClassName?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3", portal && "lg:pr-16")}>
+    <div className={cn("flex flex-col gap-3", portal && "lg:pr-16", className)}>
       {back && (
-        <Link href={back.href} className="flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link href={back.href} className={cn("flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", backClassName)}>
           <ArrowLeft className="size-4" />
           {back.label}
         </Link>

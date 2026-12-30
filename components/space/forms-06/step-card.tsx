@@ -30,6 +30,7 @@ export function StepCard({
   onBack,
   onNext,
   hideMeter = false,
+  hideActions = false,
 }: {
   step: number;
   total: number;
@@ -37,13 +38,14 @@ export function StepCard({
   eyebrow: string;
   title: string;
   hint?: string;
-  children: ReactNode;
+  children?: ReactNode;
   pending?: boolean;
   nextLabel?: string;
   nextDisabled?: boolean;
   onBack: () => void;
   onNext: () => void;
   hideMeter?: boolean;
+  hideActions?: boolean;
 }) {
   return (
     <Card className={cn("relative gap-0 border border-border p-0 ring-0", hideMeter ? "rounded-3xl bg-linear-to-br from-muted via-background to-accent/40" : "rounded-2xl bg-background")}>
@@ -68,7 +70,7 @@ export function StepCard({
           <span className="font-mono text-xs font-medium text-foreground tabular-nums">{String(step).padStart(2, "0")}</span>
         </div>
       )}
-      <CardContent className="flex flex-col gap-6 overflow-hidden p-6 sm:gap-8 sm:p-8">
+      <CardContent className="flex flex-col gap-6 overflow-hidden p-5 sm:gap-8 sm:p-8">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.form
             key={step}
@@ -79,28 +81,30 @@ export function StepCard({
             exit="exit"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!pending && !nextDisabled) onNext();
+              if (!hideActions && !pending && !nextDisabled) onNext();
             }}
-            className="flex flex-col gap-6 sm:gap-8"
+            className="flex flex-col gap-5 sm:gap-8"
           >
             <div className={cn("flex flex-col gap-3", hideMeter ? "gap-3" : "pt-10 sm:pt-0 sm:pr-16")}>
               <p className="num text-[11px] font-medium tracking-widest text-muted-foreground uppercase">{eyebrow}</p>
               <h2 className={cn("font-semibold tracking-tight text-foreground", hideMeter ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl")}>{title}</h2>
               {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
             </div>
-            <div>{children}</div>
-            <div className="flex items-center justify-between gap-2">
-              <Button type="button" variant="outline" onClick={onBack} disabled={step === 1 || pending} className="h-11 cursor-pointer rounded-full px-5 disabled:cursor-not-allowed">
-                <ArrowLeft className="size-3.5" />
-                Back
-              </Button>
-              <motion.div whileTap={{ scale: 0.97 }} transition={{ duration: 0.2, ease: EASE }}>
-                <Button type="submit" disabled={pending || nextDisabled} className="h-11 cursor-pointer rounded-full bg-foreground px-5 text-background hover:bg-foreground/80 disabled:cursor-not-allowed">
-                  {nextLabel ?? (step === total ? "Submit" : "Continue")}
-                  {pending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
+            {children ? <div>{children}</div> : null}
+            {!hideActions && (
+              <div className="flex items-center justify-between gap-2">
+                <Button type="button" variant="outline" onClick={onBack} disabled={step === 1 || pending} className="h-11 cursor-pointer rounded-full px-5 disabled:cursor-not-allowed">
+                  <ArrowLeft className="size-3.5" />
+                  Back
                 </Button>
-              </motion.div>
-            </div>
+                <motion.div whileTap={{ scale: 0.97 }} transition={{ duration: 0.2, ease: EASE }}>
+                  <Button type="submit" disabled={pending || nextDisabled} className="h-11 cursor-pointer rounded-full bg-foreground px-5 text-background hover:bg-foreground/80 disabled:cursor-not-allowed">
+                    {nextLabel ?? (step === total ? "Submit" : "Continue")}
+                    {pending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
+                  </Button>
+                </motion.div>
+              </div>
+            )}
           </motion.form>
         </AnimatePresence>
       </CardContent>
