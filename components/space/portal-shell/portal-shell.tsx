@@ -49,7 +49,7 @@ export function PortalShell({
         />
 
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-5 pt-4 lg:absolute lg:top-0 lg:right-0 lg:z-10 lg:px-10 lg:pt-8">
-          <Link href={rootHref} className="flex min-h-11 items-center lg:hidden" aria-label="Home">
+          <Link href={rootHref} className="flex min-h-11 items-center overflow-visible lg:hidden" aria-label="Home">
             <BrandWordmark />
           </Link>
           <div className="ml-auto flex items-center gap-2 lg:gap-3">

@@ -10,15 +10,16 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-/** Phone header wordmark: `acq` with the leaf, about 32px tall, no circle crop. */
+/** Phone header wordmark: transparent `acq` + leaf, 32px tall, no clip. */
 export function BrandWordmark({ className }: { className?: string }) {
   return (
     <Image
       src="/brand/acq-wordmark.png"
       alt=""
-      width={697}
-      height={302}
-      className={cn("h-8 w-auto", className)}
+      width={672}
+      height={278}
+      data-brand-wordmark
+      className={cn("h-8 w-auto overflow-visible object-contain object-left", className)}
       preload
     />
   );
