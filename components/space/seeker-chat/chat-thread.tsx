@@ -88,7 +88,7 @@ export function ChatThread({
   };
 
   return (
-    <div className={cn("flex flex-col overflow-hidden rounded-3xl border border-border bg-card", fill ? "h-[calc(100svh-12.5rem)] min-h-[20rem] lg:h-[calc(100svh-9rem)]" : "min-h-[28rem]", className)}>
+    <div className={cn("flex flex-col overflow-hidden rounded-3xl border border-border bg-card", fill ? "h-full min-h-0 lg:h-[calc(100svh-9rem)]" : "min-h-[28rem]", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0">
           <Heading className="text-xl font-semibold wrap-break-word">{title}</Heading>

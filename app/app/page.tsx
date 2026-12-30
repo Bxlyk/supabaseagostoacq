@@ -104,7 +104,7 @@ export default async function SeekerHomePage() {
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
         <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <div className="order-1">
+          <div className="order-1 lg:order-none">
             <SearchPlanChecklist items={home.checklist} />
           </div>
           <section className="order-3 lg:order-none">

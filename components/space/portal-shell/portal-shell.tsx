@@ -32,7 +32,7 @@ export function PortalShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-svh flex-1 bg-background max-lg:h-svh max-lg:overflow-hidden">
+    <div className="flex min-h-svh flex-1 bg-background max-lg:fixed max-lg:inset-0 max-lg:min-h-0 max-lg:overflow-hidden">
       <form id="portal-sign-out" action={signOut} className="hidden" />
       <PortalSidebar
         items={nav}
