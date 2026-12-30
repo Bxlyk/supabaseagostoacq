@@ -99,7 +99,7 @@ export function TimesheetsBoard({ placements, sheets, billable, thisWeek, isAdmi
           { id: "week", header: "Week of", cell: (r) => <span className="whitespace-nowrap">{formatDate(r.weekStart)}</span> },
           { id: "hours", header: "Hours", cell: (r) => <span className="num">{r.hours}</span> },
           { id: "status", header: "Status", cell: (r) => <StatusBadge status={r.status} /> },
-          { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-48 truncate text-muted-foreground">{r.clientNote ?? "—"}</span> },
+          { id: "note", header: "Employer note", cell: (r) => <span className="block max-w-48 wrap-break-word text-muted-foreground">{r.clientNote ?? "—"}</span> },
           {
             id: "action",
             header: "Action",

@@ -89,14 +89,14 @@ function PayrollRun({ run, reviewHref }: { run: InvoiceRun; reviewHref: string }
     const segments = Math.max(run.invoiceCount, 1);
 
     return (
-        <div className="flex flex-1 flex-col justify-between gap-6 rounded-2xl bg-(--hr-accent) p-5 text-zinc-900">
+        <div className="flex flex-1 flex-col justify-between gap-6 rounded-3xl bg-(--hr-accent) p-5 text-zinc-900">
             <div className="flex items-center justify-between">
                 <span className="flex size-10 items-center justify-center rounded-full bg-zinc-900 text-white">
                     <Wallet size={18} />
                 </span>
                 <Link
                     href={reviewHref}
-                    className="flex cursor-pointer items-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                 >
                     Review
                     <ArrowRight size={15} />
@@ -157,8 +157,8 @@ export default function QuickStats({ avgDaysToFill, openRoles, feesThisMonth, fe
         <div className="flex h-full flex-col gap-4">
             <div className="grid grid-cols-2 gap-4">
                 {tiles.map((t) => (
-                    <Card key={t.label} className="flex h-36 flex-col justify-between rounded-2xl p-5">
-                        <p className="text-5xl font-medium tracking-tight text-foreground">
+                    <Card key={t.label} className="flex h-36 flex-col justify-between rounded-3xl p-5">
+                        <p className="num text-5xl font-medium tracking-tight text-foreground">
                             <CountUp value={t.value} decimals={t.decimals} />
                             {t.unit && <span className="ml-1 text-base font-normal text-muted-foreground">{t.unit}</span>}
                         </p>
@@ -167,9 +167,9 @@ export default function QuickStats({ avgDaysToFill, openRoles, feesThisMonth, fe
                 ))}
             </div>
 
-            <Card className="flex h-36 flex-col justify-between rounded-2xl p-5">
+            <Card className="flex h-36 flex-col justify-between rounded-3xl p-5">
                 <div className="flex items-start justify-between">
-                    <p className="text-5xl font-medium tracking-tight text-foreground">
+                    <p className="num text-5xl font-medium tracking-tight text-foreground">
                         <CountUp {...fees} delay={150} />
                     </p>
                     {feesChangePct !== null && (

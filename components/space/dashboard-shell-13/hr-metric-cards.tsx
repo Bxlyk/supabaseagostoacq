@@ -56,14 +56,14 @@ export default function HRMetricCards({ pipeline }: { pipeline: PipelineSplit })
     return (
         <CardContent className="py-5 px-6">
             <div className="min-w-0">
-                <div className="flex gap-1">
+                <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-nowrap sm:gap-1">
                     {segments.map((s) => (
                         <div
                             key={s.label}
                             style={{ flexGrow: entered ? Math.max(s.value, 1) : 1, flexBasis: 0 }}
-                            className="flex flex-col gap-1.5 min-w-11 transition-[flex-grow] duration-1000 ease-out motion-reduce:transition-none"
+                            className="flex min-w-0 flex-col gap-1.5 sm:min-w-11 transition-[flex-grow] duration-1000 ease-out motion-reduce:transition-none"
                         >
-                            <span className="text-xs text-muted-foreground truncate px-1">{s.label}</span>
+                            <span className="px-1 text-xs leading-tight text-muted-foreground">{s.label}</span>
                             <SegmentPill type={s.type} value={s.value} />
                         </div>
                     ))}

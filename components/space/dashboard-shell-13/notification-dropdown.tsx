@@ -55,7 +55,7 @@ const NotificationDropdown = ({
   return (
     <div className="flex items-center justify-center">
       <DropdownMenu defaultOpen={defaultOpen}>
-        <DropdownMenuTrigger>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}>{trigger}</DropdownMenuTrigger>
 
         <DropdownMenuContent
           align={align}

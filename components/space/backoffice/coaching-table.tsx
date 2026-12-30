@@ -29,7 +29,7 @@ export function CoachingTable({ sessions, staff, me }: { sessions: StaffCoaching
         columns={[
           { id: "seeker", header: "Seeker", cell: (s) => <TitleCell icon={GraduationCap} title={s.name} subtitle={s.code} /> },
           { id: "package", header: "Package", cell: (s) => s.title },
-          { id: "note", header: "Note", cell: (s) => <span className="block max-w-56 truncate text-muted-foreground">{s.note ?? "—"}</span> },
+          { id: "note", header: "Note", cell: (s) => <span className="block max-w-56 wrap-break-word text-muted-foreground max-lg:max-w-36">{s.note ?? "—"}</span> },
           { id: "status", header: "Status", cell: (s) => <StatusBadge status={s.status} /> },
           { id: "when", header: "When", cell: (s) => (s.scheduledAt ? `${formatDateTime(s.scheduledAt)}${s.coach ? ` · ${s.coach}` : ""}` : `Requested ${formatDate(s.createdAt)}`) },
           {

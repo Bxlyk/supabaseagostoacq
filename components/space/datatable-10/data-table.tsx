@@ -29,11 +29,11 @@ function DraggableHeader<T extends { id: string }>({ header, label }: { header: 
     zIndex: isDragging ? 1 : 0,
   };
   return (
-    <TableHead ref={setNodeRef} style={style} className="whitespace-nowrap p-3 first:ps-6 last:pe-6">
+    <TableHead ref={setNodeRef} style={style} className="p-3 whitespace-nowrap first:ps-6 last:pe-6 max-lg:whitespace-normal">
       <div className="flex w-fit items-center gap-2">
         <span>{label}</span>
         {!isAction && (
-          <button type="button" {...attributes} {...listeners} aria-label={`Move ${label} column`} className="cursor-grab touch-none">
+          <button type="button" {...attributes} {...listeners} aria-label={`Move ${label} column`} className="cursor-grab touch-none max-lg:flex max-lg:size-11 max-lg:items-center max-lg:justify-center">
             <GripVertical className="text-muted-foreground" size={16} />
           </button>
         )}
@@ -52,7 +52,7 @@ function DragAlongCell<T extends { id: string }>({ cell, children }: { cell: Cel
     zIndex: isDragging ? 1 : 0,
   };
   return (
-    <TableCell style={style} ref={setNodeRef} className="whitespace-nowrap p-3 first:ps-6 last:pe-6">
+    <TableCell style={style} ref={setNodeRef} className="p-3 whitespace-nowrap first:ps-6 last:pe-6 max-lg:whitespace-normal">
       {children}
     </TableCell>
   );
@@ -132,6 +132,7 @@ export function DataTable<T extends { id: string }>({
         {action && <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-auto max-sm:justify-self-start">{action}</CardAction>}
       </CardHeader>
       {toolbar && <div className="flex flex-wrap items-start gap-3 px-6">{toolbar}</div>}
+      <p className="px-6 text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
       <CardContent className="px-0">
         <DndContext id={dndId} collisionDetection={closestCenter} onDragEnd={onDragEnd} sensors={sensors}>
           <Table className="min-w-[48rem]">
@@ -207,7 +208,7 @@ export function TitleCell({ icon: Icon, title, subtitle }: { icon: LucideIcon; t
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", bg)}>
         <Icon width={18} height={18} className={fg} />
       </div>
-      <div className="max-w-64 min-w-0 text-left">
+      <div className="max-w-64 min-w-0 text-left max-lg:max-w-40">
         <p className="wrap-break-word text-sm font-medium">{title}</p>
         {subtitle && <p className="wrap-break-word text-xs text-muted-foreground">{subtitle}</p>}
       </div>
@@ -226,9 +227,9 @@ export function PersonCell({ name, detail }: { name: string; detail?: string | n
   return (
     <div className="flex items-center gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{initials}</span>
-      <div className="max-w-56 min-w-0 text-left">
-        <p className="truncate text-sm font-medium">{name}</p>
-        {detail && <p className="truncate text-xs text-muted-foreground">{detail}</p>}
+      <div className="max-w-56 min-w-0 text-left max-lg:max-w-36">
+        <p className="truncate text-sm font-medium max-lg:whitespace-normal max-lg:wrap-break-word">{name}</p>
+        {detail && <p className="truncate text-xs text-muted-foreground max-lg:break-all max-lg:whitespace-normal">{detail}</p>}
       </div>
     </div>
   );

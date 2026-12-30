@@ -39,14 +39,14 @@ export default function HRHeader({ firstName, seekers, hiresThisMonth, openRoles
     const isDay = hour === null || (hour >= 5 && hour < 17);
 
     return (
-        <Card className="h-full overflow-hidden gap-0">
+        <Card className="h-full gap-0 overflow-hidden rounded-3xl">
             {/* Welcome section */}
             <CardContent className="relative flex-1 px-5 py-6 lg:pt-0 lg:min-h-[230px] flex items-center">
                 <div className="grid grid-cols-12 w-full">
                     <div className="lg:col-span-7 col-span-12">
                         <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
-                                <h2 className="text-xl text-foreground font-medium">
+                                <h2 className="font-heading text-xl font-medium text-foreground">
                                     {greeting}, {firstName}
                                 </h2>
                                 <span className="flex items-center">
@@ -64,8 +64,8 @@ export default function HRHeader({ firstName, seekers, hiresThisMonth, openRoles
                                 <div key={s.label} className="flex items-center gap-6 sm:gap-8">
                                     {i > 0 && <div className="w-px h-10 bg-border shrink-0" />}
                                     <div>
-                                        <p className="text-3xl font-medium tracking-tight text-foreground leading-tight"><CountUp value={s.value} delay={i * 120} /></p>
-                                        <p className="text-xs text-muted-foreground whitespace-nowrap">{s.label}</p>
+                                        <p className="num text-3xl font-medium tracking-tight text-foreground leading-tight"><CountUp value={s.value} delay={i * 120} /></p>
+                                        <p className="text-xs text-muted-foreground wrap-break-word">{s.label}</p>
                                     </div>
                                 </div>
                             ))}

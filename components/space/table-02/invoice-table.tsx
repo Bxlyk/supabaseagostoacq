@@ -112,7 +112,7 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
   const shown = filtered.slice((current - 1) * perPage, current * perPage);
 
   return (
-    <Card className="w-full min-w-0 gap-6 rounded-3xl border-0 p-4 sm:p-6">
+    <Card className="w-full min-w-0 gap-6 overflow-x-auto overflow-y-hidden rounded-3xl border-0 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <p>Show</p>
@@ -172,6 +172,7 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
         </div>
       </div>
 
+      <p className="text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
       <div className="overflow-x-auto rounded-md border">
         <Table className="min-w-[44rem]">
           <TableHeader>
@@ -203,9 +204,9 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
                       <Receipt className="size-4 text-muted-foreground" />
                     </span>
-                    <div className="max-w-64">
-                      <p className="truncate text-sm! font-medium">{inv.jobTitle ?? inv.description ?? humanize(inv.type)}</p>
-                      <p className="text-xs text-muted-foreground">
+                    <div className="max-w-64 min-w-0 max-lg:max-w-40">
+                      <p className="wrap-break-word text-sm! font-medium">{inv.jobTitle ?? inv.description ?? humanize(inv.type)}</p>
+                      <p className="wrap-break-word text-xs text-muted-foreground">
                         {inv.client ? `${inv.client} · ` : ""}
                         {humanize(inv.type)}
                         {inv.candidateCode ? ` · ${inv.candidateCode}` : ""}
@@ -231,11 +232,11 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
           Showing {shown.length} of {filtered.length} entries
         </p>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setPage(Math.max(1, current - 1))} className="cursor-pointer rounded-md border px-3 py-1 hover:bg-accent! disabled:cursor-not-allowed disabled:opacity-40" disabled={current === 1}>
+          <button type="button" onClick={() => setPage(Math.max(1, current - 1))} className="min-h-11 cursor-pointer rounded-full border px-4 py-1 hover:bg-accent! disabled:cursor-not-allowed disabled:opacity-40" disabled={current === 1}>
             Previous
           </button>
-          <div className="rounded-md bg-black px-3 py-1 text-white">{current}</div>
-          <button type="button" onClick={() => setPage(Math.min(totalPages, current + 1))} className="cursor-pointer rounded-md border px-3 py-1 hover:bg-accent! disabled:cursor-not-allowed disabled:opacity-40" disabled={current === totalPages}>
+          <div className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-ink px-3 text-white">{current}</div>
+          <button type="button" onClick={() => setPage(Math.min(totalPages, current + 1))} className="min-h-11 cursor-pointer rounded-full border px-4 py-1 hover:bg-accent! disabled:cursor-not-allowed disabled:opacity-40" disabled={current === totalPages}>
             Next
           </button>
         </div>

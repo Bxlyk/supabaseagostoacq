@@ -68,7 +68,7 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title="Contact">
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Detail label="Name">{name}</Detail>
               <Detail label="Email"><span className="break-all">{p.email}</span></Detail>
               <Detail label="Phone">{p.phone ?? "—"}</Detail>
@@ -80,7 +80,7 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
 
           {u.kind === "seeker" && (
             <Panel title="Candidate profile">
-              <dl className="grid grid-cols-2 gap-4">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Detail label="Target title">{u.seeker?.desired_title ?? u.searchPlan?.target_title ?? "—"}</Detail>
                 <Detail label="Target pay">{formatPay(u.seeker?.desired_salary_min ?? null, u.seeker?.desired_salary_max ?? null, "year")}</Detail>
                 <Detail label="Experience">{u.seeker?.experience_years != null ? `${u.seeker.experience_years} years` : "—"}</Detail>
@@ -103,7 +103,7 @@ export default async function PersonPage({ params }: PageProps<"/staff/people/[i
 
           {u.kind === "client" && (
             <Panel title="Company">
-              <dl className="grid grid-cols-2 gap-4">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Detail label="Industry">{u.client?.industry ?? "—"}</Detail>
                 <Detail label="Company size">{u.client?.company_size ?? "—"}</Detail>
                 <Detail label="Website"><External url={u.client?.website} /></Detail>

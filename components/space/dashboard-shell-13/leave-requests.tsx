@@ -34,7 +34,7 @@ export default function LeaveRequests({ applicants, moreHref }: ApplicantQueuePr
     };
 
     return (
-        <Card id="applicants" className="flex h-full scroll-mt-20 flex-col gap-3 rounded-2xl p-5">
+        <Card id="applicants" className="flex h-full scroll-mt-20 flex-col gap-3 rounded-3xl p-5">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <p className="text-base font-medium text-foreground">New applicants</p>
@@ -43,7 +43,7 @@ export default function LeaveRequests({ applicants, moreHref }: ApplicantQueuePr
                     </span>
                 </div>
                 {moreHref && (
-                    <Link href={moreHref} className="cursor-pointer text-muted-foreground hover:text-foreground" aria-label="All candidates">
+                    <Link href={moreHref} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground" aria-label="All candidates">
                         <Ellipsis size={18} />
                     </Link>
                 )}
@@ -65,18 +65,18 @@ export default function LeaveRequests({ applicants, moreHref }: ApplicantQueuePr
                                 <AvatarFallback className="text-[11px] font-medium">{r.initials}</AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-foreground">{r.name}</p>
-                                <p className="truncate text-xs text-muted-foreground">
+                                <p className="wrap-break-word text-sm font-medium text-foreground">{r.name}</p>
+                                <p className="wrap-break-word text-xs text-muted-foreground">
                                     {r.jobTitle} · {r.company}
                                     {r.appliedAt && ` · ${appliedFmt.format(new Date(r.appliedAt))}`}
                                 </p>
                             </div>
-                            {/* Actions show on row hover or keyboard focus; always visible on touch screens */}
-                            <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-150 pointer-coarse:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100">
+                            {/* Actions show on row hover or keyboard focus; always visible on phones and touch screens */}
+                            <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-150 max-lg:opacity-100 pointer-coarse:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100">
                                 <button
                                     type="button"
                                     onClick={() => resolve(r, false)}
-                                    className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                    className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-lg:size-11"
                                     aria-label={`Decline ${r.name}`}
                                 >
                                     <X size={14} />
@@ -84,7 +84,7 @@ export default function LeaveRequests({ applicants, moreHref }: ApplicantQueuePr
                                 <button
                                     type="button"
                                     onClick={() => resolve(r, true)}
-                                    className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90"
+                                    className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90 max-lg:size-11"
                                     aria-label={`Submit ${r.name} to the employer`}
                                 >
                                     <Check size={14} />

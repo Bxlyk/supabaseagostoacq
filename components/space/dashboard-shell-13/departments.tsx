@@ -35,7 +35,7 @@ function MiniRing({ value, delay }: { value: number; delay: number }) {
 // Employers with open roles; the ring is how many of their openings are filled
 export default function Departments({ clients }: { clients: ClientFill[] }) {
     return (
-        <Card className="flex h-full flex-col gap-3 rounded-2xl p-5">
+        <Card className="flex h-full flex-col gap-3 rounded-3xl p-5">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <p className="text-base font-medium text-foreground">Clients hiring</p>
@@ -57,7 +57,7 @@ export default function Departments({ clients }: { clients: ClientFill[] }) {
                             <Icon size={16} className="text-foreground" />
                         </span>
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-foreground">{d.company}</p>
+                            <p className="wrap-break-word text-sm font-medium text-foreground">{d.company}</p>
                             <p className="text-xs text-muted-foreground"><CountUp value={d.openRoles} delay={i * 100} /> open {d.openRoles === 1 ? "role" : "roles"}</p>
                         </div>
                         <MiniRing value={d.fillRate} delay={i * 100} />

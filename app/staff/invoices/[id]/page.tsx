@@ -46,7 +46,7 @@ export default async function StaffInvoicePage({ params }: PageProps<"/staff/inv
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title={formatMoney(invoice.amount)} eyebrow="Total">
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Detail label="Client">
                 <Link href={`/staff/people/${invoice.clientId}`} className="text-brand hover:underline">{invoice.client}</Link>
               </Detail>
