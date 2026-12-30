@@ -266,7 +266,7 @@ export function JobBoard({
                 variant={isActive ? "default" : "outline"}
                 onClick={() => setPill(item.id)}
                 className={cn(
-                  "h-10 shrink-0 rounded-full px-4 text-sm font-medium",
+                  "h-11 shrink-0 rounded-full px-4 text-sm font-medium",
                   !isActive && "bg-background text-muted-foreground hover:text-foreground",
                 )}
               >

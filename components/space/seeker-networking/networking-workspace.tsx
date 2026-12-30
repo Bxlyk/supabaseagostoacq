@@ -186,10 +186,10 @@ function ContactDetail({ contact, messages, onEdit }: { contact: Contact; messag
           <SelectField label="Goal" value={goal} onChange={(e) => setGoal(e.target.value)} options={GOALS} />
           <SelectField label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)} options={CHANNELS} />
           <div className="flex flex-wrap gap-2">
-            <ActionButton variant="outline" disabled={pending} className="h-10" onClick={() => setWriting(true)}>
+            <ActionButton variant="outline" disabled={pending} className="h-11" onClick={() => setWriting(true)}>
               <Pencil /> Write my own
             </ActionButton>
-            <ActionButton type="submit" pending={pending} className="h-10">
+            <ActionButton type="submit" pending={pending} className="h-11">
               {!pending && <Sparkles />} Generate
             </ActionButton>
           </div>

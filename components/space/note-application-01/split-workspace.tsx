@@ -58,10 +58,10 @@ export function SplitWorkspace({
     <div className="flex h-full w-80 max-w-full flex-col overflow-hidden border-e border-border py-6 lg:max-h-[48rem]">
       <div className="shrink-0 px-6">
         <div className="relative w-full">
-          <SearchIcon size={16} className="absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchLabel} aria-label={searchLabel} />
+          <SearchIcon size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
+          <Input className="h-11 rounded-full pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchLabel} aria-label={searchLabel} />
         </div>
-        <h2 className="mt-6 text-base">{listTitle}</h2>
+        <h2 className="mt-6 text-base font-semibold">{listTitle}</h2>
       </div>
       <ScrollArea className="mt-4 min-h-0 flex-1 px-6">
         <div className="flex flex-col gap-3 pe-2">
@@ -76,12 +76,12 @@ export function SplitWorkspace({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-3 rounded-xl p-4 text-left transition-transform duration-200",
+                  "flex min-h-11 cursor-pointer flex-col gap-2 rounded-2xl p-4 text-left transition-colors",
                   toneClasses[item.tone],
-                  selectedId === item.id ? "scale-100 ring-2 ring-foreground/20" : "scale-95",
+                  selectedId === item.id ? "ring-2 ring-foreground/20" : "opacity-90 hover:opacity-100",
                 )}
               >
-                <span className="w-full truncate text-base text-primary">{item.title}</span>
+                <span className="w-full truncate text-base font-medium text-foreground">{item.title}</span>
                 <span className="flex w-full items-center justify-between gap-2 text-xs">
                   <span className="truncate">{item.meta}</span>
                   {item.badge}
@@ -112,11 +112,11 @@ export function SplitWorkspace({
         </div>
         <div className="w-full min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <Button type="button" variant="ghost" aria-label={listTitle} onClick={() => setOpen(true)} className="flex size-8! items-center justify-center rounded-md! border border-border p-0 lg:hidden!">
+            <div className="flex min-w-0 items-center gap-3">
+              <Button type="button" variant="ghost" aria-label={listTitle} onClick={() => setOpen(true)} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border p-0 lg:hidden">
                 <Menu size={18} />
               </Button>
-              <h2 className="text-base">{title}</h2>
+              <h2 className="truncate text-base font-semibold">{title}</h2>
             </div>
             {actions}
           </div>

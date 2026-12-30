@@ -127,7 +127,6 @@ export function ApplicationBoard({
   };
 
   const hasFilters = query !== "" || sources.length > 0 || showClosed;
-  const openApps = items.filter((item) => item.status === "applied" || item.status === "reviewing" || item.status === "interview" || item.status === "offer");
   const counts = {
     applied: items.filter((item) => item.status === "applied").length,
     reviewing: items.filter((item) => item.status === "reviewing").length,

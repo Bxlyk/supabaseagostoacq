@@ -30,6 +30,7 @@ export default async function SeekerChatPage() {
   return (
     <ChatThread
       threadId={threadId}
+      fill
       emptyHint="Say hello to Bria. She will reply in this thread."
       initialMessages={(rows ?? []).map((row) => ({
         id: row.id,

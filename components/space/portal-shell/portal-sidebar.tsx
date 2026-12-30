@@ -26,13 +26,13 @@ export function PortalSidebar({
 
   return (
     <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex">
-      <Link href={rootHref} className="relative mb-6 block h-16 overflow-hidden px-1" aria-label="Agosto ACQ home">
+      <Link href={rootHref} className="relative mb-6 block h-[4.5rem] overflow-hidden px-1" aria-label="Agosto ACQ home">
         <Image
           src="/brand/agosto-acquisitions-wordmark.png"
           alt="Agosto Acquisitions"
           fill
           sizes="220px"
-          className="scale-[2.15] object-contain"
+          className="object-cover object-[center_48%]"
           priority
         />
       </Link>

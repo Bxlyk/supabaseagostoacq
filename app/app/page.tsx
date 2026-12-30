@@ -87,7 +87,7 @@ export default async function SeekerHomePage() {
           <Button
             nativeButton={false}
             render={<Link href={cta.href} />}
-            className="h-11 rounded-full px-5"
+            className="h-11 rounded-full bg-white px-5 text-ink hover:bg-white/90"
           >
             {cta.label}
             <ArrowRight className="size-4" />
@@ -95,14 +95,12 @@ export default async function SeekerHomePage() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 md:gap-3">
         <Stat label="Applied" value={home.applied} />
         <Stat label="Reviewing" value={home.reviewing} />
         <Stat label="Interviews" value={home.interviews} highlight={home.interviews > 0} />
         <Stat label="Resume score" value={home.resumeScore ?? "—"} />
       </div>
-
-      <TargetRoleForm initial={home.targetTitle} />
 
       <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <SearchPlanChecklist items={home.checklist} />
@@ -184,6 +182,8 @@ export default async function SeekerHomePage() {
         </div>
       </div>
 
+      <TargetRoleForm initial={home.targetTitle} />
+
       <section>
         <h2 className="mb-3 text-xl font-semibold">AI tools</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -198,9 +198,9 @@ export default async function SeekerHomePage() {
 
 function Stat({ label, value, highlight }: { label: string; value: number | string; highlight?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-card px-4 py-4 text-center">
-      <p className={`num text-2xl font-semibold ${highlight ? "text-mint" : ""}`}>{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border border-border bg-card px-2 py-3 text-center md:px-4 md:py-4">
+      <p className={`num text-xl font-semibold md:text-2xl ${highlight ? "text-mint" : ""}`}>{value}</p>
+      <p className="mt-1 text-[11px] text-muted-foreground md:text-xs">{label}</p>
     </div>
   );
 }

@@ -1,11 +1,33 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PRACTICE_TOOLS } from "@/lib/seeker/tools";
 import { cn } from "@/lib/utils";
 
 export function PracticeNav({ current }: { current: string }) {
+  const scroller = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const reveal = () => {
+      const active = node.querySelector<HTMLElement>("[aria-current=page]");
+      active?.scrollIntoView({ inline: "center", block: "nearest" });
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [current]);
+
   if (PRACTICE_TOOLS.length < 2) return null;
   return (
-    <nav aria-label="Practice tools" className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-wrap lg:px-0">
+    <nav
+      ref={scroller}
+      aria-label="Practice tools"
+      className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-wrap lg:px-0"
+    >
       {PRACTICE_TOOLS.map((tool) => (
         <Link
           key={tool.href}

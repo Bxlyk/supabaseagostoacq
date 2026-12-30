@@ -277,9 +277,9 @@ export function ResumeWorkspace({
               <h2 className="px-5 pt-5 text-lg font-semibold">Sections</h2>
               <ul className="mt-2 divide-y divide-border">
                 {sections.map((section) => (
-                  <li key={section.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+                  <li key={section.id} className="flex items-center justify-between gap-3 px-5 py-3.5 max-lg:pr-20">
                     <span className="font-medium">{section.label}</span>
-                    <Badge className={cn("rounded-full", healthLabel(section.health).className)}>{healthLabel(section.health).label}</Badge>
+                    <Badge className={cn("shrink-0 rounded-full", healthLabel(section.health).className)}>{healthLabel(section.health).label}</Badge>
                   </li>
                 ))}
               </ul>

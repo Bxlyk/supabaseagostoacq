@@ -24,7 +24,7 @@ export function PageHeading({
   return (
     <div className={cn("flex flex-col gap-3", portal && "lg:pr-16")}>
       {back && (
-        <Link href={back.href} className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link href={back.href} className="flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" />
           {back.label}
         </Link>
@@ -141,7 +141,7 @@ export function SubNav({ items, current }: { items: { href: string; label: strin
           href={item.href}
           aria-current={item.href === current ? "page" : undefined}
           className={cn(
-            "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+            "inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
             item.href === current ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground",
           )}
         >
