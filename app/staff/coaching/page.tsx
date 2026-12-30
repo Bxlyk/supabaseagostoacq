@@ -18,7 +18,7 @@ export default async function StaffCoachingPage() {
       <LoadError message={result.ok ? staff.error?.message : result.error} />
       {result.ok &&
         (rows.length === 0 ? (
-          <EmptyState title="No coaching requests" description="Requests from the plans page will show up here." />
+          <EmptyState title="No coaching requests" description="Requests from the plans page will show up here." action={{ label: "View seekers", href: "/staff/pipeline" }} />
         ) : (
           <CoachingTable
             me={user.id}

@@ -27,7 +27,7 @@ export default async function StaffTimesheetsPage() {
       <LoadError message={result.ok ? null : result.error} />
       {data &&
         (placements.size === 0 ? (
-          <EmptyState title="No hourly placements" description="Placements billed by timesheet will show up here." />
+          <EmptyState title="No hourly placements" description="Placements billed by timesheet will show up here." action={{ label: "Open pipeline", href: "/staff/pipeline" }} />
         ) : (
           <TimesheetsBoard
             isAdmin={user.role === "admin"}

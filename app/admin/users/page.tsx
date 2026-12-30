@@ -41,7 +41,7 @@ export default async function UsersPage() {
   return (
     <BackOfficePage title="Users" description="Everyone with an account. Role and access changes are logged." actions={<InviteStaff />}>
       <LoadError message={!result.ok ? result.error : !history.ok ? history.error : !access.ok ? access.error : null} />
-      {result.ok && (users.length === 0 ? <EmptyState title="No users yet" description="New sign-ups will appear here." /> : <UsersTable users={users} me={me.id} />)}
+      {result.ok && (users.length === 0 ? <EmptyState title="No users yet" description="Invite staff, or wait for seekers and employers to sign up." /> : <UsersTable users={users} me={me.id} />)}
       <Panel title="Recent role changes">
         {changes.length === 0 ? (
           <p className="text-sm text-muted-foreground">No role changes yet.</p>

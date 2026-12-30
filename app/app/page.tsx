@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, FileText, MessageCircle, Mic, PenLine, Users, type LucideIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { loadSeekerHome } from "@/lib/seeker/home-data";
+import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { SearchPlanChecklist } from "@/components/space/seeker-home/checklist";
 import { TargetRoleForm } from "@/components/space/seeker-home/target-form";
 import { MatchRing } from "@/components/space/seeker-jobs/match-ring";
@@ -125,9 +126,7 @@ export default async function SeekerHomePage() {
               </Link>
             </div>
             {home.matches.length === 0 ? (
-              <p className="rounded-3xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-                No matches yet. Add a resume and a target role to fill this list.
-              </p>
+              <EmptyState compact title="No matches yet" description="Add a resume and a target role to fill this list." action={{ label: "Open resume", href: "/app/resumes" }} />
             ) : (
               <ul className="flex flex-col gap-3">
                 {home.matches.map((match) => (

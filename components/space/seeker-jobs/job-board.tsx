@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { EMPTY_JOB_FILTERS, JobFilters, type JobFilterState } from "@/components/space/seeker-jobs/job-filters";
 import { MatchRing } from "@/components/space/seeker-jobs/match-ring";
 import { QualificationBadge } from "@/components/space/seeker-jobs/qualification-badge";
+import { EmptyState as ListEmpty } from "@/components/space/empty-state-03/empty-state";
 import EmptyState from "@/components/space/empty-state-05/empty-state";
 
 type Pill = "all" | "qualified" | "remote" | "saved";
@@ -285,13 +286,11 @@ export function JobBoard({
       </div>
 
       {matches.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center">
-          <p className="text-lg font-medium">No matching roles found</p>
-          <p className="mt-2 text-sm text-muted-foreground">Add a resume and target role, then refresh to fill this board.</p>
-          <Button type="button" variant="outline" onClick={refresh} disabled={pending} className="mt-4 rounded-full">
-            Refresh matches
-          </Button>
-        </div>
+        <ListEmpty
+          title="No matching roles yet"
+          description="Add a resume and a target role, then refresh matches to fill this board."
+          action={{ label: "Add a resume", href: "/app/resumes" }}
+        />
       ) : filtered.length > 0 ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
           <ul className="flex flex-col gap-3">

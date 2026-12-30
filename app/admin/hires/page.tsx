@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { HireForm } from "@/app/admin/hires/hire-form";
 import { PlacementStatusForm } from "@/app/admin/hires/placement-status-form";
 import { BackOfficePage } from "@/components/space/backoffice/page";
+import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 import { LoadError } from "@/components/space/kit/page";
 
 export const metadata: Metadata = { title: "Mark as hired" };
@@ -42,9 +43,12 @@ export default async function MarkAsHiredPage({ searchParams }: PageProps<"/admi
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Ready to hire</h2>
         {readyApps.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-border p-8 text-center text-muted-foreground">
-            {query ? "No candidates match that search." : "No candidates in review, interview or offer on an Agosto job order."}
-          </div>
+          <EmptyState
+            compact
+            title={query ? "No candidates match that search" : "No one is ready to hire"}
+            description={query ? "Try a candidate code, name, job or employer." : "Move a candidate to review, interview or offer, then come back to mark the hire."}
+            action={{ label: query ? "Clear search" : "Open pipeline", href: query ? "/admin/hires" : "/staff/pipeline" }}
+          />
         )}
         {readyApps.map((app) => {
           const job = app.job;
