@@ -45,7 +45,7 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
   }
 
   return (
-    <section className="flex w-full flex-col gap-3">
+    <section className="flex w-full flex-col gap-3 lg:gap-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Next steps</h2>
         {items.length > 4 && (
@@ -58,14 +58,14 @@ export function SearchPlanChecklist({ items }: { items: ChecklistItem[] }) {
           </button>
         )}
       </div>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:gap-2">
         {visible.map((item) => {
           const meta = ACTIONS[item.key] ?? { href: "/app", label: "Open", body: "Keep going on this step." };
           return (
             <li
               key={item.key}
               className={cn(
-                "flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3",
+                "flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 lg:py-2",
                 item.done && "bg-accent/60",
               )}
             >

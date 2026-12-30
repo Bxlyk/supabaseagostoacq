@@ -28,7 +28,7 @@ export function StatCards({ items, className }: { items: StatCard[]; className?:
                 <Art name={item.art} width={48} height={48} className="size-8 sm:size-12" />
                 <div className={cn("flex min-w-0 flex-col items-center gap-1", tone.text)}>
                   <p className="text-sm font-semibold wrap-break-word">{item.title}</p>
-                  <p className="num text-xl font-bold tracking-tight wrap-break-word">{item.value}</p>
+                  <p className="num text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl">{item.value}</p>
                   {item.hint && <p className="text-xs text-muted-foreground">{item.hint}</p>}
                 </div>
               </div>

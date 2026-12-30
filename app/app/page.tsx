@@ -42,7 +42,7 @@ export default async function SeekerHomePage() {
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5 lg:gap-4">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">
           {home.greeting}
@@ -57,7 +57,7 @@ export default async function SeekerHomePage() {
         </p>
       )}
 
-      <section className="rounded-3xl bg-ink p-6 text-white md:p-8">
+      <section className="rounded-3xl bg-ink p-5 text-white md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="num text-xs tracking-wide text-white/70 uppercase">Target role</p>
@@ -67,7 +67,7 @@ export default async function SeekerHomePage() {
             Stage <span className="text-mint">{home.stageIndex}</span> of 5
           </span>
         </div>
-        <ol className="mt-6 grid grid-cols-5 gap-2">
+        <ol className="mt-4 grid grid-cols-5 gap-2">
           {STAGE_LABELS.map((label, index) => {
             const reached = index < home.stageIndex;
             const current = index === home.stageIndex - 1;
@@ -79,7 +79,7 @@ export default async function SeekerHomePage() {
             );
           })}
         </ol>
-        <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-white/80">
             Goal this week: <span className="font-medium text-white">{home.weeklyGoal} applications</span>
             <span className="text-white/60"> · {home.weeklyApplied} done</span>
@@ -102,9 +102,21 @@ export default async function SeekerHomePage() {
         <Stat label="Resume score" value={home.resumeScore ?? "—"} />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <SearchPlanChecklist items={home.checklist} />
-        <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-4">
+        <div className="contents lg:flex lg:flex-col lg:gap-4">
+          <div className="order-1 lg:order-none">
+            <SearchPlanChecklist items={home.checklist} />
+          </div>
+          <section className="order-3 lg:order-none">
+            <h2 className="mb-3 text-xl font-semibold">AI tools</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {tools.map((tool) => (
+                <Tool key={tool.href} href={tool.href} title={tool.title} body={tool.body} icon={tool.icon} />
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="order-2 flex flex-col gap-6 lg:order-none">
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Top matches today</h2>
@@ -183,22 +195,13 @@ export default async function SeekerHomePage() {
       </div>
 
       <TargetRoleForm initial={home.targetTitle} />
-
-      <section>
-        <h2 className="mb-3 text-xl font-semibold">AI tools</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {tools.map((tool) => (
-            <Tool key={tool.href} href={tool.href} title={tool.title} body={tool.body} icon={tool.icon} />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
 
 function Stat({ label, value, highlight }: { label: string; value: number | string; highlight?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-card px-2 py-3 text-center md:px-4 md:py-4">
+    <div className="rounded-2xl border border-border bg-card px-2 py-3 text-center md:px-4 md:py-3">
       <p className={`num text-xl font-semibold md:text-2xl ${highlight ? "text-mint-ink" : ""}`}>{value}</p>
       <p className="mt-1 text-[11px] text-muted-foreground md:text-xs">{label}</p>
     </div>

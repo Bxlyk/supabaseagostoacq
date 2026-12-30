@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signInAs, visit } from "./helpers";
+import { deleteE2eChatMessage, signInAs, visit } from "./helpers";
 
 test("staff opens job orders and re-runs matching", async ({ page }) => {
   await signInAs(page, "staff");
@@ -59,14 +59,18 @@ test("staff replies to and assigns a conversation", async ({ page }) => {
   const href = await page.locator('main a[href^="/staff/messages/"]').first().getAttribute("href");
   await visit(page, href!, "Messages");
   const body = `Following up ${Date.now()}`;
-  await page.getByRole("textbox", { name: "Message" }).fill(body);
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText(body, { exact: true })).toBeVisible();
-  const picker = page.getByRole("combobox", { name: "Assignee" });
-  await expect(picker).not.toHaveText("Unassigned");
-  await picker.click();
-  await page.getByRole("option", { name: "Unassigned" }).click();
-  await expect(page.getByText("Conversation unassigned.")).toBeVisible();
+  try {
+    await page.getByRole("textbox", { name: "Message" }).fill(body);
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText(body, { exact: true })).toBeVisible();
+    const picker = page.getByRole("combobox", { name: "Assignee" });
+    await expect(picker).not.toHaveText("Unassigned");
+    await picker.click();
+    await page.getByRole("option", { name: "Unassigned" }).click();
+    await expect(page.getByText("Conversation unassigned.")).toBeVisible();
+  } finally {
+    await deleteE2eChatMessage(body);
+  }
 });
 
 test("staff manages timesheets, invoices, tasks and assessments", async ({ page }) => {

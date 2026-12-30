@@ -6,7 +6,7 @@ import type { NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ICONS, isActivePath } from "@/components/space/portal-shell/nav-icons";
 
-/** Phone tab bar (five items). Space has no tab-bar block; styling follows the Homely samples. */
+/** Phone tab bar (five items). Sits in the shell so page content never draws under it. */
 export function BottomNav({ items, rootHref }: { items: NavItem[]; rootHref: string }) {
   const pathname = usePathname();
   const tabs = items.filter((item) => !item.desktopOnly).slice(0, 5);
@@ -14,7 +14,7 @@ export function BottomNav({ items, rootHref }: { items: NavItem[]; rootHref: str
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-border bg-background/95 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-12px_rgb(23_32_35/0.15)] backdrop-blur lg:hidden"
+      className="shrink-0 rounded-t-3xl border-t border-border bg-background/95 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-12px_rgb(23_32_35/0.15)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {tabs.map((item) => {

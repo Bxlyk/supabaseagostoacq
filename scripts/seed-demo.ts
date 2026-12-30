@@ -84,10 +84,25 @@ async function ensureDevAdmin(users: { id: string; email?: string }[]) {
   return id;
 }
 
+/** Remove leftover e2e chat lines that tests used to leave on demo threads. */
+async function scrubE2eChatLeftovers(demoIds: string[]) {
+  if (!demoIds.length) return;
+  const threads = must("find demo threads", await db.from("message_threads").select("id").in("owner_id", demoIds));
+  const threadIds = threads.map((t) => t.id);
+  if (!threadIds.length) return;
+  const messages = must("find demo messages", await db.from("messages").select("id, body").in("thread_id", threadIds));
+  const leftoverIds = messages
+    .filter((m) => /^(Following up|Checking in) \d+$/.test(m.body))
+    .map((m) => m.id);
+  if (leftoverIds.length) check("delete leftover e2e chat messages", await db.from("messages").delete().in("id", leftoverIds));
+}
+
 async function reset() {
   const users = await listUsers();
   const demoIds = users.filter((u) => u.email?.endsWith(`@${DEMO_DOMAIN}`)).map((u) => u.id);
   const devAdmin = users.find((u) => u.email === DEV_ADMIN_EMAIL)?.id;
+
+  await scrubE2eChatLeftovers(demoIds);
 
   if (demoIds.length) {
     const placements = must("find placements", await db.from("placements").select("id").in("client_id", demoIds));
