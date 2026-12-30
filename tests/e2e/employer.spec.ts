@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signInAs, visit } from "./helpers";
+import { deleteE2eChatMessage, signInAs, visit } from "./helpers";
 
 const DEMO_SEEKERS = [
   ["daniel-kim", "Daniel Kim"],
@@ -115,11 +115,15 @@ test("employer messages Bria and views interviews", async ({ page }) => {
   await visit(page, "/employer/messages", "Messages");
   await expectAnonymous(page);
   const text = `Checking in ${Date.now()}`;
-  await page.getByRole("textbox", { name: "Message" }).fill(text);
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText(text)).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(text)).toBeVisible();
+  try {
+    await page.getByRole("textbox", { name: "Message" }).fill(text);
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText(text)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(text)).toBeVisible();
+  } finally {
+    await deleteE2eChatMessage(text);
+  }
   await visit(page, "/employer/interviews", "Interviews");
   await expectAnonymous(page);
 });
