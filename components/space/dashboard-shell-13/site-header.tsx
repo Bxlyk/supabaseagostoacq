@@ -48,9 +48,7 @@ export function SiteHeader({ user, notifications, unreadCount }: SiteHeaderProps
             notifications={notifications}
             unreadCount={unreadCount}
             trigger={
-              <button
-                type="button"
-                aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              <span
                 className={cn(
                   "relative flex size-11 cursor-pointer items-center justify-center rounded-full p-2 hover:bg-accent lg:size-8",
                   unreadCount > 0 &&
@@ -58,7 +56,7 @@ export function SiteHeader({ user, notifications, unreadCount }: SiteHeaderProps
                 )}
               >
                 <BellRing className="size-4" />
-              </button>
+              </span>
             }
           />
           <UserDropdown
@@ -66,12 +64,12 @@ export function SiteHeader({ user, notifications, unreadCount }: SiteHeaderProps
             align="center"
             user={user}
             trigger={
-              <button type="button" aria-label="Account menu" className="rounded-full">
+              <span className="rounded-full">
                 <Avatar className="size-11 cursor-pointer lg:size-8">
                   {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
                   <AvatarFallback>{initialsOf(user.fullName || user.email)}</AvatarFallback>
                 </Avatar>
-              </button>
+              </span>
             }
           />
         </div>
