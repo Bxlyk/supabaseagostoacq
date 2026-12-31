@@ -37,7 +37,7 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
       <div className="flex w-full max-w-sm flex-1 flex-col justify-center gap-3 text-center">
         <h1 className="text-3xl font-medium">Check your email</h1>
         <p className="text-sm text-muted-foreground">{state.message}</p>
-        <Link href="/sign-in" className="text-sm font-medium underline-offset-4 hover:underline">
+        <Link href="/sign-in" className="inline-flex min-h-11 items-center justify-center text-sm font-medium underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </div>
@@ -66,8 +66,8 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
             <label
               key={option.value}
               className={cn(
-                "flex cursor-pointer flex-col gap-2 rounded-2xl border p-4 transition-colors",
-                selected ? "border-foreground bg-accent" : "border-border hover:bg-muted",
+                "flex min-h-11 cursor-pointer flex-col gap-2 rounded-2xl border p-4 transition-colors",
+                selected ? "border-ink bg-accent" : "border-border hover:bg-muted",
               )}
             >
               <input
@@ -111,7 +111,7 @@ export function SignUpForm({ initialRole }: { initialRole: SignupRole }) {
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href="/sign-in" className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

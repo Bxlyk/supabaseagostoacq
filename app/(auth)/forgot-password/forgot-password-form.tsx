@@ -8,23 +8,17 @@ import { requestPasswordReset, type AuthFormState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import { BrandMark } from "@/components/brand-mark";
-import { useMascot } from "@/components/space/login-11/auth-frame";
+import { BrandWordmark } from "@/components/brand-mark";
 import { easeOut } from "@/components/space/login-11/glassy-motion";
 
 const linkClass =
-  "relative inline-block font-medium text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:scale-x-100";
+  "relative inline-flex min-h-11 items-center font-medium text-foreground after:absolute after:bottom-2 after:left-0 after:h-px after:w-full after:origin-bottom-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:scale-x-100";
 
 const inputClass = "h-12 border-0 bg-muted shadow-none dark:bg-muted";
 
 export function ForgotPasswordForm({ expired }: { expired: boolean }) {
-  const react = useMascot();
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
-    async (prev, formData) => {
-      const result = await requestPasswordReset(prev, formData);
-      if (result.error) react("nope");
-      return result;
-    },
+    requestPasswordReset,
     { error: expired ? "That reset link has expired. Request a new one." : undefined },
   );
 
@@ -38,8 +32,8 @@ export function ForgotPasswordForm({ expired }: { expired: boolean }) {
           transition={{ duration: 0.35, ease: easeOut }}
         >
           <div className="flex flex-col items-center gap-5 text-center">
-            <Link href="/" aria-label="Agosto ACQ home" className="flex items-center gap-2">
-              <BrandMark className="size-12" />
+            <Link href="/" aria-label="Agosto ACQ home" className="hidden min-h-11 items-center lg:flex">
+              <BrandWordmark className="h-9" />
             </Link>
             <div className="flex flex-col items-center gap-2">
               <h1 className="text-3xl font-medium text-foreground">Reset your password</h1>
@@ -72,7 +66,6 @@ export function ForgotPasswordForm({ expired }: { expired: boolean }) {
                       autoComplete="email"
                       placeholder="Enter your email"
                       defaultValue={state.email}
-                      onChange={() => react("type")}
                       required
                     />
                   </InputGroup>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandWordmark } from "@/components/brand-mark";
 
 export function AcceptInvite() {
   const router = useRouter();
@@ -36,12 +36,12 @@ export function AcceptInvite() {
 
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center gap-5 text-center">
-      <BrandMark className="size-12" />
+      <BrandWordmark className="hidden h-9 lg:block" />
       {failed ? (
         <>
           <h1 className="text-3xl font-medium text-foreground">This invite has expired</h1>
           <p className="max-w-sm text-sm text-muted-foreground">Ask an administrator to check your account, or set a password with a reset link.</p>
-          <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
             Get a reset link
           </Link>
         </>

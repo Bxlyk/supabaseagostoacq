@@ -22,7 +22,7 @@ Answer **n** to any prompt that would overwrite `components/ui/*`. Never print o
 | --- | --- | --- |
 | `user-profile-01` | Seeker Settings: section header, field and footer pieces (`shared.tsx`) | Installed 2026-12-21, in `components/space/user-profile-01/` |
 | `user-profile-02` | Seeker Settings: page layout, identity sidebar, chip input | Installed 2026-12-21, in `components/space/user-profile-02/` |
-| `login-11` (Pro) | Sign in and sign up frame: ribbon background, showcase panel with mascot, form panel | Installed and promoted 2026-12-22, in `components/space/login-11/` |
+| `login-11` (Pro) | Sign in and sign up frame: ACQ ink brand panel, white form card | Installed and promoted 2026-12-22, in `components/space/login-11/` |
 | `dashboard-shell-13` (Pro) | Staff and admin back office: sidebar, header, home bento on `/staff` and `/admin` | Installed and promoted 2026-12-21, in `components/space/dashboard-shell-13/` |
 | `sidebar-04` (Pro) | Seeker/employer desktop sidebar chrome | Installed 2026-12-28; donor in `components/space/sidebar-04/`, promoted into `portal-shell` |
 | `sidebar-05` (Pro) | User footer row pattern | Installed 2026-12-28; donor in `components/space/sidebar-05/` |
@@ -84,6 +84,6 @@ All back-office dates use Central time (`lib/backoffice/time.ts`).
 
 ## Auth frame (`login-11`)
 
-`app/(auth)/layout.tsx` renders `AuthFrame` (ribbon background, transparent showcase panel with the glassy mascot, white form panel). The ribbon uses brand colours through the block's `colors` prop. Forms make the mascot react through `useMascot()` (typing, wrong password).
+`app/(auth)/layout.tsx` and `/auth/invite` render `AuthFrame`: ink brand panel with the ACQ wordmark, mint glow, and proof points, plus the white form card. Phone collapses the panel to a compact header with the wordmark and headline.
 
 Changed from the donor: the demo OTP step is not used (Agosto signs in with email and password); the Google button slot holds the dev-only "sign in as" row (`components/space/dev-sign-in/`, Space `button-group-01` with a text label added to each icon button); "Remember me" is left out; "Forgot password?" links to `/forgot-password`. The donor `login.tsx` is kept unmodified as the fidelity reference.
