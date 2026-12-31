@@ -36,7 +36,7 @@ export async function InboxPage({ me, threadId }: { me: string; threadId?: strin
       <LoadError message={!inbox.ok ? inbox.error : thread && !thread.ok ? thread.error : !employers.ok ? employers.error : staff.error?.message} />
       {inbox.ok &&
         (rows.length === 0 ? (
-          <EmptyState title="No conversations yet" description="Messages from seekers and employers will arrive here." />
+          <EmptyState title="No conversations yet" description="Start a conversation, or wait for a seeker or employer to write." />
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start">
             <div className={cn("min-w-0", active && "hidden lg:block")}>

@@ -105,7 +105,7 @@ export function TasksBoard({ tasks, options, me, today }: { tasks: TaskItem[]; o
         </ActionButton>
       </div>
       {tasks.length === 0 ? (
-        <EmptyState title="No tasks yet" description="Create a task for yourself or a teammate." />
+        <EmptyState title="No tasks yet" description="Create a task for yourself or a teammate." action={{ label: "New task", onClick: () => setCreating(true) }} />
       ) : view === "cancelled" ? (
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
           {shown.filter((t) => t.status === "cancelled").map((t) => (

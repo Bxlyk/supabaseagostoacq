@@ -48,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/space/empty-state-03/empty-state";
 
 const COLUMNS: { id: TrackerStatus; title: string; icon: typeof CircleDashed; iconClassName: string }[] = [
   { id: "applied", title: "Applied", icon: CircleDashed, iconClassName: "text-muted-foreground" },
@@ -194,6 +195,14 @@ export function ApplicationBoard({
         </Button>
       </div>
 
+      {items.length === 0 ? (
+        <EmptyState
+          title="No applications yet"
+          description="Apply from Jobs, or add a job you found somewhere else."
+          action={{ label: "Add from link", onClick: () => setAddOpen(true) }}
+        />
+      ) : (
+      <>
       <div className="grid grid-cols-4 gap-2 md:gap-3">
         {COLUMNS.map((column) => (
           <div key={column.id} className="rounded-2xl border bg-card px-2 py-3 text-center md:px-4">
@@ -315,6 +324,8 @@ export function ApplicationBoard({
           )}
         </DragOverlay>
       </DndContext>
+      </>
+      )}
 
       <AddApplicationDialog open={addOpen} onOpenChange={setAddOpen} pending={pending} startTransition={startTransition} onDone={() => router.refresh()} />
 
@@ -609,7 +620,7 @@ function ApplicationDetailDialog({
         <div className="grid gap-2">
           <Label htmlFor="remind-at">Follow-up reminder</Label>
           <Input id="remind-at" type="datetime-local" value={remindAt} onChange={(event) => setRemindAt(event.target.value)} />
-          <Input value={remindNote} onChange={(event) => setRemindNote(event.target.value)} placeholder="Reminder note" />
+          <Input id="remind-note" aria-label="Reminder note" value={remindNote} onChange={(event) => setRemindNote(event.target.value)} placeholder="Reminder note" />
         </div>
         {application.reminder && (
           <p className="text-sm text-muted-foreground">

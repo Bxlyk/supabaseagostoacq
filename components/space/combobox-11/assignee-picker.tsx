@@ -10,7 +10,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { initialsOf } from "@/components/space/portal-shell/nav-icons";
 
-const TINTS = ["bg-orange-400/15 text-orange-400", "bg-blue-500/15 text-blue-500", "bg-teal-400/15 text-teal-400", "bg-sky-400/15 text-sky-400", "bg-amber-300/20 text-amber-300"];
+const TINTS = ["bg-orange-400/15 text-orange-700", "bg-blue-500/15 text-blue-700", "bg-teal-400/15 text-teal-700", "bg-sky-400/15 text-sky-700", "bg-amber-300/20 text-amber-800"];
 
 export type Teammate = { id: string; name: string; role: string };
 

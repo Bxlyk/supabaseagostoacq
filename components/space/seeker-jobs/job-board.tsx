@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { EMPTY_JOB_FILTERS, JobFilters, type JobFilterState } from "@/components/space/seeker-jobs/job-filters";
 import { MatchRing } from "@/components/space/seeker-jobs/match-ring";
 import { QualificationBadge } from "@/components/space/seeker-jobs/qualification-badge";
+import { EmptyState as ListEmpty } from "@/components/space/empty-state-03/empty-state";
 import EmptyState from "@/components/space/empty-state-05/empty-state";
 
 type Pill = "all" | "qualified" | "remote" | "saved";
@@ -69,14 +70,16 @@ export function JobBoard({
   matches,
   lastUpdatedAt,
   primaryResume,
+  initialQuery = "",
 }: {
   matches: JobBoardMatch[];
   lastUpdatedAt: string | null;
   primaryResume: { id: string; content: ResumeContent } | null;
+  initialQuery?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [pill, setPill] = useState<Pill>("all");
   const [filters, setFilters] = useState<JobFilterState>(EMPTY_JOB_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -256,7 +259,7 @@ export function JobBoard({
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-nowrap lg:overflow-visible lg:px-0">
           {PILLS.map((item) => {
             const isActive = pill === item.id;
             return (
@@ -285,13 +288,11 @@ export function JobBoard({
       </div>
 
       {matches.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center">
-          <p className="text-lg font-medium">No matching roles found</p>
-          <p className="mt-2 text-sm text-muted-foreground">Add a resume and target role, then refresh to fill this board.</p>
-          <Button type="button" variant="outline" onClick={refresh} disabled={pending} className="mt-4 rounded-full">
-            Refresh matches
-          </Button>
-        </div>
+        <ListEmpty
+          title="No matching roles yet"
+          description="Add a resume and a target role, then refresh matches to fill this board."
+          action={{ label: "Add a resume", href: "/app/resumes" }}
+        />
       ) : filtered.length > 0 ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
           <ul className="flex flex-col gap-3">

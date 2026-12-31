@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { markThreadRead } from "@/lib/actions/messages";
+import { LoadError } from "@/components/space/kit/page";
 import { ChatThread } from "@/components/space/seeker-chat/chat-thread";
 
 export const metadata: Metadata = { title: "Chat with Bria" };
@@ -13,9 +14,10 @@ export default async function SeekerChatPage() {
 
   if (error || !threadId) {
     return (
-      <p className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-        Could not open your conversation. Try again shortly.
-      </p>
+      <>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Chat with Bria</h1>
+        <LoadError message="Could not open your conversation. Try again shortly." />
+      </>
     );
   }
 

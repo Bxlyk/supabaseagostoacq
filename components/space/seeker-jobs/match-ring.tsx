@@ -42,7 +42,9 @@ export function MatchRing({
           className={cn("transition-all duration-500 motion-reduce:transition-none", className)}
         />
       </svg>
-      <span className="absolute text-xs font-medium text-foreground tabular-nums">{clamped}%</span>
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-medium leading-none text-foreground tabular-nums">
+        {clamped}%
+      </span>
     </div>
   );
 }

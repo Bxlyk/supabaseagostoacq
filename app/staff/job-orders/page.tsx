@@ -24,7 +24,7 @@ export default async function StaffJobOrdersPage() {
       <LoadError message={!result.ok ? result.error : !employers.ok ? employers.error : (team.error?.message ?? null)} />
       {result.ok &&
         (orders.length === 0 ? (
-          <EmptyState title="No job orders yet" description="New employer requests will appear here." />
+          <EmptyState title="No job orders yet" description="New employer requests will appear here. You can also open one for them." />
         ) : (
           <JobOrdersTable
             orders={orders.map((o) => ({

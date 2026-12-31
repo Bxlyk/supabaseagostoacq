@@ -32,7 +32,7 @@ export function LearningEditor({ items, isAdmin }: { items: LearningItem[]; isAd
         title="Content"
         description="Published items appear in the learning hub."
         rows={items}
-        empty="No learning content yet."
+        empty="No learning content yet. Add a lesson so seekers can find it in the hub."
         action={
           <ActionButton onClick={() => setEditing("new")}>
             <Plus /> New content

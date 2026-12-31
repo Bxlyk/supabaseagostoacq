@@ -59,12 +59,12 @@ export default function HRHeader({ firstName, seekers, hiresThisMonth, openRoles
                         </div>
 
                         {/* Headline workforce stats */}
-                        <div className="flex items-center gap-6 sm:gap-8 mt-6">
+                        <div className="mt-6 grid grid-cols-3 gap-3 sm:flex sm:items-center sm:gap-8">
                             {stats.map((s, i) => (
                                 <div key={s.label} className="flex items-center gap-6 sm:gap-8">
-                                    {i > 0 && <div className="w-px h-10 bg-border shrink-0" />}
-                                    <div>
-                                        <p className="num text-3xl font-medium tracking-tight text-foreground leading-tight"><CountUp value={s.value} delay={i * 120} /></p>
+                                    {i > 0 && <div className="hidden h-10 w-px shrink-0 bg-border sm:block" />}
+                                    <div className="min-w-0">
+                                        <p className="num text-2xl font-medium tracking-tight text-foreground leading-tight sm:text-3xl"><CountUp value={s.value} delay={i * 120} /></p>
                                         <p className="text-xs text-muted-foreground wrap-break-word">{s.label}</p>
                                     </div>
                                 </div>

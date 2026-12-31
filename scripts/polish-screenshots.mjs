@@ -38,7 +38,7 @@ async function visitAndShot(page, route, name, dir) {
   }
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(500);
     await shot(page, path.join(dir, `${name}-${vp.name}.png`));
   }
 }
@@ -211,12 +211,22 @@ async function recover(role, steps) {
 
 await recover("seeker", [
   async (page, dir) => {
+    await page.goto(`${BASE}/app/practice`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    const resume = page.getByRole("link", { name: /Inventory Supervisor/i }).first();
+    await resume.waitFor({ timeout: 15000 });
+    await resume.click();
+    await page.waitForURL(/\/app\/practice\/interviews\//, { timeout: 15000 });
+    console.log("seeker", page.url());
+    await visitAndShot(page, new URL(page.url()).pathname, "app-practice-interview", dir);
+  },
+  async (page, dir) => {
     await page.goto(`${BASE}/app/applications`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(600);
-    const card = page.locator("article, [data-slot=card]").first();
+    const card = page.getByRole("button", { name: /at /i }).first();
     if (await card.count()) await card.click();
     const history = page.getByRole("link", { name: /History and reminders/i });
-    await history.first().waitFor({ timeout: 8000 });
+    await history.first().waitFor({ timeout: 15000 });
     const href = await history.first().getAttribute("href");
     if (!href) throw new Error("no application history");
     console.log("seeker", href);
@@ -230,8 +240,10 @@ await recover("staff", [
     await page.waitForTimeout(800);
     const manage = page.getByRole("link", { name: /Manage invoice/i });
     if (!(await manage.count())) {
-      await page.locator("table tbody tr, [data-slot=table] tbody tr").first().click();
-      await manage.first().waitFor({ timeout: 8000 });
+      const view = page.getByRole("button", { name: /View INV-/i }).first();
+      await view.waitFor({ timeout: 15000 });
+      await view.click();
+      await manage.first().waitFor({ timeout: 15000 });
     }
     const href = await manage.first().getAttribute("href");
     if (!href) throw new Error("no invoice href");
@@ -247,9 +259,16 @@ await recover("staff", [
     await visitAndShot(page, people, "staff-people-detail", dir);
   },
   async (page, dir) => {
-    const order = await firstHref(page, "/staff/job-orders", 'a[href^="/staff/job-orders/"]');
-    if (!order) throw new Error("no job order");
-    const placement = await firstHref(page, order, 'a[href^="/staff/placements/"]');
+    await page.goto(`${BASE}/staff/job-orders`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(600);
+    const orders = await page.locator('a[href^="/staff/job-orders/"]').evaluateAll((els) =>
+      [...new Set(els.map((el) => el.getAttribute("href")).filter(Boolean))],
+    );
+    let placement = null;
+    for (const order of orders) {
+      placement = await firstHref(page, order, 'a[href^="/staff/placements/"]');
+      if (placement) break;
+    }
     if (!placement) throw new Error("no placement on job order");
     console.log("staff", placement);
     await visitAndShot(page, placement, "staff-placements-detail", dir);

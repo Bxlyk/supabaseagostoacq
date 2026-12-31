@@ -172,8 +172,33 @@ export function InvoiceTable({ invoices, jobHref, actions }: { invoices: Invoice
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
-      <div className="overflow-x-auto rounded-md border">
+      <div className="flex flex-col gap-3 lg:hidden">
+        {shown.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No matching invoices.</p>}
+        {shown.map((inv) => (
+          <article key={inv.id} className="rounded-2xl border border-border bg-background p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="num text-sm font-semibold">{inv.number}</p>
+                <p className="wrap-break-word text-sm font-medium">{inv.jobTitle ?? inv.description ?? humanize(inv.type)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {inv.client ? `${inv.client} · ` : ""}
+                  {humanize(inv.type)}
+                  {inv.candidateCode ? ` · ${inv.candidateCode}` : ""}
+                </p>
+              </div>
+              <InvoiceStatus status={inv.status} />
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="font-medium">{formatMoney(inv.amount)}</p>
+              <p className="text-sm text-muted-foreground">Due {formatDate(inv.dueDate)}</p>
+            </div>
+            <Button type="button" variant="outline" className="mt-3 min-h-11 w-full rounded-full" onClick={() => setOpenId(inv.id)}>
+              View {inv.number}
+            </Button>
+          </article>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded-md border lg:block">
         <Table className="min-w-[44rem]">
           <TableHeader>
             <TableRow className="hover:bg-transparent!">

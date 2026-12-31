@@ -125,15 +125,53 @@ export function DataTable<T extends { id: string }>({
   };
 
   return (
-    <Card className="w-full min-w-0 gap-3 overflow-x-auto overflow-y-hidden rounded-3xl border-0 pt-4 pb-0 lg:gap-4 lg:pt-6">
+    <Card className="w-full min-w-0 gap-3 overflow-x-auto overflow-y-visible rounded-3xl border-0 pt-4 pb-0 lg:gap-4 lg:overflow-y-hidden lg:pt-6">
       <CardHeader className="px-6 max-sm:grid-cols-1!">
         <CardTitle>{title}</CardTitle>
         {description && <CardDescription className="max-lg:hidden">{description}</CardDescription>}
         {action && <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-auto max-sm:justify-self-start">{action}</CardAction>}
       </CardHeader>
       {toolbar && <div className="flex flex-wrap items-start gap-3 px-6">{toolbar}</div>}
-      <p className="px-6 text-xs text-muted-foreground lg:hidden">Swipe sideways for every column.</p>
-      <CardContent className="px-0">
+      <div className="flex flex-col gap-3 px-4 pb-4 lg:hidden">
+        {data.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{empty}</p>}
+        {data.map((row) => {
+          const actionCol = byId.get("action");
+          const fields = columns.filter((c) => c.id !== "action");
+          return (
+            <article key={row.id} className="rounded-2xl border border-border bg-background p-4">
+              {fields.map((col, index) => (
+                <div key={col.id} className={index === 0 ? "mb-3" : "flex items-start justify-between gap-3 py-1.5 text-sm"}>
+                  {index === 0 ? (
+                    col.cell(row)
+                  ) : (
+                    <>
+                      <span className="shrink-0 text-muted-foreground">{col.header}</span>
+                      <span className="min-w-0 wrap-break-word text-right">{col.cell(row)}</span>
+                    </>
+                  )}
+                </div>
+              ))}
+              {actionCol && <div className="mt-3 flex flex-wrap items-center gap-2">{actionCol.cell(row)}</div>}
+            </article>
+          );
+        })}
+        {pages > 1 && (
+          <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+            <span>
+              Page {current + 1} of {pages} · {rows.length} rows
+            </span>
+            <div className="flex gap-2">
+              <Button variant="outline" className="min-h-11" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                Previous
+              </Button>
+              <Button variant="outline" className="min-h-11" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+      <CardContent className="hidden px-0 lg:block">
         <DndContext id={dndId} collisionDetection={closestCenter} onDragEnd={onDragEnd} sensors={sensors}>
           <Table className="min-w-[48rem]">
             <TableHeader>
@@ -188,11 +226,11 @@ export function DataTable<T extends { id: string }>({
 }
 
 const TONES = [
-  ["text-orange-400", "bg-orange-400/20"],
-  ["text-sky-400", "bg-sky-400/20"],
-  ["text-teal-400", "bg-teal-400/20"],
-  ["text-red-500", "bg-red-500/20"],
-  ["text-blue-500", "bg-blue-500/20"],
+  ["text-orange-700", "bg-orange-400/20"],
+  ["text-sky-700", "bg-sky-400/20"],
+  ["text-teal-700", "bg-teal-400/20"],
+  ["text-red-600", "bg-red-500/20"],
+  ["text-blue-700", "bg-blue-500/20"],
 ];
 
 function toneFor(key: string) {
@@ -208,7 +246,7 @@ export function TitleCell({ icon: Icon, title, subtitle }: { icon: LucideIcon; t
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", bg)}>
         <Icon width={18} height={18} className={fg} />
       </div>
-      <div className="max-w-64 min-w-0 text-left max-lg:max-w-40">
+      <div className="max-w-64 min-w-0 text-left max-lg:max-w-none">
         <p className="wrap-break-word text-sm font-medium">{title}</p>
         {subtitle && <p className="wrap-break-word text-xs text-muted-foreground">{subtitle}</p>}
       </div>
@@ -227,9 +265,9 @@ export function PersonCell({ name, detail }: { name: string; detail?: string | n
   return (
     <div className="flex items-center gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{initials}</span>
-      <div className="max-w-56 min-w-0 text-left max-lg:max-w-36">
+      <div className="max-w-56 min-w-0 text-left max-lg:max-w-none">
         <p className="truncate text-sm font-medium max-lg:whitespace-normal max-lg:wrap-break-word">{name}</p>
-        {detail && <p className="truncate text-xs text-muted-foreground max-lg:break-all max-lg:whitespace-normal">{detail}</p>}
+        {detail && <p className="truncate text-xs text-muted-foreground max-lg:wrap-break-word max-lg:whitespace-normal">{detail}</p>}
       </div>
     </div>
   );
