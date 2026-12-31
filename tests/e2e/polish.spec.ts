@@ -24,6 +24,22 @@ test("practice tools stay on one phone row", async ({ page }) => {
   await expect(nav.getByRole("link", { name: "Learning hub" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+
+  for (const [route, label] of [
+    ["/app/practice", "Mock interview"],
+    ["/app/cover-letters", "Cover letters"],
+    ["/app/networking", "Networking"],
+    ["/app/learning", "Learning hub"],
+  ] as const) {
+    await page.goto(route);
+    const current = nav.getByRole("link", { name: label });
+    await expect(current).toBeVisible();
+    await expect.poll(async () => {
+      const box = await current.boundingBox();
+      if (!box) return false;
+      return box.x >= 8 && box.x + box.width <= 382;
+    }).toBe(true);
+  }
 });
 
 test("seeker jobs search shows an empty state with a next action", async ({ page }) => {
