@@ -259,7 +259,7 @@ export function JobBoard({
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-nowrap lg:overflow-visible lg:px-0">
           {PILLS.map((item) => {
             const isActive = pill === item.id;
             return (
