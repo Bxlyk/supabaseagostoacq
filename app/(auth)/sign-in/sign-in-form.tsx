@@ -13,21 +13,19 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { BrandMark } from "@/components/brand-mark";
-import { useMascot } from "@/components/space/login-11/auth-frame";
+import { BrandWordmark } from "@/components/brand-mark";
 import { easeOut } from "@/components/space/login-11/glassy-motion";
 import { DevSignIn } from "@/components/space/dev-sign-in/dev-sign-in";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
 const linkClass =
-  "relative inline-block font-medium text-foreground after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:scale-x-100";
+  "relative inline-flex min-h-11 items-center font-medium text-foreground after:absolute after:bottom-2 after:left-0 after:h-px after:w-full after:origin-bottom-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-300 hover:after:scale-x-100";
 
 const inputClass = "h-12 border-0 bg-muted shadow-none dark:bg-muted";
 
 export function SignInForm({ linkError }: { linkError?: string }) {
   const reduce = useReducedMotion();
-  const react = useMascot();
   const shake = useAnimationControls();
   const [showPassword, setShowPassword] = useState(false);
   const [devError, setDevError] = useState("");
@@ -36,7 +34,6 @@ export function SignInForm({ linkError }: { linkError?: string }) {
     async (prev, formData) => {
       const result = await signIn(prev, formData);
       if (result.error) {
-        react("nope");
         if (!reduce) {
           shake.start({ x: [0, -5, 5, -3, 3, 0], transition: { duration: 0.5, ease: "easeOut" } });
         }
@@ -48,7 +45,6 @@ export function SignInForm({ linkError }: { linkError?: string }) {
 
   const onDevError = (message: string) => {
     setDevError(message);
-    if (message) react("nope");
   };
 
   const error = state.error ?? devError;
@@ -67,8 +63,8 @@ export function SignInForm({ linkError }: { linkError?: string }) {
             animate={{ opacity: pending ? 0.5 : 1 }}
             transition={{ duration: 0.4 }}
           >
-            <Link href="/" aria-label="Agosto ACQ home" className="flex items-center gap-2">
-              <BrandMark className="size-12" />
+            <Link href="/" aria-label="Agosto ACQ home" className="hidden min-h-11 items-center lg:flex">
+              <BrandWordmark className="h-9" />
             </Link>
             <div className="flex flex-col items-center gap-2">
               <h1 className="text-3xl font-medium text-foreground">Welcome Back</h1>
@@ -92,7 +88,6 @@ export function SignInForm({ linkError }: { linkError?: string }) {
                     autoComplete="email"
                     placeholder="Enter your email"
                     defaultValue={state.email}
-                    onChange={() => react("type")}
                     required
                   />
                 </InputGroup>
@@ -119,6 +114,7 @@ export function SignInForm({ linkError }: { linkError?: string }) {
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       type="button"
+                      size="icon-sm"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
